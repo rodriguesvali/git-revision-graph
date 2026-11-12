@@ -224,7 +224,7 @@ function bridgeScript(token: string): string {
      if (message.op === 'inspectMenu') {
       menuItems = Array.from(document.querySelectorAll('[data-menu-action], [data-menu-key]')).map(button => ({
        action:button.getAttribute('data-menu-action') || button.getAttribute('data-menu-key'), label:button.textContent,
-       ...(button.disabled ? {disabled:true} : {})
+       ...(button.disabled || button.getAttribute('aria-disabled') === 'true' ? {disabled:true} : {})
       }));
      } else {
       const button = document.querySelector('[data-menu-action="' + message.action + '"], [data-menu-key="' + message.action + '"]');

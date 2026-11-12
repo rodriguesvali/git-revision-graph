@@ -67,7 +67,8 @@ export async function verifyPatchWorkflows(harness: SafetyHarness, repository: G
   await waitFor(() => graph.state?.hasUnsavedChanges === true, 'unsaved editors disable patch application');
   graph.panel.reveal();
   const menu = await graph.control('inspectMenu', { selector: headSelector });
-  assert.equal(menu.menuItems?.find(item => item.action === 'apply-patch')?.disabled, true);
+  assert.equal(menu.menuItems?.find(item => item.action === 'apply-patch')?.disabled, true, `Menu: ${JSON.stringify(menu.menuItems)}`);
+  assert.match(menu.menuItems?.find(item => item.action === 'apply-patch')?.label ?? '', /Save open files in this repository/);
   const undo = new vscode.WorkspaceEdit(); undo.replace(document.uri, new vscode.Range(0, 0, document.lineCount, 0), original);
   assert.equal(await vscode.workspace.applyEdit(undo), true); await document.save();
   await waitFor(() => graph.state?.hasUnsavedChanges === false, 'clean editor restores patch availability');
