@@ -1,7 +1,7 @@
 # Operations
 
 Status: Active
-Last consolidated: 2026-11-06
+Last consolidated: 2026-12-04
 
 ## Runtime
 
@@ -26,6 +26,18 @@ multi-repository ownership.
 4. Check command, view, manifest, README, and test alignment when contribution surfaces are
    affected.
 5. Prepare a patch release plan if a published regression is confirmed.
+
+## Candidate Watch for 1.7.9
+
+After publication, watch for unlabeled checkpoint commits, ordinary branches
+missing from the graph, and unexpected history boundaries or gaps when paging
+**Show All Branches**. For a report, capture the graph scope, tag visibility,
+selected log target, Git version and VS Code version. Check which refs reach
+the disputed commit and whether a linked worktree contributes its `HEAD`.
+Inspect refs read-only to preserve agent sessions and user history.
+
+Use a follow-up patch or an authorized Marketplace action for a confirmed
+published regression. [Release readiness](release.md#release-candidate--179).
 
 ## Published Release Watch: 1.7.8
 

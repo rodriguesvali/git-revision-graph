@@ -1,7 +1,33 @@
 # Extension Development Host Smoke Matrix
 
 Status: Active
-Last updated: 2026-11-06
+Last updated: 2026-12-04
+
+## Agent Checkpoints in 1.7.9
+
+Candidate source `3c41982`. The automated VS Code 1.100.0 Extension Host suite
+passed on Linux. The real-Git regression covers checkpoint exclusion before the
+graph limit, Show Log anchoring and paging, and a commit shared with an ordinary
+branch. Stable VS Code 1.149.0 timed out in a two-repository Show Log safety
+scenario. [Release readiness](release.md#release-candidate--179).
+
+On 2026-12-04, Codex ran a separate automated checkpoint smoke on VS Code
+1.100.0, Linux/Xvfb and Git 2.56.0. The real webviews omitted checkpoint-only
+commits in **All Refs**, with tags shown and hidden, and in **Show All
+Branches**. A commit shared with an ordinary branch stayed visible. The fixture's
+ref inventory matched before and after the smoke.
+
+For manual acceptance, record date, operator, platform, Git and VS Code
+versions, and use a disposable repository containing an isolated checkpoint
+and another checkpoint whose commit also has an ordinary branch ref.
+
+- Open the graph in **All Refs** and confirm that the isolated checkpoint is
+  absent and the ordinary branch is visible. Repeat with tags hidden.
+- Open **Show Log** from an ordinary branch and enable **Show All Branches**.
+  Confirm that the log starts at the selected commit, the isolated checkpoint
+  remains absent after paging, and the ordinary history stays navigable.
+- Refresh and switch repositories, then reopen both views. Confirm that each
+  view shows history for the selected repository.
 
 ## UX improvements — 1.7.8
 

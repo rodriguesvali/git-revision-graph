@@ -1,7 +1,7 @@
 # Deployment
 
 Status: Active
-Last consolidated: 2026-11-06
+Last consolidated: 2026-12-04
 
 ## Environment
 
@@ -25,6 +25,23 @@ Visual Studio Marketplace for publisher `rodriguesvali`, as declared in `package
 6. Publish only after approval.
 7. Record VSIX filename, checksum, size, Marketplace publication timestamp, and clean-profile
    install result when available.
+
+## Candidate 1.7.9
+
+The runtime source at `3c41982` filters agent checkpoint refs in the revision
+graph and **Show All Branches**. The manifest and lockfile declare 1.7.9.
+The build and VSCE file-list preview passed. [Release readiness](release.md#release-candidate--179).
+
+Before packaging, resolve or record the maintainer's disposition of the
+hosted CI failures and complete the candidate's manual smoke. After authorized
+packaging, record the VSIX filename, checksum, size and embedded version, then
+verify installation in a clean profile. Record the final source commit and
+publication evidence when available. [Smoke matrix](extension-host-smoke-matrix.md#agent-checkpoints-in-179),
+[publishing guide](../../PUBLISHING.md).
+
+The Marketplace baseline is 1.7.8. Before publication, hold or revert the
+candidate change if verification fails. After publication, use a follow-up
+version or an authorized Marketplace action.
 
 ## Published Release: 1.7.8
 
