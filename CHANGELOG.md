@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## 1.7.9 — Unreleased
 
+- Keep internal agent checkpoint commits out of the revision graph and Show All Branches when they are reachable only through checkpoint refs.
+
 ## 1.7.8
 
 Publication confirmed by the maintainer on 2026-11-06; the publication timestamp was not supplied.

@@ -2,6 +2,7 @@ import { execGit } from '../../gitExec';
 import type { Repository } from '../../git';
 import { qualifiedRevision } from '../../refActions/qualifiedRevision';
 import type { RevisionLogHistorySnapshot, RevisionLogSource } from '../revisionLogTypes';
+import { ALL_HISTORY_REF_ARGS } from '../source/graphGit';
 
 const REVISION_LOG_MAX_OUTPUT_BYTES = 12 * 1024 * 1024;
 const DEFAULT_GIT_COMMAND_TIMEOUT_MS = 15000;
@@ -72,7 +73,7 @@ async function resolveLogTarget(repository: Repository, revision: string, kind: 
 }
 
 async function captureRevisionTips(repository: Repository, signal?: AbortSignal): Promise<string> {
-  const output = await execGit(repository.rootUri.fsPath, ['rev-list', '--no-walk=unsorted', '--all'],
+  const output = await execGit(repository.rootUri.fsPath, ['rev-list', '--no-walk=unsorted', ...ALL_HISTORY_REF_ARGS],
     { signal, timeoutMs: DEFAULT_GIT_COMMAND_TIMEOUT_MS, maxOutputBytes: REVISION_LOG_MAX_OUTPUT_BYTES });
   const hashes = output.trim() ? output.trim().split(/\r?\n/) : [];
   if (hashes.some(hash => !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(hash))) {

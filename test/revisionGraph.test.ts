@@ -43,6 +43,14 @@ import { ProjectedGraph, RevisionGraphProjectionOptions } from '../src/revisionG
 import { createDefaultRevisionGraphProjectionOptions } from '../src/revisionGraphTypes';
 import { projectCommitGraph } from '../src/revisionGraph/projection/graphProjection';
 
+const expectedAllHistoryRefArgs = [
+  '--exclude=refs/agents/*',
+  '--exclude=refs/sessions/*/checkpoints/turn/*',
+  '--exclude=refs/cline/checkpoints/*',
+  '--exclude=refs/codex/turn-diffs/*',
+  '--all'
+];
+
 class CountingMap<Key, Value> extends Map<Key, Value> {
   constructor(
     entries: ReadonlyMap<Key, Value>,
@@ -104,7 +112,7 @@ test('builds default git log args for all refs', () => {
     buildRevisionGraphGitLogArgs(6000, createDefaultRevisionGraphProjectionOptions()),
     [
       'log',
-      '--all',
+      ...expectedAllHistoryRefArgs,
       '--topo-order',
       '--simplify-by-decoration',
       '--decorate=short',
@@ -190,7 +198,7 @@ test('builds show log git args for a target revision with all branches enabled',
       '--skip=0',
       '--pretty=format:%x00%H%x00%P%x00%an%x00%ad%x00%D%x00%s%x00%b',
       '--shortstat',
-      '--all',
+      ...expectedAllHistoryRefArgs,
       '--end-of-options',
       'feature/demo'
     ]
@@ -1264,7 +1272,7 @@ test('builds current branch git log args from all refs by default so descendants
     }),
     [
       'log',
-      '--all',
+      ...expectedAllHistoryRefArgs,
       '--topo-order',
       '--simplify-by-decoration',
       '--decorate=short',
@@ -1284,7 +1292,7 @@ test('builds current branch git log args from all refs for legacy descendant opt
     }),
     [
       'log',
-      '--all',
+      ...expectedAllHistoryRefArgs,
       '--topo-order',
       '--simplify-by-decoration',
       '--decorate=short',
@@ -1303,7 +1311,7 @@ test('builds origin head git log args from all refs so descendants can be projec
     }),
     [
       'log',
-      '--all',
+      ...expectedAllHistoryRefArgs,
       '--topo-order',
       '--simplify-by-decoration',
       '--decorate=short',

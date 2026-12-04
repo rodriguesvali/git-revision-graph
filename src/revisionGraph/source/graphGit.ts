@@ -11,6 +11,14 @@ const FIELD_SEPARATOR = '\u001f';
 const RECORD_SEPARATOR = '\u001e';
 const NUL_FIELD_SEPARATOR = '\0';
 
+export const ALL_HISTORY_REF_ARGS = [
+  '--exclude=refs/agents/*',
+  '--exclude=refs/sessions/*/checkpoints/turn/*',
+  '--exclude=refs/cline/checkpoints/*',
+  '--exclude=refs/codex/turn-diffs/*',
+  '--all'
+] as const;
+
 export function parseRevisionGraphLog(
   output: string,
   refKindsByName?: ReadonlyMap<string, RevisionGraphRef['kind']>
@@ -101,26 +109,8 @@ export function buildRevisionGraphGitLogArgs(
   limit: number,
   options: RevisionGraphProjectionOptions
 ): string[] {
-  const args = ['log'];
-
-  switch (options.refScope) {
-    case 'current':
-      args.push('--all');
-      break;
-    case 'remoteHead':
-      args.push('--all');
-      break;
-    case 'local':
-      args.push('--branches');
-      break;
-    case 'all':
-      args.push('--all');
-      break;
-  }
-
-  args.push('--topo-order', '--simplify-by-decoration');
-
-  args.push('--decorate=short');
+  const refArgs = options.refScope === 'local' ? ['--branches'] : ALL_HISTORY_REF_ARGS;
+  const args = ['log', ...refArgs, '--topo-order', '--simplify-by-decoration', '--decorate=short'];
 
   if (!options.showTags) {
     args.push('--decorate-refs-exclude=refs/tags/*');
@@ -162,12 +152,9 @@ export function buildRevisionLogGitArgs(
   switch (source.kind) {
     case 'target':
       if (showAllBranches) {
-        args.push(useRefSnapshot ? '--stdin' : '--all');
-        args.push('--end-of-options', source.revision);
-      } else {
-        args.push('--end-of-options');
-        args.push(source.revision);
+        args.push(...(useRefSnapshot ? ['--stdin'] : ALL_HISTORY_REF_ARGS));
       }
+      args.push('--end-of-options', source.revision);
       break;
     case 'range':
       args.push('--end-of-options');

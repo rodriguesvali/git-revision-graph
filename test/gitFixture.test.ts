@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 
 import { createSharedGitFixture } from './gitFixture';
 import { execGit } from '../src/gitExec';
+import { DefaultRevisionGraphBackend } from '../src/revisionGraph/backend';
 import { DefaultRevisionGraphDocumentBackend } from '../src/revisionGraph/backendServices/document';
 import {
   buildRevisionGraphGitLogArgs,
@@ -49,6 +50,77 @@ test('shared Git fixture covers unusual paths, content, rename, and parser contr
     );
     const commits = parseRevisionGraphLog(output);
     assert.ok(commits.some((commit) => commit.subject.includes('\u001e record \u001f field')));
+  } finally {
+    await fixture.dispose();
+  }
+});
+
+test('history queries exclude agent checkpoint refs and retain commits reachable from user refs', async (t) => {
+  const fixture = await createSharedGitFixture();
+  try {
+    const cwd = fixture.repositoryPath;
+    const git = async (...args: string[]) => (await execFile('git', args, { cwd })).stdout.trim();
+    const tree = await git('rev-parse', 'HEAD^{tree}');
+    const headTime = Number(await git('show', '-s', '--format=%ct', 'HEAD'));
+    const makeCommit = async (subject: string, offset: number, parents: string[] = []) => {
+      const date = new Date((headTime + offset) * 1000).toISOString();
+      const { stdout } = await execFile('git', ['commit-tree', tree, ...parents, '-m', subject], {
+        cwd,
+        env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date }
+      });
+      return stdout.trim();
+    };
+    const checkpointRefs = [
+      'refs/agents/agent/checkpoints/turn/0',
+      'refs/sessions/legacy/checkpoints/turn/0',
+      'refs/cline/checkpoints/session/1',
+      'refs/codex/turn-diffs/checkpoints/session/0'
+    ];
+    const checkpoints: string[] = [];
+    for (const [index, ref] of checkpointRefs.entries()) {
+      const hash = await makeCommit(ref, index === 0 ? 30 : -30);
+      await git('update-ref', ref, hash);
+      checkpoints.push(hash);
+    }
+    const shared = await makeCommit('A published branch tip', 10, ['-p', fixture.renameCommit]);
+    const custom = await makeCommit('A user-managed ref', -40);
+    await git('update-ref', 'refs/agents/agent/checkpoints/turn/1', shared);
+    await git('update-ref', 'refs/heads/codex/review', shared);
+    await git('update-ref', 'refs/sessions/user/pinned', custom);
+
+    const backend = new DefaultRevisionGraphBackend();
+    const repository = createRepository({ root: cwd });
+
+    await t.test('the graph excludes checkpoint roots before applying its commit limit', async () => {
+      const options = createDefaultRevisionGraphProjectionOptions();
+      const policy = { initialLimit: 1, steppedLimits: [], minVisibleNodes: 1, graphCommandTimeoutMs: 15_000 };
+      const { graph: limited } = await backend.loadGraphSnapshot(repository, options, policy);
+      assert.equal(limited.orderedCommits[0]?.hash, shared);
+
+      const { graph } = await backend.loadGraphSnapshot(repository, { ...options, showTags: false }, {
+        ...policy, initialLimit: 30
+      });
+      assert.ok(graph.commitsByHash.has(shared));
+      assert.ok(graph.commitsByHash.has(custom));
+      for (const hash of checkpoints) assert.ok(!graph.commitsByHash.has(hash), hash);
+    });
+
+    await t.test('Show All Branches captures and pages the filtered history', async () => {
+      const source = { kind: 'target' as const, revision: shared, label: 'codex/review' };
+      const first = await backend.loadRevisionLog(repository, source, 1, 0, true, undefined, undefined, 'capture');
+      assert.deepEqual(first.entries.map((entry) => entry.hash), [shared]);
+      assert.equal(first.snapshot?.anchorOffset, 0);
+      assert.ok(first.snapshot?.refSnapshot);
+      const tips = first.snapshot.refSnapshot.split('\n');
+      const next = await backend.loadRevisionLog(repository, source, 30, 1, true, undefined, undefined, first.snapshot);
+      const hashes = next.entries.map((entry) => entry.hash);
+      assert.ok(hashes.includes(fixture.renameCommit));
+      assert.ok(hashes.includes(custom));
+      for (const hash of checkpoints) {
+        assert.ok(!tips.includes(hash), hash);
+        assert.ok(!hashes.includes(hash), hash);
+      }
+    });
   } finally {
     await fixture.dispose();
   }

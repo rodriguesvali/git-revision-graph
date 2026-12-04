@@ -10,8 +10,9 @@ Opened on 2026-12-04 at the maintainer's request. [Cycle artifact](../2.build/fe
 | Gate | Status | Evidence |
 | --- | --- | --- |
 | Package metadata | Verified | The manifest and both root lockfile version fields declare 1.7.9. A byte comparison with the opening baseline confirmed that the version fields were the only edits to these files. |
-| Build and tests | Passed on 2026-12-04 | `npm test` built the production and webview bundles and passed 1,256 tests with zero failures, cancellations or skips. |
-| Scope and release notes | Open | The changelog has an **Unreleased** entry. Filtering agent checkpoints from the graph and **Show All Branches** is a proposed correction. |
+| Build and tests | Passed on 2026-12-04 | `npm test` built the production and webview bundles and passed 1,259 tests with zero failures, cancellations or skips. The platform suite passed 58 tests. The quality check and CI graph benchmark passed. |
+| Scope and release notes | Open | README and the **Unreleased** changelog entry describe agent checkpoint filtering in the revision graph and **Show All Branches**. |
+| Agent checkpoint filtering | Automated verification passed | Real Git regression covers the graph limit, Show Log anchor and pagination, and commits reachable from user refs. VS Code 1.100.0 Linux/Xvfb safety passed with previously recorded warnings. Manual checkpoint-specific smoke remains pending. [Verification](../2.build/features/1.7.9-release-cycle-opening.md#agent-checkpoint-filtering-verification). |
 | VSIX, installation and Marketplace | Pending | Final candidate verification includes manual smoke, VSIX inspection and a clean-profile installation. The [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=rodriguesvali.git-revision-graph) listed 1.7.8 as the latest version at opening. |
 
 Before publication, rollback of the opening restores the 1.7.8 version fields

@@ -95,7 +95,10 @@ When a branch and tag share a name, comparison uses the selected reference.
 Open **Show Log** from any visible branch, tag, remote reference, stash, or commit. The log starts on
 the selected target and all commits merged into its history; **Show All Branches**
 also includes other histories from the selected target's position downward in
-the topologically ordered all-reference log.
+the topologically ordered all-reference log. The revision graph and **Show All Branches**
+skip known internal checkpoint refs from VS Code agents, Codex, and Cline when
+choosing which histories to load. Commits that also belong to a branch's history
+remain eligible for display.
 
 ![Show Log with compact commits, reference badges, and expanded file changes](https://raw.githubusercontent.com/rodriguesvali/git-revision-graph/main/media/marketplace/03-show-log.png)
 
