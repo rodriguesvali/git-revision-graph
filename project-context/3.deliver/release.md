@@ -1,11 +1,11 @@
 # Release Readiness
 
-Status: `1.7.9` candidate documented. Release verification remains open. Published baseline `1.7.8`.
+Status: `1.7.9` published. The maintainer and the Marketplace listing confirmed it on 2026-12-04.
 Last consolidated: 2026-12-04
 
-## Release candidate — 1.7.9
+## Published release — 1.7.9
 
-The candidate's runtime source is commit `3c4198299b09bfa6c807d9de935ebdddcfc9dba4`.
+Candidate verification used runtime source commit `3c4198299b09bfa6c807d9de935ebdddcfc9dba4`.
 The graph and **Show All Branches** skip internal agent checkpoint refs when
 choosing which histories to load. Commits reachable through an ordinary
 branch or other retained ref remain eligible. [Cycle artifact](../2.build/features/1.7.9-release-cycle-opening.md).
@@ -14,13 +14,13 @@ branch or other retained ref remain eligible. [Cycle artifact](../2.build/featur
 | --- | --- | --- |
 | Package metadata | Verified | The manifest and both root lockfile version fields declare 1.7.9. The minimum VS Code version is 1.100.0. |
 | Local build and tests | Passed on 2026-12-04 | `npm test` built the production and webview bundles and passed 1,259 tests. The platform suite passed 58 tests. The quality check, CI graph benchmark and fresh package-preview build passed. |
-| Scope and release notes | Prepared | README and the **Unreleased** changelog entry describe the checkpoint behavior. [Changelog](../../CHANGELOG.md). |
-| Extension Host smoke | Automated minimum host passed | The 1.100.0 hosted run passed. A separate Linux/Xvfb smoke passed with real webviews and checkpoint refs in a disposable repository. The real-Git regression covers the graph limit and Show Log pagination. Final manual acceptance remains pending. [Smoke matrix](extension-host-smoke-matrix.md#agent-checkpoints-in-179). |
+| Scope and release notes | Finalized | README and the 1.7.9 changelog entry describe the checkpoint behavior. [Changelog](../../CHANGELOG.md). |
+| Extension Host smoke | Automated minimum host and maintainer-reported tests passed | The 1.100.0 hosted run passed. A separate Linux/Xvfb smoke passed with real webviews and checkpoint refs in a disposable repository. The real-Git regression covers the graph limit and Show Log pagination. On 2026-12-04, the maintainer confirmed successful tests. The specific scenarios and environment were unrecorded. [Smoke matrix](extension-host-smoke-matrix.md#agent-checkpoints-in-179). |
 | Hosted CI | Failed | Verify run 310 passed build and tests on Linux and macOS and Extension Host E2E on VS Code 1.100.0. Windows tests, stable Extension Host E2E and the full audit still need disposition. [Verify run 310](https://github.com/rodriguesvali/git-revision-graph/actions/runs/47447498634). |
 | Dependency audit | Production passed. Full audit failed. | On 2026-12-04, `npm audit --omit=dev` reported zero findings. `npm audit` reported two moderate entries in the development chain `@vscode/vsce@4.1.1` → `minimatch`. npm proposed a VSCE downgrade to 3.9.1. [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4). |
 | Package content preview | Passed on 2026-12-04 | `vsce ls --no-yarn` using VSCE 4.1.1 listed 722 entries. The extension host, webview, layout worker, history loaders, runtime dependencies and release notes were present. Source, test and internal project artifacts were excluded. |
-| VSIX and clean-profile installation | Pending | Record the package filename, SHA-256, size, embedded version and installation result after authorized packaging. [Publishing guide](../../PUBLISHING.md). |
-| Marketplace | 1.7.8 published | The public listing still showed 1.7.8 on 2026-12-04. Publication of 1.7.9 awaits maintainer authorization and release verification. [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=rodriguesvali.git-revision-graph). |
+| Published VSIX | Inspected on 2026-12-04 | The public archive `rodriguesvali.git-revision-graph-1.7.9.vsix` was 1,228,840 bytes with SHA-256 `ef439359884ab40b92e549e9458d35e7a53e05a7f17906dd81d1da2e09dc3c3d`. ZIP integrity, the embedded 1.7.9 manifest, and the extension host, webview, layout worker and two history loaders were verified. The uploaded source tag and clean-profile installation remain unverified. [Public VSIX](https://marketplace.visualstudio.com/_apis/public/gallery/publishers/rodriguesvali/vsextensions/git-revision-graph/1.7.9/vspackage). |
+| Marketplace | 1.7.9 published | The maintainer confirmed publication on 2026-12-04. The public listing showed 1.7.9 as the current version and reported its version update time as 23:43:51 UTC. [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=rodriguesvali.git-revision-graph). |
 
 Windows reported 19 failures. Git for Windows 2.56.1 rejected the fixture's
 `\\.\nul` config path, and a Git process test reported `write EOF`. Both errors
@@ -31,9 +31,8 @@ passed in run 309. [Windows job](https://github.com/rodriguesvali/git-revision-g
 [stable job](https://github.com/rodriguesvali/git-revision-graph/actions/runs/47447498634/job/145440578927),
 [Verify run 309](https://github.com/rodriguesvali/git-revision-graph/actions/runs/47439313017).
 
-Before publication, hold the candidate or revert the checkpoint correction at
-`3c41982` and repeat the affected verification. After publication, correct
-regressions through an authorized follow-up version or Marketplace action.
+Correct published regressions through an authorized follow-up version or
+Marketplace action. Preserve user repositories and configuration during recovery.
 
 ## Published release — 1.7.8
 

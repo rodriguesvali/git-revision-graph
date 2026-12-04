@@ -27,17 +27,18 @@ multi-repository ownership.
    affected.
 5. Prepare a patch release plan if a published regression is confirmed.
 
-## Candidate Watch for 1.7.9
+## Published Release Watch for 1.7.9
 
-After publication, watch for unlabeled checkpoint commits, ordinary branches
-missing from the graph, and unexpected history boundaries or gaps when paging
-**Show All Branches**. For a report, capture the graph scope, tag visibility,
-selected log target, Git version and VS Code version. Check which refs reach
+Version 1.7.9 was confirmed published on 2026-12-04. Watch for unlabeled
+checkpoint commits, ordinary branches missing from the graph, and unexpected
+history boundaries or gaps when paging **Show All Branches**. For a report,
+capture the graph scope, tag visibility, selected log target, Git version and
+VS Code version. Check which refs reach
 the disputed commit and whether a linked worktree contributes its `HEAD`.
 Inspect refs read-only to preserve agent sessions and user history.
 
 Use a follow-up patch or an authorized Marketplace action for a confirmed
-published regression. [Release readiness](release.md#release-candidate--179).
+published regression. [Release readiness](release.md#published-release--179).
 
 ## Published Release Watch: 1.7.8
 

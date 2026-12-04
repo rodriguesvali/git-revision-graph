@@ -9,7 +9,7 @@ Candidate source `3c41982`. The automated VS Code 1.100.0 Extension Host suite
 passed on Linux. The real-Git regression covers checkpoint exclusion before the
 graph limit, Show Log anchoring and paging, and a commit shared with an ordinary
 branch. Stable VS Code 1.149.0 timed out in a two-repository Show Log safety
-scenario. [Release readiness](release.md#release-candidate--179).
+scenario. [Release readiness](release.md#published-release--179).
 
 On 2026-12-04, Codex ran a separate automated checkpoint smoke on VS Code
 1.100.0, Linux/Xvfb and Git 2.56.0. The real webviews omitted checkpoint-only
@@ -17,9 +17,11 @@ commits in **All Refs**, with tags shown and hidden, and in **Show All
 Branches**. A commit shared with an ordinary branch stayed visible. The fixture's
 ref inventory matched before and after the smoke.
 
-For manual acceptance, record date, operator, platform, Git and VS Code
-versions, and use a disposable repository containing an isolated checkpoint
-and another checkpoint whose commit also has an ordinary branch ref.
+The maintainer reported successful tests on 2026-12-04. Scenario-level results
+and the environment remain unrecorded. For a future reproduction, record date,
+operator, platform, Git and VS Code versions. Use a disposable repository with
+an isolated checkpoint and another checkpoint whose commit has an ordinary
+branch ref.
 
 - Open the graph in **All Refs** and confirm that the isolated checkpoint is
   absent and the ordinary branch is visible. Repeat with tags hidden.
