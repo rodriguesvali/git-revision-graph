@@ -1,7 +1,23 @@
 # Release Readiness
 
-Status: `1.7.8` published, confirmed by the maintainer on 2026-11-06
-Last consolidated: 2026-11-06
+Status: `1.7.9` development cycle open. Published baseline `1.7.8`.
+Last consolidated: 2026-12-04
+
+## Development cycle — 1.7.9
+
+Opened on 2026-12-04 at the maintainer's request. [Cycle artifact](../2.build/features/1.7.9-release-cycle-opening.md).
+
+| Gate | Status | Evidence |
+| --- | --- | --- |
+| Package metadata | Verified | The manifest and both root lockfile version fields declare 1.7.9. A byte comparison with the opening baseline confirmed that the version fields were the only edits to these files. |
+| Build and tests | Passed on 2026-12-04 | `npm test` built the production and webview bundles and passed 1,256 tests with zero failures, cancellations or skips. |
+| Scope and release notes | Open | The changelog has an **Unreleased** entry. Filtering agent checkpoints from the graph and **Show All Branches** is a proposed correction. |
+| VSIX, installation and Marketplace | Pending | Final candidate verification includes manual smoke, VSIX inspection and a clean-profile installation. The [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=rodriguesvali.git-revision-graph) listed 1.7.8 as the latest version at opening. |
+
+Before publication, rollback of the opening restores the 1.7.8 version fields
+and removes the 1.7.9 changelog and cycle entries while retaining existing
+workspace changes. Published corrections require a follow-up release or a
+Marketplace action.
 
 ## Published release — 1.7.8
 
