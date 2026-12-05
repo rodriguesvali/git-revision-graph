@@ -19,8 +19,6 @@ export function buildFlowBranchDescriptionPrompt(input: FlowAiTextImprovementInp
     'Preserve every supplied fact and identifier. Do not invent behavior, tests, tickets, dates, causes, risks, incidents, or release claims.',
     focus,
     'Do not recommend or perform Git operations.',
-    'Write the improved description in the same language as the existing text. Infer the language from the text under Existing text.',
-    'If the existing text mixes languages, preserve the language of each passage.',
     ...AI_PROMPT_WRITING_GUIDANCE,
     'Return concise plain text. Preserve useful line breaks when they improve readability.',
     'Return only the improved field value without quotes, commentary, or code fences.',

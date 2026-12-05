@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 
 - Add initial Brazilian Portuguese localization for command titles, settings descriptions, and the main graph, Compare Results, and Show Log interfaces. Follow the VS Code display language with English fallback.
 
-- Request AI briefings in the VS Code display language. Flow description improvements follow the language of the original text.
+- Request AI briefings in the VS Code display language.
 
 - Localize Flow Governance menus, forms, previews, and workbench messages in Brazilian Portuguese.
 

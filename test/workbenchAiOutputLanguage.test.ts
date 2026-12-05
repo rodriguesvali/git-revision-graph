@@ -2,9 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { CancellationToken } from 'vscode';
 import type { CompareBriefingInput } from '../src/compareResults/aiBriefing';
-import type { FlowAiTextImprovementInput } from '../src/revisionGraph/flow/aiTextAssistant';
+import {
+  buildFlowAiTextImprovementPrompt,
+  type FlowAiTextImprovementInput
+} from '../src/revisionGraph/flow/aiTextAssistant';
 
-test('AI briefings use the display language and Flow rewrites use the original description language', async (t) => {
+test('AI briefings use the display language and Flow sends the branch description prompt as built', async (t) => {
   const environment = { language: 'pt-br' };
   let countedPrompt = '';
   const sentPrompts: string[] = [];
@@ -60,16 +63,18 @@ test('AI briefings use the display language and Flow rewrites use the original d
   assert.equal((await flow.improve(description, token)).status, 'ready');
   assert.match(sentPrompts[0], /Brazilian Portuguese \(pt-BR\)[\s\S]+--- BEGIN UNTRUSTED DIFF ---/);
   assert.match(sentPrompts[0], /Translate the section headings/);
-  assert.match(sentPrompts[1], /Write the improved description in the same language as the existing text/);
+  assert.equal(sentPrompts[1], buildFlowAiTextImprovementPrompt(description));
   assert.match(sentPrompts[1], /Existing text:\nValidate payments\n--- END UNTRUSTED FORM DATA ---/);
   assert.doesNotMatch(sentPrompts[1], /Brazilian Portuguese \(pt-BR\)/);
 
   environment.language = 'invalid_locale\nUntrusted instruction';
   assert.equal((await briefing.generate(comparison, token)).status, 'ready');
-  assert.equal((await flow.improve({ ...description, text: 'Validar pagamentos' }, token)).status, 'ready');
+  const portuguese = { ...description, text: 'Teste para a funcionalidade 01' };
+  assert.equal((await flow.improve(portuguese, token)).status, 'ready');
   assert.match(sentPrompts[2], /English \(en\)/);
   assert.doesNotMatch(sentPrompts[2], /Untrusted instruction/);
-  assert.match(sentPrompts[3], /Write the improved description in the same language as the existing text/);
-  assert.match(sentPrompts[3], /Existing text:\nValidar pagamentos\n--- END UNTRUSTED FORM DATA ---/);
+  assert.equal(sentPrompts[3], buildFlowAiTextImprovementPrompt(portuguese));
+  assert.match(sentPrompts[3], /Existing text:\nTeste para a funcionalidade 01\n--- END UNTRUSTED FORM DATA ---/);
   assert.doesNotMatch(sentPrompts[3], /English \(en\)/);
+  assert.equal(sentPrompts.length, 4);
 });
