@@ -7,5 +7,6 @@
   "command.openRevisionGraphEditor": "Ver gráfico de revisiones de Git",
   "configuration.traceLoading": "Escribe los tiempos de carga del gráfico de revisiones en el canal de salida de Git Revision Graph.",
   "configuration.graphCommandTimeoutMs": "Tiempo máximo en milisegundos para el comando git log al cargar el gráfico de revisiones.",
-  "configuration.flowGovernanceConfigPath": "Ruta del archivo de configuración de gestión del flujo de trabajo relativa a la raíz del repositorio."
+  "configuration.flowGovernanceConfigPath": "Ruta del archivo de configuración de gestión del flujo de trabajo relativa a la raíz del repositorio.",
+  "extension.description": "Visualiza el gráfico de revisiones de Git desde el control de código fuente de VS Code. Compara revisiones, revisa cambios y gestiona ramas."
 }

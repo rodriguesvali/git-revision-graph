@@ -7,5 +7,6 @@
   "command.openRevisionGraphEditor": "Zobrazit graf revizí Gitu",
   "configuration.traceLoading": "Zapisuje údaje o době načítání grafu revizí do výstupního kanálu Git Revision Graph.",
   "configuration.graphCommandTimeoutMs": "Maximální doba v milisekundách pro dokončení příkazu git log při načítání grafu revizí.",
-  "configuration.flowGovernanceConfigPath": "Cesta ke konfiguračnímu souboru správy pracovního toku relativní ke kořenové složce repozitáře."
+  "configuration.flowGovernanceConfigPath": "Cesta ke konfiguračnímu souboru správy pracovního toku relativní ke kořenové složce repozitáře.",
+  "extension.description": "Procházejte graf revizí Gitu přímo ve správě zdrojového kódu VS Code. Porovnávejte revize, kontrolujte změny a spravujte větve."
 }

@@ -7,5 +7,6 @@
   "command.openRevisionGraphEditor": "Pokaż graf rewizji Git",
   "configuration.traceLoading": "Zapisuje czasy wczytywania grafu rewizji w kanale wyjściowym Git Revision Graph.",
   "configuration.graphCommandTimeoutMs": "Maksymalny czas w milisekundach na wykonanie polecenia git log wczytującego graf rewizji.",
-  "configuration.flowGovernanceConfigPath": "Ścieżka pliku konfiguracji zarządzania przepływem pracy względem katalogu głównego repozytorium."
+  "configuration.flowGovernanceConfigPath": "Ścieżka pliku konfiguracji zarządzania przepływem pracy względem katalogu głównego repozytorium.",
+  "extension.description": "Wyświetlaj grafy rewizji Git z widoku Kontrola źródła w VS Code. Porównuj rewizje, przeglądaj zmiany i zarządzaj gałęziami."
 }

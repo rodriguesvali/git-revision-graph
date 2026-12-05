@@ -7,5 +7,6 @@
   "command.openRevisionGraphEditor": "Git-Revisionsgraph anzeigen",
   "configuration.traceLoading": "Schreibt Zeitmessdaten zum Laden des Revisionsgraphen in den Ausgabekanal von Git Revision Graph.",
   "configuration.graphCommandTimeoutMs": "Maximale Dauer in Millisekunden für den Befehl git log beim Laden des Revisionsgraphen.",
-  "configuration.flowGovernanceConfigPath": "Pfad zur Konfigurationsdatei für die Workflow-Verwaltung relativ zum Stammverzeichnis des Repositorys."
+  "configuration.flowGovernanceConfigPath": "Pfad zur Konfigurationsdatei für die Workflow-Verwaltung relativ zum Stammverzeichnis des Repositorys.",
+  "extension.description": "Git-Revisionsgraphen in der Quellcodeverwaltung von VS Code anzeigen. Revisionen vergleichen, Änderungen prüfen und Branches verwalten."
 }

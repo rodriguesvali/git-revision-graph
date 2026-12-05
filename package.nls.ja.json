@@ -7,5 +7,6 @@
   "command.openRevisionGraphEditor": "Git リビジョングラフを表示",
   "configuration.traceLoading": "リビジョングラフの読み込み時間の診断情報を Git Revision Graph の出力チャンネルに記録します。",
   "configuration.graphCommandTimeoutMs": "リビジョングラフの読み込みに使用する git log コマンドの制限時間 (ミリ秒)。",
-  "configuration.flowGovernanceConfigPath": "リポジトリのルートを基準としたワークフロー管理の構成ファイルの相対パス。"
+  "configuration.flowGovernanceConfigPath": "リポジトリのルートを基準としたワークフロー管理の構成ファイルの相対パス。",
+  "extension.description": "VS Code のソース管理から Git リビジョングラフを表示できます。リビジョンの比較、変更の確認、ブランチの管理を行えます。"
 }

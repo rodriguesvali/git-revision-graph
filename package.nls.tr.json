@@ -7,5 +7,6 @@
   "command.openRevisionGraphEditor": "Git revizyon grafiğini göster",
   "configuration.traceLoading": "Revizyon grafiğinin yükleme sürelerine ilişkin tanılama bilgilerini Git Revision Graph çıkış kanalına yazar.",
   "configuration.graphCommandTimeoutMs": "Revizyon grafiğini yükleyen git log komutu için milisaniye cinsinden zaman sınırı.",
-  "configuration.flowGovernanceConfigPath": "İş akışı yönetimi yapılandırma dosyasının depo köküne göre göreli yolu."
+  "configuration.flowGovernanceConfigPath": "İş akışı yönetimi yapılandırma dosyasının depo köküne göre göreli yolu.",
+  "extension.description": "VS Code Kaynak Denetimi üzerinden Git revizyon grafiğini görüntüleyin. Revizyonları karşılaştırın, değişiklikleri inceleyin ve dalları yönetin."
 }

@@ -9,6 +9,7 @@ AGENTS.md
 CHECKLIST.md
 CONTRIBUTING.md
 coverage/**
+docs/i18n/**
 project-context/**
 tasks/**
 media/marketplace/**

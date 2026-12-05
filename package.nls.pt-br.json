@@ -7,5 +7,6 @@
   "command.openRevisionGraphEditor": "Abrir grafo de revisões Git",
   "configuration.traceLoading": "Registrar os tempos de carregamento do grafo no canal de saída Git Revision Graph.",
   "configuration.graphCommandTimeoutMs": "Tempo máximo em milissegundos para o comando Git de log do grafo de revisões.",
-  "configuration.flowGovernanceConfigPath": "Caminho do arquivo de configuração de governança de fluxo, relativo à raiz do repositório."
+  "configuration.flowGovernanceConfigPath": "Caminho do arquivo de configuração de governança de fluxo, relativo à raiz do repositório.",
+  "extension.description": "Visualize o grafo de revisões do Git no Controle do Código-Fonte do VS Code. Compare revisões, confira alterações e gerencie branches."
 }

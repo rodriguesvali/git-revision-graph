@@ -6,6 +6,23 @@ Git Revision Graph turns Git history into an interactive editor workspace. Explo
 merges, review changes, inspect commit history, and run guarded Git workflows from the graph while
 staying close to VS Code Source Control and native diff editors.
 
+**Quick-start guides**
+
+[Čeština](docs/i18n/cs/README.md) ·
+[Deutsch](docs/i18n/de/README.md) ·
+[Español](docs/i18n/es/README.md) ·
+[Français](docs/i18n/fr/README.md) ·
+[Magyar](docs/i18n/hu/README.md) ·
+[Italiano](docs/i18n/it/README.md) ·
+[日本語](docs/i18n/ja/README.md) ·
+[한국어](docs/i18n/ko/README.md) ·
+[Polski](docs/i18n/pl/README.md) ·
+[Português (Brasil)](docs/i18n/pt-br/README.md) ·
+[Русский](docs/i18n/ru/README.md) ·
+[Türkçe](docs/i18n/tr/README.md) ·
+[简体中文](docs/i18n/zh-cn/README.md) ·
+[繁體中文](docs/i18n/zh-tw/README.md)
+
 [Install from the Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=rodriguesvali.git-revision-graph)
 
 <video
@@ -240,7 +257,8 @@ supports Brazilian Portuguese, Czech, English, French, German, Hungarian,
 Italian, Japanese, Korean, Polish, Russian, Simplified Chinese, Spanish,
 Traditional Chinese, and Turkish. The catalogs cover command titles, settings
 descriptions, and the main controls and menus in the graph, Compare Results,
-Show Log, and Flow Governance.
+Show Log, and Flow Governance. The installed manifest also includes a
+localized extension description.
 
 Use **Configure Display Language** in the Command Palette to switch languages.
 English is the fallback for other languages and individual messages awaiting

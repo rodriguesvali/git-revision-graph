@@ -7,5 +7,6 @@
   "command.openRevisionGraphEditor": "查看 Git 修订图",
   "configuration.traceLoading": "将修订图加载耗时的诊断信息写入 Git Revision Graph 输出通道。",
   "configuration.graphCommandTimeoutMs": "用于加载修订图的 git log 命令的最长执行时间（毫秒）。",
-  "configuration.flowGovernanceConfigPath": "工作流管理配置文件相对于存储库根目录的路径。"
+  "configuration.flowGovernanceConfigPath": "工作流管理配置文件相对于存储库根目录的路径。",
+  "extension.description": "在 VS Code 的源代码管理中查看 Git 修订图。比较修订、检查更改并管理分支。"
 }

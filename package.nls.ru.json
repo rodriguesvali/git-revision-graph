@@ -7,5 +7,6 @@
   "command.openRevisionGraphEditor": "Показать граф ревизий Git",
   "configuration.traceLoading": "Записывает сведения о времени загрузки графа ревизий в канал вывода Git Revision Graph.",
   "configuration.graphCommandTimeoutMs": "Максимальное время в миллисекундах для выполнения команды git log при загрузке графа ревизий.",
-  "configuration.flowGovernanceConfigPath": "Путь к файлу конфигурации управления рабочим процессом относительно корня репозитория."
+  "configuration.flowGovernanceConfigPath": "Путь к файлу конфигурации управления рабочим процессом относительно корня репозитория.",
+  "extension.description": "Просматривайте графы ревизий Git из панели управления версиями в VS Code. Сравнивайте ревизии, проверяйте изменения и управляйте ветками."
 }

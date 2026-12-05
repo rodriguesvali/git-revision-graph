@@ -16,10 +16,11 @@ function readCatalog(path: string): Record<string, string> {
   return JSON.parse(readFileSync(path, 'utf8'));
 }
 
-test('every contributed command and setting description has a label for each supported locale', () => {
+test('the extension description, commands, and settings have texts for each supported locale', () => {
   const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
   const english = readCatalog('package.nls.json');
   const labels: string[] = [
+    manifest.description,
     ...manifest.contributes.commands.map((command: { title: string }) => command.title),
     ...Object.values<{ description: string }>(manifest.contributes.configuration.properties)
       .map(setting => setting.description)
@@ -33,6 +34,24 @@ test('every contributed command and setting description has a label for each sup
       assert.ok(messages[key]?.trim(), `${locale}: ${key}`);
       assert.notEqual(messages[key], english[key], `${locale}: ${key}`);
     }
+  }
+});
+
+test('the publishing documents link to a guide and 1.8.0 release notes in each translated locale', () => {
+  const readme = readFileSync('README.md', 'utf8');
+  const changelog = readFileSync('CHANGELOG.md', 'utf8');
+  for (const locale of translatedLocales) {
+    const directory = `docs/i18n/${locale}`;
+    const guidePath = `${directory}/README.md`;
+    const notesPath = `${directory}/1.8.0.md`;
+    assert.ok(readme.includes(`(${guidePath})`), guidePath);
+    assert.ok(changelog.includes(`(${notesPath})`), notesPath);
+    const guide = readFileSync(guidePath, 'utf8');
+    const notes = readFileSync(notesPath, 'utf8');
+    assert.ok(guide.includes('(1.8.0.md)'), guidePath);
+    assert.ok(guide.includes('(../../../README.md)'), guidePath);
+    assert.ok(notes.includes('(README.md)'), notesPath);
+    assert.ok(notes.includes('(../../../CHANGELOG.md)'), notesPath);
   }
 });
 

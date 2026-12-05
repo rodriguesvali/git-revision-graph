@@ -7,5 +7,6 @@
   "command.openRevisionGraphEditor": "View Git Revision Graph",
   "configuration.traceLoading": "Write revision graph load timing diagnostics to the Git Revision Graph output channel.",
   "configuration.graphCommandTimeoutMs": "Maximum time in milliseconds allowed for the revision graph Git log command.",
-  "configuration.flowGovernanceConfigPath": "Repository-relative path to the Flow Governance configuration file."
+  "configuration.flowGovernanceConfigPath": "Repository-relative path to the Flow Governance configuration file.",
+  "extension.description": "Visualize Git revision graphs from VS Code Source Control and run compare, checkout, branch, merge, sync, delete, and diff workflows."
 }

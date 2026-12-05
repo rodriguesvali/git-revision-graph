@@ -7,5 +7,6 @@
   "command.openRevisionGraphEditor": "Git-revíziógráf megjelenítése",
   "configuration.traceLoading": "A revíziógráf betöltési idejének diagnosztikai adatait a Git Revision Graph kimeneti csatornájára írja.",
   "configuration.graphCommandTimeoutMs": "A revíziógráfot betöltő git log parancs megengedett leghosszabb futási ideje ezredmásodpercben.",
-  "configuration.flowGovernanceConfigPath": "A munkafolyamat-kezelés konfigurációs fájljának a tároló gyökeréhez viszonyított elérési útja."
+  "configuration.flowGovernanceConfigPath": "A munkafolyamat-kezelés konfigurációs fájljának a tároló gyökeréhez viszonyított elérési útja.",
+  "extension.description": "Git-revíziógráfok megjelenítése a VS Code Forráskezelés nézetéből. Revíziók összehasonlítása, módosítások áttekintése és ágak kezelése."
 }

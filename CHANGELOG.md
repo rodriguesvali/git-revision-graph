@@ -4,13 +4,30 @@ All notable changes to this project will be documented in this file.
 
 ## 1.8.0 — Unreleased
 
-- Localize command titles, settings descriptions, and the main graph, Compare Results, and Show Log interfaces in the 15 display languages listed by VS Code. Use English as the fallback.
+**Release notes in other languages**
+
+[Čeština](docs/i18n/cs/1.8.0.md) ·
+[Deutsch](docs/i18n/de/1.8.0.md) ·
+[Español](docs/i18n/es/1.8.0.md) ·
+[Français](docs/i18n/fr/1.8.0.md) ·
+[Magyar](docs/i18n/hu/1.8.0.md) ·
+[Italiano](docs/i18n/it/1.8.0.md) ·
+[日本語](docs/i18n/ja/1.8.0.md) ·
+[한국어](docs/i18n/ko/1.8.0.md) ·
+[Polski](docs/i18n/pl/1.8.0.md) ·
+[Português (Brasil)](docs/i18n/pt-br/1.8.0.md) ·
+[Русский](docs/i18n/ru/1.8.0.md) ·
+[Türkçe](docs/i18n/tr/1.8.0.md) ·
+[简体中文](docs/i18n/zh-cn/1.8.0.md) ·
+[繁體中文](docs/i18n/zh-tw/1.8.0.md)
+
+- Localize the extension description in the installed manifest, command titles, settings descriptions, and the main graph, Compare Results, Show Log, and Flow Governance interfaces in the 15 display languages listed by VS Code. Use English as the fallback.
 
 - Request AI briefings in the VS Code display language.
 
-- Localize Flow Governance menus, forms, previews, and workbench messages in Brazilian Portuguese.
-
 - Render Markdown formatting in Compare Results AI briefings.
+
+- Link to translated quick-start guides and release notes from the Marketplace documentation.
 
 ## 1.7.9
 

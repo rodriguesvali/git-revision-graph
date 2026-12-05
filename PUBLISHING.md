@@ -39,6 +39,19 @@ The listing uses the existing build output and `.vscodeignore`; it does not run 
 hook. Confirm the extension/webview runtime and layout worker are present and internal artifacts
 are excluded. This preview does not establish that a generated archive or installation works.
 
+## Localized publication documents
+
+The root `README.md` and `CHANGELOG.md` are the English Marketplace
+documents. They link to translated quick-start guides and release notes in
+`docs/i18n/<locale>/`. For a release with translated notes, update the links
+under its changelog entry and land the linked pages on the repository branch
+used for publishing. VSCE rewrites the relative links to that branch on GitHub.
+
+The translated Markdown files live on GitHub. The VSIX carries the
+`package.nls.*.json` and runtime catalogs. The VS Code manifest reader can
+localize the installed extension description. Marketplace surfaces use the
+English description from the default `package.nls.json`.
+
 ## Package the approved candidate VSIX
 
 ```bash

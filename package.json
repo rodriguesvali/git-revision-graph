@@ -1,7 +1,7 @@
 {
   "name": "git-revision-graph",
   "displayName": "Git Revision Graph",
-  "description": "Visualize Git revision graphs from VS Code Source Control and run compare, checkout, branch, merge, sync, delete, and diff workflows.",
+  "description": "%extension.description%",
   "version": "1.8.0",
   "publisher": "rodriguesvali",
   "license": "MIT",
