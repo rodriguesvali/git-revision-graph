@@ -10,14 +10,22 @@ internationalization. [Cycle artifact](../2.build/features/1.8.0-release-cycle-o
 
 | Gate | Status | Evidence |
 | --- | --- | --- |
+| Source reviewed | Verified on 2026-12-05 | Candidate `f47e114` matched the public `main` branch during the review. |
 | Package metadata | Updated | The manifest and both root lockfile version fields declare 1.8.0. The installed description, command titles, and setting descriptions resolve through `package.nls` files. VSCE resolves the Marketplace description to English. |
-| Build and tests | Passed on 2026-12-05 | The production and webview builds and all 1,272 tests passed. Localization tests cover catalog parity, interpolation parameters, syntax, representative controls, and publication links. The code quality and diff checks passed. |
+| Build and tests | Passed on 2026-12-05 | The review reran the production and webview builds, all 1,272 tests, and the code quality and diff checks successfully. |
+| Hosted CI | Failures recorded on 2026-12-05 | The VS Code 1.100.0 Extension Host job passed. The stable 1.149.0 job timed out opening Show Log in the two-repository scenario, as previously recorded for 1.7.9. The same safety scenario passed in a local Linux/Xvfb run on 1.149.0. Ubuntu and macOS passed the build, tests, platform tests, CI benchmark, and production audit before failing the full development audit. Windows reported 19 test failures, matching the previously recorded config fixture path rejection in Git for Windows 2.56.1 and the `write EOF` error. [Verify run 315](https://github.com/rodriguesvali/git-revision-graph/actions/runs/47547727752). |
+| Dependency audit | Production passed. Full audit failed. | The production audit reported zero findings. The full audit reported two moderate findings in the development chain `@vscode/vsce@4.1.1` → `minimatch@10.2.6`. Neither package appears in the extension file preview. [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) · [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4). |
 | Scope and release notes | In progress | The **Unreleased** section records coverage of all 15 display languages listed by VS Code. The new translations use the existing Brazilian Portuguese coverage. [Localization scope and remaining coverage](../2.build/features/1.8.0-localization.md). |
-| Localization smoke and package preview | Passed on 2026-12-05 | VS Code 1.100.0 on Linux/Xvfb loaded all 15 supported locales and the English fallback for `uk`. The package preview listed 15 manifest catalogs and 14 runtime catalogs. |
-| Localized publication documents | Verified locally on 2026-12-05 | The VSCE Markdown processors resolve all 28 links in the English README and changelog to GitHub. The package preview listed the two English documents and all 29 catalogs. The VS Code 1.100.0 host loaded the description for all 15 locales and fell back to English for `uk`. The linked documents must reach the publishing branch before publication. |
+| Localization smoke and package preview | Passed on 2026-12-05 | VS Code 1.100.0 on Linux/Xvfb loaded all 15 supported locales and the English fallback for `uk`. The full VSCE preview listed 756 files, including all 29 catalogs, the English documents, the extension host, the webview and the layout worker. |
+| Localized publication documents | Verified on 2026-12-05 | The VSCE Markdown processors resolve all 28 links in the English README and changelog to GitHub. Those links and the five Marketplace media URLs returned HTTP 200. The VS Code 1.100.0 host loaded the description for all 15 locales and fell back to English for `uk`. |
 | Flow Governance localization smoke | Passed on 2026-12-05 | An isolated `pt-br` profile in VS Code 1.100.0 showed localized Flow menu actions, form controls, and host previews for feature creation and equalization. Branch names kept their source spelling. |
 | AI briefing Markdown smoke | Passed on 2026-12-05 | The Compare Results webview in VS Code 1.100.0 rendered a Portuguese Markdown fixture with headings, bold text, a numbered list, and inline code. HTML and link syntax appeared as literal text. |
-| VSIX, installation and Marketplace | Pending | Final VSIX inspection and clean-profile installation are pending. The latest recorded Marketplace version is 1.7.9. |
+| VSIX, installation and Marketplace | Pending | A final 1.8.0 VSIX, checksum, and clean-profile installation are pending. The Marketplace still lists 1.7.9. The publication guide requires separate approval for packaging and for publication. |
+
+The current publish command rebuilds the package. To publish the exact archive
+whose checksum and installation were verified, use the VSCE `--packagePath`
+option after the release approvals are recorded.
+[VS Code publishing guide](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)
 
 Before publication, reverting the cycle opening restores the 1.7.9 metadata
 and removes the 1.8.0 cycle entries while retaining other workspace changes.
