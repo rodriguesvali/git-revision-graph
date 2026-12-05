@@ -157,6 +157,63 @@ test('briefing generation and cancellation keep review context and send the exis
   assert.deepEqual(view.snapshot(), { query: 'src/', status: 'modified', selected: ['src/a.ts'], anchor: 'src/a.ts' });
 });
 
+test('AI briefings render Markdown and leave HTML and links as text', () => {
+  const view = createReviewWebview();
+  const state = reviewState();
+  view.update({ ...state, briefing: { kind: 'ready', content: [
+    '**Resumo**',
+    'Dois arquivos alterados.',
+    '',
+    '## Principais alterações',
+    '1. **Cargo.lock**: Removido `egui_demo_lib`.',
+    '2. **Cargo.toml**: Atualizadas as dependências.',
+    '',
+    '<img src="https://example.invalid/photo"> [referência](https://example.invalid)'
+  ].join('\n') } });
+
+  const body = view.element('briefingBody');
+  const [summary, heading, changes, literal] = body.childNodes;
+  assert.equal(summary.tagName, 'p');
+  assert.equal(summary.childNodes[0].tagName, 'strong');
+  assert.deepEqual(summary.childNodes[0].childNodes, ['Resumo']);
+  assert.equal(heading.tagName, 'h2');
+  assert.equal(changes.tagName, 'ol');
+  assert.equal(changes.childNodes.length, 2);
+  const firstChange = changes.childNodes[0];
+  assert.equal(firstChange.tagName, 'li');
+  assert.deepEqual(firstChange.childNodes[0].childNodes, ['Cargo.lock']);
+  assert.equal(firstChange.childNodes[2].tagName, 'code');
+  assert.deepEqual(firstChange.childNodes[2].childNodes, ['egui_demo_lib']);
+  assert.deepEqual(literal.childNodes, ['<img src="https://example.invalid/photo"> [referência](https://example.invalid)']);
+  assert.equal(body.innerHTML, '');
+
+  view.update({ ...state, briefing: { kind: 'loading' } });
+  assert.equal(body.textContent, 'Generating briefing...');
+  assert.deepEqual(body.childNodes, []);
+  view.update(state);
+  assert.equal(body.textContent, '');
+});
+
+test('briefing code blocks preserve indentation and markup across line endings', () => {
+  const view = createReviewWebview();
+  view.update(reviewState({ briefing: { kind: 'ready', content: [
+    '- A primeira alteração',
+    '- A segunda alteração',
+    '',
+    '```text',
+    '  **verbatim**',
+    '</code>',
+    '```'
+  ].join('\r\n') } }));
+
+  const [list, block] = view.element('briefingBody').childNodes;
+  assert.equal(list.tagName, 'ul');
+  assert.equal(list.childNodes.length, 2);
+  assert.equal(block.tagName, 'pre');
+  assert.equal(block.childNodes[0].tagName, 'code');
+  assert.deepEqual(block.childNodes[0].childNodes, ['  **verbatim**\n</code>']);
+});
+
 test('Compare Results hides Revert for comparisons between references', () => {
   const view = createReviewWebview();
   for (const leftRef of ['feature', 'HEAD~1', 'refs/tags/release']) {
@@ -204,13 +261,20 @@ function createReviewWebview() {
   const elements = new Map<string, any>();
   const messages: any[] = [];
   const windowListeners: Record<string, Array<(event: any) => void>> = {};
-  const document: any = { activeElement: null, getElementById: (id: string) => element(id) };
+  const document: any = { activeElement: null, getElementById: (id: string) => element(id),
+    createElement: (tagName: string) => element(`element-${nodeSequence++}`, tagName) };
   let rowSequence = 0;
-  function element(id: string): any {
+  let nodeSequence = 0;
+  function element(id: string, tagName?: string): any {
     if (elements.has(id)) return elements.get(id);
     let html = '';
-    const node: any = { id, value: '', textContent: '', dataset: {}, attributes: {}, hidden: false,
+    let text = '';
+    const node: any = { id, tagName, value: '', childNodes: [], dataset: {}, attributes: {}, hidden: false,
       style: {}, rows: [], listeners: {}, disabled: false,
+      append(...children: unknown[]) { this.childNodes.push(...children); },
+      replaceChildren(...children: unknown[]) { text = ''; this.childNodes = children; },
+      get textContent() { return text; },
+      set textContent(value: string) { text = value; this.childNodes = []; },
       setAttribute(name: string, value: string) { this.attributes[name] = value; },
       getAttribute(name: string) { return this.attributes[name] ?? null; },
       toggleAttribute() {},

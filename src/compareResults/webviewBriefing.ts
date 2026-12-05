@@ -1,5 +1,6 @@
 import type { Localization } from '../localization';
 import { createWebviewLocalizer } from '../webviewLocalization';
+import { renderCompareBriefingMarkdownScript } from './webviewBriefingMarkdown';
 
 export function renderCompareResultsBriefingAction(localization: Localization): string {
   const { html } = createWebviewLocalizer(localization);
@@ -55,13 +56,14 @@ export function renderCompareResultsBriefingPanel(localization: Localization): s
           </button>
         </div>
       </div>
-      <pre id="briefingBody" class="briefing-body"></pre>
+      <div id="briefingBody" class="briefing-body"></div>
     </section>`;
 }
 
 export function renderCompareResultsActionScript(localization: Localization): string {
   const { script } = createWebviewLocalizer(localization);
   return `
+    ${renderCompareBriefingMarkdownScript()}
     const unifiedDiffButton = document.getElementById('unifiedDiffButton');
     const briefingButton = document.getElementById('briefingButton');
     const briefingSparkleIcon = document.getElementById('briefingSparkleIcon');
@@ -73,6 +75,7 @@ export function renderCompareResultsActionScript(localization: Localization): st
     let isOpeningUnifiedDiff = false;
     let isGeneratingBriefing = false;
     let isBriefingDismissed = false;
+    let renderedBriefing;
 
     unifiedDiffButton.addEventListener('click', () => {
       if (!currentState.canOpenUnifiedDiff || isOpeningUnifiedDiff) {
@@ -165,9 +168,15 @@ export function renderCompareResultsActionScript(localization: Localization): st
       briefingPanel.hidden = briefing.kind === 'idle' || isBriefingDismissed;
       briefingPanel.dataset.state = briefing.kind;
       briefingCopyButton.hidden = briefing.kind !== 'ready';
-      briefingBody.textContent = briefing.kind === 'loading'
-        ? ${script('Generating briefing...')}
-        : briefing.kind === 'ready' ? briefing.content : '';
+      if (briefing.kind === 'ready') {
+        if (renderedBriefing !== briefing.content) {
+          briefingBody.replaceChildren(...renderCompareBriefingMarkdown(briefing.content));
+          renderedBriefing = briefing.content;
+        }
+        return;
+      }
+      renderedBriefing = undefined;
+      briefingBody.textContent = briefing.kind === 'loading' ? ${script('Generating briefing...')} : '';
     }
 
     function dismissBriefingPanel() {
@@ -279,6 +288,36 @@ export function renderCompareResultsBriefingStyles(): string {
       font: inherit;
       line-height: 1.5;
       white-space: pre-wrap;
+    }
+    .briefing-body > * {
+      margin: 0;
+    }
+    .briefing-body > * + * {
+      margin-block-start: 0.65em;
+    }
+    .briefing-body :is(h1, h2, h3, h4, h5, h6) {
+      font-size: 1em;
+      font-weight: 600;
+    }
+    .briefing-body :is(ol, ul) {
+      padding-inline-start: 1.65em;
+    }
+    .briefing-body code {
+      font-family: var(--vscode-editor-font-family, monospace);
+      color: var(--vscode-textPreformat-foreground);
+      background: var(--vscode-textPreformat-background);
+      border-radius: 3px;
+      padding-inline: 0.2em;
+    }
+    .briefing-body pre {
+      overflow-x: auto;
+      padding: 0.5em;
+      white-space: pre;
+      background: var(--vscode-textCodeBlock-background);
+    }
+    .briefing-body pre code {
+      padding: 0;
+      background: transparent;
     }
   `;
 }

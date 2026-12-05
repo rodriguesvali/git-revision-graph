@@ -88,7 +88,8 @@ When a branch and tag share a name, comparison uses the selected reference.
 - Failed file restores attempt to recover the previous files. If automatic recovery
   cannot finish, the error identifies retained copies for manual recovery.
 - Generate an optional, user-initiated AI Briefing through an available GitHub Copilot language
-  model. Diff context is bounded, filtered, and sanitized before it reaches the model.
+  model. The panel displays basic Markdown formatting, and its copy button copies the source text.
+  Diff context is bounded, filtered, and sanitized before it reaches the model.
 
 ## Inspect History With Show Log
 

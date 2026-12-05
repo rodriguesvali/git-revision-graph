@@ -104,12 +104,12 @@ export function buildCompareBriefingPrompt(
     boundedDiff.text,
     '--- END UNTRUSTED DIFF ---',
     '',
-    'Return plain text with these four sections in the listed order. Translate the section headings into the requested language:',
+    'Return Markdown with these four sections in the listed order. Translate the section headings into the requested language:',
     'Summary',
     'Key changes',
     'Review risks',
     'Verification',
-    'Keep it concise. Reference concrete repository paths when supporting a point.'
+    'Keep it concise. Use simple lists and inline code for repository paths when supporting a point.'
   ].filter((line) => line.length > 0).join('\n');
 }
 

@@ -8,6 +8,8 @@ All notable changes to this project will be documented in this file.
 
 - Request AI briefings and improved Flow branch descriptions in the VS Code display language.
 
+- Render Markdown formatting in Compare Results AI briefings.
+
 ## 1.7.9
 
 Publication confirmed by the maintainer on 2026-12-04 and verified in the Marketplace listing.
