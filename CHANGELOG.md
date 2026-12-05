@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## 1.8.0 — Unreleased
+## 1.8.0
 
 **Release notes in other languages**
 
