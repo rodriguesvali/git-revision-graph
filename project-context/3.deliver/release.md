@@ -1,7 +1,24 @@
 # Release Readiness
 
-Status: `1.7.9` published. The maintainer and the Marketplace listing confirmed it on 2026-12-04.
-Last consolidated: 2026-12-04
+Status: `1.8.0` development cycle open. Published baseline `1.7.9`.
+Last consolidated: 2026-12-05
+
+## Development cycle — 1.8.0
+
+Opened on 2026-12-05 at the maintainer's request to begin work on
+internationalization. [Cycle artifact](../2.build/features/1.8.0-release-cycle-opening.md).
+
+| Gate | Status | Evidence |
+| --- | --- | --- |
+| Package metadata | Verified | The manifest and both root lockfile version fields declare 1.8.0. A byte comparison with the opening baseline verified that only those version fields changed. |
+| Build and tests | Passed on 2026-12-05 | `npm test` built the production and webview bundles and passed 1,259 tests with zero failures, cancellations, or skips. |
+| Scope and release notes | Open | The changelog has an **Unreleased** section. Proposed initial localization covers Brazilian Portuguese with English fallback. |
+| VSIX, installation and Marketplace | Pending | Candidate checks include English and Brazilian Portuguese smoke tests, inspection of the packaged translation files, and clean-profile installation. The latest recorded Marketplace version is 1.7.9. |
+
+Before publication, reverting the cycle opening restores the 1.7.9 metadata
+and removes the 1.8.0 cycle entries while retaining other workspace changes.
+After publication, use an authorized follow-up release or Marketplace action
+and preserve user repositories and configuration.
 
 ## Published release — 1.7.9
 
