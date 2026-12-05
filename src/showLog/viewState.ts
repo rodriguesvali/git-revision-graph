@@ -5,8 +5,7 @@ import type { RevisionLogEntry, RevisionLogSource } from '../revisionGraphTypes'
 import { REVISION_LOG_FILTER_SCAN_MAX_COMMITS } from '../revisionGraph/revisionLogTypes';
 import type { ShowLogFileFilterState, ShowLogState } from '../showLogShared';
 import { buildShowLogLaneRows, type ShowLogLaneRow } from './showLogLanes';
-
-const FILTER_SCAN_LIMIT_LABEL = REVISION_LOG_FILTER_SCAN_MAX_COMMITS.toLocaleString('en-US');
+import { englishLocalization, translateEnglish, type Localization, type Translate } from '../localization';
 
 export interface ShowLogWebviewChangeItem {
   readonly fileOpenActions?: readonly import('../fileOpen').FileOpenAction[];
@@ -68,7 +67,7 @@ export interface ShowLogWebviewAppendPatch {
   readonly hasMore: boolean;
 }
 
-export function getShowLogSourceLabel(source: RevisionLogSource | undefined): string {
+export function getShowLogSourceLabel(source: RevisionLogSource | undefined, t: Translate = translateEnglish): string {
   if (!source) {
     return '';
   }
@@ -77,51 +76,59 @@ export function getShowLogSourceLabel(source: RevisionLogSource | undefined): st
     case 'target':
       return source.label;
     case 'range':
-      return `Base: ${source.baseLabel} -> Compare: ${source.compareLabel}`;
+      return t('Base: {0} -> Compare: {1}', source.baseLabel, source.compareLabel);
   }
 }
 
-export function buildShowLogCommitLabel(commitCount: number, hasMore: boolean): string {
-  return `${commitCount}${hasMore ? '+' : ''} commit${commitCount === 1 && !hasMore ? '' : 's'}`;
+export function buildShowLogCommitLabel(commitCount: number, hasMore: boolean, t: Translate = translateEnglish): string {
+  return commitCount === 1 && !hasMore ? t('1 commit') : t('{0} commits', `${commitCount}${hasMore ? '+' : ''}`);
 }
 
-export function buildShowLogEmptyMessage(state: ShowLogState): string | undefined {
+export function buildShowLogEmptyMessage(state: ShowLogState, localization: Localization = englishLocalization): string | undefined {
+  const { language, translate: t } = localization;
   if (state.kind === 'hidden' || !state.source) {
-    return 'Use Show Log from the graph context menu to load a commit stack or range here.';
+    return t('Use Show Log from the graph context menu to load a commit stack or range here.');
   }
 
   if (state.loading) {
-    return 'Loading log...';
+    return t('Loading log...');
   }
   if (state.errorMessage) return undefined;
 
-  if (state.filterText.trim()) {
+  const query = state.filterText.trim();
+  if (query) {
     if (state.searchTruncated) {
-      return `No commits found matching "${state.filterText.trim()}" in the first ${FILTER_SCAN_LIMIT_LABEL} commits. Older history was not searched.`;
+      const limit = REVISION_LOG_FILTER_SCAN_MAX_COMMITS.toLocaleString(language);
+      return t('No commits found matching "{0}" in the first {1} commits. Older history was not searched.', query, limit);
     }
-    return `No commits found matching "${state.filterText.trim()}".`;
+    return t('No commits found matching "{0}".', query);
   }
 
   switch (state.source.kind) {
     case 'target':
-      return `No commits found for ${state.source.label}.`;
+      return t('No commits found for {0}.', state.source.label);
     case 'range':
-      return `No commits found between ${state.source.baseLabel} and ${state.source.compareLabel}.`;
+      return t('No commits found between {0} and {1}.', state.source.baseLabel, state.source.compareLabel);
   }
 }
 
-export function buildShowLogSearchNotice(state: ShowLogState): string | undefined {
+export function buildShowLogSearchNotice(state: ShowLogState, localization: Localization = englishLocalization): string | undefined {
   if (state.entries.length === 0) {
     return undefined;
   }
 
   const notices: string[] = [];
-  if (state.filterText.trim()) notices.push('Commit ancestry lines are hidden while filtering. Clear the filter to see the graph.');
-  if (state.searchTruncated) notices.push(`Showing matches from the first ${FILTER_SCAN_LIMIT_LABEL} commits. Older history was not searched.`);
+  if (state.filterText.trim()) {
+    notices.push(localization.translate('Commit ancestry lines are hidden while filtering. Clear the filter to see the graph.'));
+  }
+  if (state.searchTruncated) {
+    const limit = REVISION_LOG_FILTER_SCAN_MAX_COMMITS.toLocaleString(localization.language);
+    notices.push(localization.translate('Showing matches from the first {0} commits. Older history was not searched.', limit));
+  }
   return notices.length ? notices.join(' ') : undefined;
 }
 
-export function buildShowLogWebviewState(state: ShowLogState): ShowLogWebviewState {
+export function buildShowLogWebviewState(state: ShowLogState, localization: Localization = englishLocalization): ShowLogWebviewState {
   if (state.kind === 'hidden') {
     return {
       kind: 'hidden',
@@ -134,7 +141,7 @@ export function buildShowLogWebviewState(state: ShowLogState): ShowLogWebviewSta
       showAllBranches: false,
       canToggleAllBranches: false,
       filterText: '',
-      emptyMessage: buildShowLogEmptyMessage(state),
+      emptyMessage: buildShowLogEmptyMessage(state, localization),
       searchNotice: undefined,
       errorMessage: undefined,
       commits: [],
@@ -152,13 +159,13 @@ export function buildShowLogWebviewState(state: ShowLogState): ShowLogWebviewSta
     loading: state.loading,
     loadingLabel: state.loadingLabel,
     loadingMore: state.loadingMore,
-    summary: getShowLogSourceLabel(state.source),
-    summaryCount: buildShowLogCommitLabel(state.entries.length, state.hasMore),
+    summary: getShowLogSourceLabel(state.source, localization.translate),
+    summaryCount: buildShowLogCommitLabel(state.entries.length, state.hasMore, localization.translate),
     showAllBranches: state.showAllBranches,
     canToggleAllBranches: state.source?.kind === 'target',
     filterText: state.filterText,
-    emptyMessage: state.entries.length === 0 ? buildShowLogEmptyMessage(state) : undefined,
-    searchNotice: buildShowLogSearchNotice(state),
+    emptyMessage: state.entries.length === 0 ? buildShowLogEmptyMessage(state, localization) : undefined,
+    searchNotice: buildShowLogSearchNotice(state, localization),
     errorMessage: state.errorMessage,
     commits: state.entries.map((entry) => {
       const changes = state.cachedChanges[entry.hash] ?? [];
@@ -195,7 +202,7 @@ export function buildShowLogWebviewState(state: ShowLogState): ShowLogWebviewSta
             fileOpenActions: getShowLogFileActions(change, entry),
             id: `${entry.hash}:${index}`,
             path: getRepositoryRelativeChangePath(state.repository?.rootUri.fsPath ?? '', change),
-            status: getStatusLabel(change.status)
+            status: localization.translate(getStatusLabel(change.status))
           }))
           : []
       };
@@ -206,14 +213,15 @@ export function buildShowLogWebviewState(state: ShowLogState): ShowLogWebviewSta
 
 export function buildShowLogWebviewAppendPatch(
   state: ShowLogState,
-  previousCommitCount: number
+  previousCommitCount: number,
+  localization: Localization = englishLocalization
 ): ShowLogWebviewAppendPatch | undefined {
   if (state.kind !== 'visible') {
     return undefined;
   }
 
   const safePreviousCommitCount = Math.max(0, Math.min(previousCommitCount, state.entries.length));
-  const webviewState = buildShowLogWebviewState(state);
+  const webviewState = buildShowLogWebviewState(state, localization);
   return {
     sourceToken: webviewState.sourceToken,
     previousCommitCount: safePreviousCommitCount,

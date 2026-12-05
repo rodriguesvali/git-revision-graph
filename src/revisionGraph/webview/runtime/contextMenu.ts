@@ -184,9 +184,9 @@ function createRevisionGraphWebviewComparisonContextMenuItems(
   input: RevisionGraphWebviewContextMenuPlanInput
 ): RevisionGraphWebviewContextMenuItem[] {
   const items: RevisionGraphWebviewContextMenuItem[] = [];
-  addRevisionGraphWebviewContextMenuItem(items, 'Compare', 'Compare', 'compare-selected', { primary: true });
-  addRevisionGraphWebviewContextMenuItem(items, 'Compare', 'Show Log', 'show-log-range');
-  addRevisionGraphWebviewContextMenuItem(items, 'Compare', 'Unified Diff', 'unified-diff');
+  addRevisionGraphWebviewContextMenuItem(items, 'Compare', graphText('Compare'), 'compare-selected', { primary: true });
+  addRevisionGraphWebviewContextMenuItem(items, 'Compare', graphText('Show Log'), 'show-log-range');
+  addRevisionGraphWebviewContextMenuItem(items, 'Compare', graphText('Unified Diff'), 'unified-diff');
   if (input.focusRangeActionLabel) {
     addRevisionGraphWebviewContextMenuItem(
       items,
@@ -197,7 +197,7 @@ function createRevisionGraphWebviewComparisonContextMenuItems(
   }
   addRevisionGraphWebviewInspectionItems(items, input.target, false);
   addRevisionGraphWebviewWorkspaceMutationItems(items, input);
-  addRevisionGraphWebviewContextMenuItem(items, 'Selection', 'Clear Selection', 'clear-selection');
+  addRevisionGraphWebviewContextMenuItem(items, 'Selection', graphText('Clear Selection'), 'clear-selection');
   return items;
 }
 
@@ -208,11 +208,11 @@ function createRevisionGraphWebviewTargetContextMenuPlan(
   addRevisionGraphWebviewInspectionItems(items, input.target, true);
   if (input.target.kind === 'head' && input.target.name === input.currentHeadName) {
     const reasons: string[] = [];
-    if (input.hasConflictedMerge) reasons.push('Resolve conflicts and complete or abort the merge.');
-    else if (input.hasMergeConflicts) reasons.push('Resolve conflicts in Source Control.');
-    if (input.isWorkspaceDirty) reasons.push('Clear workspace changes, including untracked files.');
-    if (input.hasUnsavedChanges) reasons.push('Save open files in this repository.');
-    addRevisionGraphWebviewContextMenuItem(items, 'Workspace', 'Apply Patch…', 'apply-patch', {
+    if (input.hasConflictedMerge) reasons.push(graphText('Resolve conflicts and complete or abort the merge.'));
+    else if (input.hasMergeConflicts) reasons.push(graphText('Resolve conflicts in Source Control.'));
+    if (input.isWorkspaceDirty) reasons.push(graphText('Clear workspace changes, including untracked files.'));
+    if (input.hasUnsavedChanges) reasons.push(graphText('Save open files in this repository.'));
+    addRevisionGraphWebviewContextMenuItem(items, 'Workspace', graphText('Apply Patch…'), 'apply-patch', {
       disabled: reasons.length > 0,
       ...(reasons.length ? { disabledReason: reasons.join(' ') } : {})
     });
@@ -220,7 +220,7 @@ function createRevisionGraphWebviewTargetContextMenuPlan(
   addRevisionGraphWebviewContextMenuItem(
     items,
     'Compare',
-    'Compare With Worktree',
+    graphText('Compare With Worktree'),
     'compare-with-worktree'
   );
   addRevisionGraphWebviewNavigationItems(items, input);
@@ -238,19 +238,19 @@ function addRevisionGraphWebviewInspectionItems(
   includeTargetLog: boolean
 ): void {
   if (includeTargetLog) {
-    addRevisionGraphWebviewContextMenuItem(items, 'Inspect', 'Show Log', 'show-log-target');
-    addRevisionGraphWebviewContextMenuItem(items, 'Inspect', 'Open File at Revision…', 'open-file-at-revision');
+    addRevisionGraphWebviewContextMenuItem(items, 'Inspect', graphText('Show Log'), 'show-log-target');
+    addRevisionGraphWebviewContextMenuItem(items, 'Inspect', graphText('Open File at Revision…'), 'open-file-at-revision');
   }
-  addRevisionGraphWebviewContextMenuItem(items, 'Inspect', 'Find Bug Against HEAD…', 'find-bug');
+  addRevisionGraphWebviewContextMenuItem(items, 'Inspect', graphText('Find Bug Against HEAD…'), 'find-bug');
   addRevisionGraphWebviewContextMenuItem(
     items,
     'Inspect',
-    'Copy Hash',
+    graphText('Copy Hash'),
     'copy-hash',
     target.kind === 'commit' ? {} : { submenu: 'Copy' }
   );
   if (target.kind !== 'commit') {
-    addRevisionGraphWebviewContextMenuItem(items, 'Inspect', 'Copy Ref Name', 'copy-ref-name', {
+    addRevisionGraphWebviewContextMenuItem(items, 'Inspect', graphText('Copy Ref Name'), 'copy-ref-name', {
       submenu: 'Copy'
     });
   }
@@ -272,7 +272,7 @@ function addRevisionGraphWebviewNavigationItems(
     addRevisionGraphWebviewContextMenuItem(
       items,
       'Branch Operations',
-      'Checkout to: ' + (input.target.label || input.target.name),
+      graphText('Checkout to: {0}', input.target.label || input.target.name),
       'checkout'
     );
   }
@@ -290,7 +290,7 @@ function addRevisionGraphWebviewWorkspaceMutationItems(
     addRevisionGraphWebviewContextMenuItem(
       items,
       'Destructive',
-      'Abort Merge',
+      graphText('Abort Merge'),
       'abort-merge',
       { destructive: true }
     );
@@ -299,7 +299,7 @@ function addRevisionGraphWebviewWorkspaceMutationItems(
     addRevisionGraphWebviewContextMenuItem(
       items,
       'Destructive',
-      'Reset to this',
+      graphText('Reset to this'),
       'reset-to-commit',
       { destructive: true }
     );
@@ -309,7 +309,7 @@ function addRevisionGraphWebviewWorkspaceMutationItems(
     && input.isWorkspaceDirty
     && !input.hasMergeConflicts
   ) {
-    addRevisionGraphWebviewContextMenuItem(items, 'Stash', 'Stash Save', 'stash-save');
+    addRevisionGraphWebviewContextMenuItem(items, 'Stash', graphText('Stash Save'), 'stash-save');
   }
 }
 
@@ -320,12 +320,12 @@ function addRevisionGraphWebviewStashItems(
   if (target.kind !== 'stash') {
     return;
   }
-  addRevisionGraphWebviewContextMenuItem(items, 'Stash', 'Stash Apply', 'stash-apply');
-  addRevisionGraphWebviewContextMenuItem(items, 'Stash', 'Stash Pop', 'stash-pop');
+  addRevisionGraphWebviewContextMenuItem(items, 'Stash', graphText('Stash Apply'), 'stash-apply');
+  addRevisionGraphWebviewContextMenuItem(items, 'Stash', graphText('Stash Pop'), 'stash-pop');
   addRevisionGraphWebviewContextMenuItem(
     items,
     'Destructive',
-    'Remove Stash',
+    graphText('Remove Stash'),
     'stash-drop',
     { destructive: true }
   );
@@ -343,7 +343,7 @@ function addRevisionGraphWebviewCreationItems(
     addRevisionGraphWebviewContextMenuItem(
       items,
       'Create And Publish',
-      'Publish Branch to Remote',
+      graphText('Publish Branch to Remote'),
       'publish-branch'
     );
   }
@@ -351,14 +351,14 @@ function addRevisionGraphWebviewCreationItems(
     addRevisionGraphWebviewContextMenuItem(
       items,
       'Create And Publish',
-      'Create New Branch',
+      graphText('Create New Branch'),
       'create-branch',
       { submenu: 'Create' }
     );
     addRevisionGraphWebviewContextMenuItem(
       items,
       'Create And Publish',
-      'Create Tag',
+      graphText('Create Tag'),
       'create-tag',
       { submenu: 'Create' }
     );
@@ -376,21 +376,21 @@ function addRevisionGraphWebviewRemoteTagItems(
     addRevisionGraphWebviewContextMenuItem(
       items,
       'Destructive',
-      'Delete Remote Tag',
+      graphText('Delete Remote Tag'),
       'delete-remote-tag',
       { destructive: true }
     );
     return false;
   }
   if (input.remoteTagState === 'unpublished') {
-    addRevisionGraphWebviewContextMenuItem(items, 'Create And Publish', 'Push Tag to Remote', 'push-tag');
+    addRevisionGraphWebviewContextMenuItem(items, 'Create And Publish', graphText('Push Tag to Remote'), 'push-tag');
     return false;
   }
   if (input.remoteTagState === 'unknown') {
     addRevisionGraphWebviewContextMenuItem(
       items,
       'Create And Publish',
-      'Retry Remote Tag Check',
+      graphText('Retry Remote Tag Check'),
       'retry-remote-tag-state'
     );
     return false;
@@ -398,7 +398,7 @@ function addRevisionGraphWebviewRemoteTagItems(
   addRevisionGraphWebviewContextMenuItem(
     items,
     'Create And Publish',
-    'Checking Remote Tag...',
+    graphText('Checking Remote Tag...'),
     'remote-tag-loading',
     { disabled: true }
   );
@@ -430,7 +430,7 @@ function addRevisionGraphWebviewReferenceMutationItems(
     addRevisionGraphWebviewContextMenuItem(
       items,
       'Branch Operations',
-      'Merge Into ' + (input.currentHeadName || 'Current HEAD'),
+      graphText('Merge Into {0}', input.currentHeadName || graphText('Current HEAD')),
       'merge'
     );
   }
@@ -483,10 +483,10 @@ function getRevisionGraphWebviewContextMenuDeleteLabel(
 ): string {
   const targetLabel = target.label || target.name;
   if (target.kind === 'tag') {
-    return 'Delete Tag: ' + targetLabel;
+    return graphText('Delete Tag: {0}', targetLabel);
   }
   if (target.kind === 'remote') {
-    return 'Delete Remote Branch: ' + targetLabel;
+    return graphText('Delete Remote Branch: {0}', targetLabel);
   }
-  return 'Delete Branch: ' + targetLabel;
+  return graphText('Delete Branch: {0}', targetLabel);
 }

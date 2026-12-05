@@ -62,6 +62,21 @@ function createContextMenuPlan(
   });
 }
 
+test('localizes graph actions with reference names and falls back for missing translations', () => {
+  const runtime = createWebviewRuntime({ translations: {
+    'Checkout to: {0}': 'Fazer checkout de {0}',
+    'Show Log': 'Mostrar histórico'
+  } });
+  const target = createContextMenuTarget('branch', 'feature/{0}');
+  const plan = createContextMenuPlan(runtime, target);
+  assert.equal(plan.items.find((item: { action: string }) => item.action === 'checkout')?.label,
+    'Fazer checkout de feature/{0}');
+  assert.equal(plan.items.find((item: { action: string }) => item.action === 'show-log-target')?.label,
+    'Mostrar histórico');
+  assert.equal(plan.items.find((item: { action: string }) => item.action === 'copy-hash')?.label,
+    'Copy Hash');
+});
+
 test('selection guidance explains comparison and compares the current ordered pair', () => {
   const runtime = createWebviewRuntime();
   (globalThis as any).Element = (globalThis as any).HTMLElement;
@@ -460,7 +475,7 @@ test('keeps loading and error primitives in the shell runtime', () => {
   assert.match(html, /function showError\(message\)/);
   assert.match(
     html,
-    /if \(nextState\.loading\) \{\s*hideStatus\(\);\s*showLoading\(nextState\.loadingLabel \|\| 'Loading revision graph\.\.\.', null, 'blocking'\);\s*\}\s*else \{\s*hideLoading\(\);\s*\}/s
+    /if \(nextState\.loading\) \{\s*hideStatus\(\);\s*showLoading\(nextState\.loadingLabel \|\| graphText\('Loading revision graph\.\.\.'\), null, 'blocking'\);\s*\}\s*else \{\s*hideLoading\(\);\s*\}/s
   );
   assert.match(html, /data-pending="true"/);
   assert.match(html, /class="loading-overlay"/);
@@ -755,8 +770,8 @@ test('renders structural commit actions for compare and branch creation', () => 
   assert.doesNotMatch(html, /appendMenuSubmenu\('Remote'/);
   assert.match(html, /function getCurrentHeadRemoteActionState\(\)/);
   assert.match(html, /function syncRevisionGraphWebviewRemoteToolbarButton\(/);
-  assert.match(html, /`Pull from \$\{upstreamLabel\}`/);
-  assert.match(html, /`More push options for \$\{upstreamLabel\}`/);
+  assert.match(html, /graphText\('Pull from \{0\}', upstreamLabel\)/);
+  assert.match(html, /graphText\('More push options for \{0\}', upstreamLabel\)/);
   assert.match(html, /function postPullCurrentHead\(\) \{\s*vscode\.postMessage\(createRevisionGraphPullCurrentHeadMessage\(\)\);/s);
   assert.match(html, /function createRevisionGraphPushCurrentHeadMessage\(mode\) \{\s*return \{ type: 'push-current-head', mode: mode \};/s);
   assert.match(html, /function postResetToCommit\(target\) \{\s*vscode\.postMessage\(createRevisionGraphResetToCommitMessage\(target\)\);/s);
@@ -4086,7 +4101,7 @@ function createReadyGraphState(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function createWebviewRuntime(options: { deferFrames?: boolean } = {}) {
+function createWebviewRuntime(options: { deferFrames?: boolean; translations?: Record<string, string> } = {}) {
   let nextFrame = 1;
   const frames = new Map<number, (timestamp: number) => void>();
 
@@ -4278,6 +4293,9 @@ function createWebviewRuntime(options: { deferFrames?: boolean } = {}) {
     documentElement,
     body: {
       appendChild() {},
+      getAttribute: (name: string) => name === 'data-translations' && options.translations
+        ? JSON.stringify(options.translations)
+        : null,
       classList: {
         add: () => {},
         remove: () => {},

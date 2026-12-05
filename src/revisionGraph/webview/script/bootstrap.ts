@@ -257,7 +257,7 @@ const VIEWPORT_PADDING_LEFT = 18;
       rangeFilterClearButton.addEventListener('click', () => {
         postMessageWithLoading(
           createRevisionGraphProjectionOptionsMessage({ revisionRange: null }),
-          'Exiting Focus Range...',
+          graphText('Exiting Focus Range...'),
           rangeFilterClearButton,
           'subtle'
         );
@@ -267,7 +267,7 @@ const VIEWPORT_PADDING_LEFT = 18;
       descendantFilterClearButton.addEventListener('click', () => {
         postMessageWithLoading(
           createRevisionGraphProjectionOptionsMessage({ descendantFocus: null }),
-          'Exiting Focus Descendants...',
+          graphText('Exiting Focus Descendants...'),
           descendantFilterClearButton,
           'subtle'
         );
@@ -860,7 +860,7 @@ const VIEWPORT_PADDING_LEFT = 18;
       traceWebviewPhase('webview.apply.loading-status', () => {
         if (nextState.loading) {
           hideStatus();
-          showLoading(nextState.loadingLabel || 'Loading revision graph...', null, 'blocking');
+          showLoading(nextState.loadingLabel || graphText('Loading revision graph...'), null, 'blocking');
         } else {
           hideLoading();
         }
@@ -868,9 +868,9 @@ const VIEWPORT_PADDING_LEFT = 18;
           showError(nextState.errorMessage);
         } else if (!nextState.loading && nextState.viewMode === 'empty') {
           showStatus(
-            nextState.emptyMessage || 'No revision graph available.',
+            graphText(nextState.emptyMessage || 'No revision graph available.'),
             false,
-            nextState.hasRepositories ? { action: 'choose-repository', label: 'Choose Repository' } : null
+            nextState.hasRepositories ? { action: 'choose-repository', label: graphText('Choose Repository') } : null
           );
         } else if (!nextState.loading) {
           hideStatus();
@@ -1165,7 +1165,7 @@ const VIEWPORT_PADDING_LEFT = 18;
         rangeFilter.hidden = true;
         rangeFilterLabel.textContent = '';
         rangeFilterLabel.title = '';
-        rangeFilter.setAttribute('aria-label', 'Focus Range inactive');
+        rangeFilter.setAttribute('aria-label', graphText('Focus Range inactive'));
         return;
       }
 
@@ -1188,7 +1188,7 @@ const VIEWPORT_PADDING_LEFT = 18;
         descendantFilter.hidden = true;
         descendantFilterLabel.textContent = '';
         descendantFilterLabel.title = '';
-        descendantFilter.setAttribute('aria-label', 'Focus Descendants inactive');
+        descendantFilter.setAttribute('aria-label', graphText('Focus Descendants inactive'));
         return;
       }
 

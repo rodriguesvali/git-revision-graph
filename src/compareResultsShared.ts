@@ -1,5 +1,6 @@
 import type { Change, Repository } from './git';
 import { getRepositoryRelativeChangePath, getStatusLabel } from './changePresentation';
+import { translateEnglish, type Translate } from './localization';
 import type { RefSelection } from './refActions';
 
 export type CompareResultsState =
@@ -87,16 +88,16 @@ export function buildCompareResultItems(
     .sort((left, right) => left.description.localeCompare(right.description));
 }
 
-export function buildCompareResultsMessage(state: CompareResultsState): string {
+export function buildCompareResultsMessage(state: CompareResultsState, t: Translate = translateEnglish): string {
   switch (state.kind) {
     case 'empty':
-      return 'Run a compare from the revision graph or Command Palette to keep the changed files here.';
+      return t('Run a compare from the revision graph or Command Palette to keep the changed files here.');
     case 'loading':
-      return 'Loading results...';
+      return t('Loading results...');
     case 'between':
-      return `${state.left.label} <-> ${state.right.label} • ${formatFileCount(state.changes.length)}`;
+      return `${state.left.label} <-> ${state.right.label} • ${formatFileCount(state.changes.length, t)}`;
     case 'worktree':
-      return `${state.target.label} <-> worktree • ${formatFileCount(state.changes.length)}`;
+      return `${state.target.label} <-> ${t('worktree')} • ${formatFileCount(state.changes.length, t)}`;
   }
 }
 
@@ -135,6 +136,6 @@ export function applyCompareResultsWorktreeRefresh(
   };
 }
 
-function formatFileCount(count: number): string {
-  return count === 1 ? '1 file changed' : `${count} files changed`;
+function formatFileCount(count: number, t: Translate): string {
+  return count === 1 ? t('1 file changed') : t('{0} files changed', count);
 }

@@ -232,6 +232,15 @@ correcting it.
 The graph, Compare Results, and Show Log are editor panels. Closing the graph also closes its
 on-demand review panels.
 
+## Display Language
+
+Git Revision Graph follows the VS Code display language. Version 1.8.0 adds
+Brazilian Portuguese to command titles, settings descriptions, and the main
+controls and menus in the graph, Compare Results, and Show Log. To switch, run
+**Configure Display Language** in the Command Palette and choose **Português
+(Brasil)**. English is the fallback for other languages and for individual
+messages awaiting translation.
+
 ## Settings
 
 | Setting | Purpose | Default |

@@ -15,12 +15,14 @@ import type {
   CompareResultsWebviewState
 } from '../compareResultsWebview';
 import type { CompareBriefingState } from './aiBriefing';
+import { translateEnglish, type Translate } from '../localization';
 
 export function createCompareResultsWebviewState(
   state: CompareResultsState,
   briefing: CompareBriefingState = { kind: 'idle' },
   hasBriefingGenerator = false,
-  comparisonId?: string
+  comparisonId?: string,
+  t: Translate = translateEnglish
 ): CompareResultsWebviewState {
   const reviewIdentity = comparisonId && state.kind !== 'empty' ? { comparisonId, messageOrigin: createWebviewMessageOrigin(state.repository.rootUri.fsPath, comparisonId) } : {};
   if (state.kind === 'empty') {
@@ -28,7 +30,7 @@ export function createCompareResultsWebviewState(
       kind: 'empty',
       ...reviewIdentity,
       summary: '',
-      emptyMessage: buildCompareResultsMessage(state),
+      emptyMessage: buildCompareResultsMessage(state, t),
       canOpenUnifiedDiff: false,
       canGenerateBriefing: false,
       briefing: { kind: 'idle' },
@@ -40,7 +42,7 @@ export function createCompareResultsWebviewState(
     return {
       kind: 'loading',
       ...reviewIdentity,
-      summary: buildCompareResultsMessage(state),
+      summary: buildCompareResultsMessage(state, t),
       sourceLabel: state.sourceLabel,
       targetLabel: state.targetLabel,
       canOpenUnifiedDiff: false,
@@ -53,9 +55,9 @@ export function createCompareResultsWebviewState(
   return {
     kind: 'results',
     ...reviewIdentity,
-    summary: buildCompareResultsMessage(state),
+    summary: buildCompareResultsMessage(state, t),
     sourceLabel: state.kind === 'between' ? state.left.label : state.target.label,
-    targetLabel: state.kind === 'between' ? state.right.label : 'Worktree',
+    targetLabel: state.kind === 'between' ? state.right.label : t('Worktree'),
     canOpenUnifiedDiff: true,
     canGenerateBriefing: hasBriefingGenerator,
     briefing,

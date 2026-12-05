@@ -5,6 +5,7 @@ import { loadCommitPatch, loadComparisonPatch } from './patches/exportGit';
 import type { PatchExportServices } from './patches/exportWorkflow';
 import type { RevisionGraphViewHostMessage } from './revisionGraphTypes';
 import { ComparisonPatchNames } from './patches/comparisonNames';
+import { translate } from './workbenchLocalization';
 
 const comparisonPatchNames = new ComparisonPatchNames();
 
@@ -26,7 +27,8 @@ export function createPatchExportServices(root: vscode.Uri): PatchExportServices
     },
     async chooseDirectory() {
       return (await vscode.window.showOpenDialog({ defaultUri: root, canSelectFiles: false,
-        canSelectFolders: true, canSelectMany: false, openLabel: 'Save Patches', title: 'Choose Folder for Commit Patches' }))?.[0].toString();
+        canSelectFolders: true, canSelectMany: false, openLabel: translate('Save Patches'),
+        title: translate('Choose Folder for Commit Patches') }))?.[0].toString();
     },
     async writeCommitPatches(directory, files, isCurrent) {
       const uri = vscode.Uri.parse(directory);
@@ -36,7 +38,7 @@ export function createPatchExportServices(root: vscode.Uri): PatchExportServices
     loadCommit: loadCommitPatch, loadComparison: loadComparisonPatch, hasDirtyEditors: hasDirtyPatchEditors,
     async chooseDestination(name) {
       return (await vscode.window.showSaveDialog({ defaultUri: vscode.Uri.joinPath(root, name),
-        filters: { Patch: ['patch', 'diff'] }, saveLabel: 'Save Patch' }))?.toString();
+        filters: { Patch: ['patch', 'diff'] }, saveLabel: translate('Save Patch') }))?.toString();
     },
     async writeFile(destination, bytes) {
       await vscode.workspace.fs.writeFile(vscode.Uri.parse(destination), bytes);

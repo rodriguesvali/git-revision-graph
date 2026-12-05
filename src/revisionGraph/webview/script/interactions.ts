@@ -364,7 +364,7 @@
 
       const labelSpan = document.createElement('span');
       labelSpan.className = 'context-menu-label';
-      labelSpan.textContent = label;
+      labelSpan.textContent = graphText(label);
       button.appendChild(labelSpan);
 
       const chevron = document.createElement('span');
@@ -376,7 +376,7 @@
       const submenu = document.createElement('div');
       submenu.className = 'context-submenu';
       submenu.setAttribute('role', 'menu');
-      submenu.setAttribute('aria-label', label);
+      submenu.setAttribute('aria-label', graphText(label));
 
       for (const entry of entries) {
         const submenuButton = document.createElement('button');
@@ -651,7 +651,7 @@
       activeRange = currentProjectionOptions.revisionRange
     ) {
       if (!activeRange) {
-        return 'Focus Range';
+        return graphText('Focus Range');
       }
       if (
         activeRange.baseRevision === base.revision &&
@@ -659,14 +659,14 @@
       ) {
         return null;
       }
-      return 'Update Focus Range';
+      return graphText('Update Focus Range');
     }
 
     function postFocusRange(base: RevisionGraphWebviewTarget, compare: RevisionGraphWebviewTarget) {
       postMessageWithLoading(
         createRevisionGraphFocusRangeMessage(base, compare),
         currentProjectionOptions.revisionRange
-          ? 'Updating Focus Range...'
+          ? graphText('Updating Focus Range...')
           : 'Focusing selected range...',
         null,
         'subtle'
@@ -678,19 +678,19 @@
       activeFocus = currentProjectionOptions.descendantFocus
     ) {
       if (!activeFocus) {
-        return 'Focus Descendants';
+        return graphText('Focus Descendants');
       }
       if (activeFocus.anchorRevision === target.hash) {
         return null;
       }
-      return 'Update Focus Descendants';
+      return graphText('Update Focus Descendants');
     }
 
     function postFocusDescendants(target: RevisionGraphWebviewTarget) {
       postMessageWithLoading(
         createRevisionGraphFocusDescendantsMessage(target),
         currentProjectionOptions.descendantFocus
-          ? 'Updating Focus Descendants...'
+          ? graphText('Updating Focus Descendants...')
           : 'Focusing descendants...',
         null,
         'subtle'

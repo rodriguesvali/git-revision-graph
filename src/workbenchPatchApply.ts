@@ -8,6 +8,7 @@ import { readPatchFile, preparePatchInput } from './patches/input';
 import { RepositoryMutationCoordinator } from './repositoryMutationCoordinator';
 import { showConcurrentRepositoryMutationWarning } from './repositoryMutationWarning';
 import { hasDirtyPatchEditors } from './workbenchPatchFiles';
+import { translate } from './workbenchLocalization';
 
 export async function applyPatchFromGraph(
   repository: Repository, target: PatchTarget, coordinator: RepositoryMutationCoordinator,
@@ -36,17 +37,18 @@ export async function applyPatchFromGraph(
         await inspectCleanPatchTarget(root, target, lease.signal);
       },
       async pickPatch() {
-        const files = await vscode.window.showOpenDialog({ canSelectMany: false, openLabel: 'Select Patch',
-          filters: { Patch: ['patch', 'diff'], 'All files': ['*'] } });
+        const files = await vscode.window.showOpenDialog({ canSelectMany: false, openLabel: translate('Select Patch'),
+          filters: { Patch: ['patch', 'diff'], [translate('All files')]: ['*'] } });
         assertCurrent(); return files?.[0] ? readPatchFile(files[0].fsPath) : undefined;
       },
       prepare: preparePatchInput,
       check: filePath => checkPatch(root, filePath, lease.signal),
       async confirm(summary) {
+        const applyLabel = translate('Apply Patch');
         return await vscode.window.showWarningMessage(
-          `Apply patch to ${target.branchName}?`, { modal: true,
-            detail: `${root}\n\n${summary.slice(0, 8000)}\n\nChanges will remain unstaged. No commit will be created.` },
-          'Apply Patch') === 'Apply Patch';
+          translate('Apply patch to {0}?', target.branchName), { modal: true,
+            detail: `${root}\n\n${summary.slice(0, 8000)}\n\n${translate('Changes will remain unstaged. No commit will be created.')}` },
+          applyLabel) === applyLabel;
       },
       async apply(filePath) { assertCurrent(); await repository.apply(filePath); },
       async refresh() {

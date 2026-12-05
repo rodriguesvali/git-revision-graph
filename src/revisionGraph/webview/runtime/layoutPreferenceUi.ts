@@ -12,7 +12,7 @@ function bindRevisionGraphLayoutPreferenceSelect(
     const layoutPreference = select.value as NonNullable<RevisionGraphWebviewProjectionOptions['layoutPreference']>;
     postWithLoading(
       createRevisionGraphProjectionOptionsMessage({ layoutPreference }),
-      'Rearranging graph...',
+      graphText('Rearranging graph...'),
       select
     );
   });
@@ -25,17 +25,17 @@ function syncRevisionGraphLayoutPreferenceSelect(
   automaticLayoutProfile: RevisionGraphWebviewHostState['automaticLayoutProfile']
 ): void {
   const automaticProfileLabel = automaticLayoutProfile === 'fast-two-layer'
-    ? 'Faster'
+    ? graphText('Faster')
     : automaticLayoutProfile === 'dfs-wide'
-      ? 'Wide Graph'
+      ? graphText('Wide Graph')
       : automaticLayoutProfile === 'balanced'
-        ? 'Balanced'
+        ? graphText('Balanced')
         : '';
   automaticOption.textContent = automaticProfileLabel
-    ? `Automatic (${automaticProfileLabel})`
-    : 'Automatic';
+    ? graphText('Automatic ({0})', automaticProfileLabel)
+    : graphText('Automatic');
   select.title = automaticProfileLabel
-    ? `Automatic currently selects ${automaticProfileLabel}`
-    : 'Choose how commit lanes are arranged';
+    ? graphText('Automatic currently selects {0}', automaticProfileLabel)
+    : graphText('Choose how commit lanes are arranged');
   select.value = layoutPreference || 'auto';
 }

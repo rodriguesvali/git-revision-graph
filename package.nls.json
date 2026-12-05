@@ -1,0 +1,11 @@
+{
+  "command.compareRefs": "Compare References",
+  "command.compareWithWorktree": "Compare With Worktree",
+  "command.checkout": "Checkout Reference",
+  "command.merge": "Merge Into Current Branch",
+  "command.createFlowGovernanceConfig": "Create Flow Governance Config",
+  "command.openRevisionGraphEditor": "View Git Revision Graph",
+  "configuration.traceLoading": "Write revision graph load timing diagnostics to the Git Revision Graph output channel.",
+  "configuration.graphCommandTimeoutMs": "Maximum time in milliseconds allowed for the revision graph Git log command.",
+  "configuration.flowGovernanceConfigPath": "Repository-relative path to the Flow Governance configuration file."
+}

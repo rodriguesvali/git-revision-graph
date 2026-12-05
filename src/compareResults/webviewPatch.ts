@@ -1,4 +1,8 @@
-export function renderCompareResultsPatchScript(): string {
+import type { Localization } from '../localization';
+import { createWebviewLocalizer } from '../webviewLocalization';
+
+export function renderCompareResultsPatchScript(localization: Localization): string {
+  const { script } = createWebviewLocalizer(localization);
   return `
     const savePatchButton = document.getElementById('savePatchButton');
     const patchScopeNote = document.getElementById('patchScopeNote');
@@ -19,8 +23,8 @@ export function renderCompareResultsPatchScript(): string {
       savePatchButton.hidden = currentState.kind !== 'results';
       patchScopeNote.hidden = currentState.kind !== 'results';
       savePatchButton.disabled = isSavingPatch;
-      savePatchButton.textContent = isSavingPatch ? 'Saving Patch…' : 'Save Patch…';
-      savePatchButton.title = 'Save all changes in this comparison; filters and selection do not limit export';
+      savePatchButton.textContent = isSavingPatch ? ${script('Saving Patch…')} : ${script('Save Patch…')};
+      savePatchButton.title = ${script('Save all changes in this comparison; filters and selection do not limit export')};
       savePatchButton.setAttribute('aria-busy', String(isSavingPatch));
     }
   `;

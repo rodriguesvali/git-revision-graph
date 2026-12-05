@@ -1,3 +1,6 @@
+import { englishLocalization, type Localization } from './localization';
+import { createWebviewLocalizer } from './webviewLocalization';
+import { escapeHtml } from './revisionGraph/webview/shared';
 import { renderRevisionGraphStyles } from './revisionGraph/webview/styles';
 import {
   createWebviewContentSecurityPolicy,
@@ -134,36 +137,40 @@ const testAssets: RevisionGraphWebviewAssets = {
   scriptSource: 'vscode-webview-resource:'
 };
 
-export function renderRevisionGraphShellHtml(assets: RevisionGraphWebviewAssets = testAssets): string {
+export function renderRevisionGraphShellHtml(assets: RevisionGraphWebviewAssets = testAssets, localization: Localization = englishLocalization): string {
+  const { language, html } = createWebviewLocalizer(localization);
   const nonce = createWebviewNonce();
+  const translations = localization.bundle
+    ? ` data-translations="${escapeHtml(JSON.stringify(localization.bundle))}"`
+    : '';
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${language}">
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="${createWebviewContentSecurityPolicy(nonce, assets.scriptSource)}" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Git Revision Graph</title>
+  <title>${html('Git Revision Graph')}</title>
   ${renderRevisionGraphStyles()}
 </head>
-<body class="loading" aria-busy="true">
-  <div id="viewControls" class="view-controls" aria-label="Revision graph view controls">
+<body class="loading" aria-busy="true"${translations}>
+  <div id="viewControls" class="view-controls" aria-label="${html('Revision graph view controls')}">
     <label for="scopeSelect">
-      <span class="control-caption">Scope</span>
+      <span class="control-caption">${html('Scope')}</span>
       <select id="scopeSelect">
-        <option value="all">All Refs</option>
-        <option value="current">Current Branch</option>
+        <option value="all">${html('All Refs')}</option>
+        <option value="current">${html('Current Branch')}</option>
         <option value="remoteHead">origin/HEAD</option>
-        <option value="local">Local Branches</option>
+        <option value="local">${html('Local Branches')}</option>
       </select>
     </label>
     <label for="layoutSelect">
-      <span class="control-caption">Layout</span>
-      <select id="layoutSelect" title="Choose how commit lanes are arranged">
-        <option id="layoutAutomaticOption" value="auto">Automatic</option>
-        <option value="balanced">Balanced</option>
-        <option value="fast-two-layer">Faster</option>
-        <option value="dfs-wide">Wide Graph</option>
+      <span class="control-caption">${html('Layout')}</span>
+      <select id="layoutSelect" title="${html('Choose how commit lanes are arranged')}">
+        <option id="layoutAutomaticOption" value="auto">${html('Automatic')}</option>
+        <option value="balanced">${html('Balanced')}</option>
+        <option value="fast-two-layer">${html('Faster')}</option>
+        <option value="dfs-wide">${html('Wide Graph')}</option>
       </select>
     </label>
     <div class="view-options" id="viewOptions">
@@ -171,40 +178,40 @@ export function renderRevisionGraphShellHtml(assets: RevisionGraphWebviewAssets 
         id="viewOptionsButton"
         class="toolbar-button"
         type="button"
-        title="Show graph view options"
-        aria-label="Show graph view options"
+        title="${html('Show graph view options')}"
+        aria-label="${html('Show graph view options')}"
         aria-expanded="false"
         aria-controls="viewOptionsMenu"
       >
         <span class="button-icon">&#9776;</span>
-        <span>View</span>
+        <span>${html('View')}</span>
       </button>
-      <div class="view-options-menu" id="viewOptionsMenu" role="menu" aria-label="Graph view options" hidden>
+      <div class="view-options-menu" id="viewOptionsMenu" role="menu" aria-label="${html('Graph view options')}" hidden>
         <label for="showTagsToggle">
           <input id="showTagsToggle" type="checkbox" />
-          <span>Show Tags</span>
+          <span>${html('Show Tags')}</span>
         </label>
         <label for="showRemoteBranchesToggle">
           <input id="showRemoteBranchesToggle" type="checkbox" />
-          <span>Show Remote Branches</span>
+          <span>${html('Show Remote Branches')}</span>
         </label>
         <label for="showStashesToggle">
           <input id="showStashesToggle" type="checkbox" />
-          <span>Show Stash</span>
+          <span>${html('Show Stash')}</span>
         </label>
         <label for="showMinimapToggle">
           <input id="showMinimapToggle" type="checkbox" />
-          <span>Show Minimap</span>
+          <span>${html('Show Minimap')}</span>
         </label>
         <div class="view-options-section flow-governance-options" id="flowGovernanceOptions" hidden>
-          <label for="flowGovernanceEnabledToggle" title="Save Flow Governance activation in the repository configuration file.">
+          <label for="flowGovernanceEnabledToggle" title="${html('Save Flow Governance activation in the repository configuration file.')}">
             <input id="flowGovernanceEnabledToggle" type="checkbox" />
-            <span>Flow Governance</span>
+            <span>${html('Flow Governance')}</span>
             <span id="flowGovernanceSaveStatus" role="status" aria-live="polite"></span>
           </label>
           <div id="flowConfigStatus" class="flow-config-status" role="status" aria-live="polite"></div>
           <div id="flowConfigDetails" class="flow-config-details"></div>
-          <button id="flowConfigOpenButton" class="flow-dialog-button" type="button" hidden>Open Configuration</button>
+          <button id="flowConfigOpenButton" class="flow-dialog-button" type="button" hidden>${html('Open Configuration')}</button>
         </div>
       </div>
     </div>
@@ -212,87 +219,87 @@ export function renderRevisionGraphShellHtml(assets: RevisionGraphWebviewAssets 
       id="searchButton"
       class="toolbar-button icon-only search-button"
       type="button"
-      title="Find in Graph (Ctrl+F)"
-      aria-label="Find in Graph"
+      title="${html('Find in Graph (Ctrl+F)')}"
+      aria-label="${html('Find in Graph')}"
       aria-expanded="false"
       aria-controls="searchPanel"
     >
       ${renderSearchToolbarIcon()}
       <span id="searchButtonBadge" class="search-button-badge" aria-hidden="true" hidden></span>
     </button>
-    <div id="searchPanel" class="search-panel" role="search" aria-label="Search the loaded revision graph" hidden>
+    <div id="searchPanel" class="search-panel" role="search" aria-label="${html('Search the loaded revision graph')}" hidden>
       <label class="search-field" for="searchInput">
         <input
           id="searchInput"
           class="search-input"
           type="text"
-          placeholder="Find in graph..."
-          aria-label="Find commits, branches, tags, and authors in the graph"
+          placeholder="${html('Find in graph...')}"
+          aria-label="${html('Find commits, branches, tags, and authors in the graph')}"
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
         />
       </label>
-      <span class="search-result-badge" id="searchResultBadge" aria-live="polite">0 results</span>
+      <span class="search-result-badge" id="searchResultBadge" aria-live="polite">${html('0 results')}</span>
       <button
         id="searchPrevButton"
         class="toolbar-button icon-only"
         type="button"
-        title="Previous Search Result (Shift+Enter)"
-        aria-label="Previous Search Result"
+        title="${html('Previous Search Result (Shift+Enter)')}"
+        aria-label="${html('Previous Search Result')}"
       >${renderToolbarIcon('arrow-up')}</button>
       <button
         id="searchNextButton"
         class="toolbar-button icon-only"
         type="button"
-        title="Next Search Result (Enter)"
-        aria-label="Next Search Result"
+        title="${html('Next Search Result (Enter)')}"
+        aria-label="${html('Next Search Result')}"
       >${renderToolbarIcon('arrow-down')}</button>
       <button
         id="searchCloseButton"
         class="toolbar-button icon-only"
         type="button"
-        title="Close Search (Escape)"
-        aria-label="Close Search"
+        title="${html('Close Search (Escape)')}"
+        aria-label="${html('Close Search')}"
       >${renderToolbarIcon('close')}</button>
     </div>
-    <div class="toolbar-actions repository-toolbar-actions" aria-label="Repository actions">
-      <div class="toolbar-action-slot" aria-label="Repository actions">
+    <div class="toolbar-actions repository-toolbar-actions" aria-label="${html('Repository actions')}">
+      <div class="toolbar-action-slot" aria-label="${html('Repository actions')}">
         <button
           id="centerHeadButton"
           class="toolbar-button icon-only"
           type="button"
-          title="Center on HEAD"
-          aria-label="Center on HEAD"
+          title="${html('Center on HEAD')}"
+          aria-label="${html('Center on HEAD')}"
         >${renderToolbarIcon('target')}</button>
         <button
           id="syncButton"
           class="toolbar-button icon-only"
           type="button"
-          title="Sync current branch"
-          aria-label="Sync current branch"
+          title="${html('Sync current branch')}"
+          aria-label="${html('Sync current branch')}"
         >${renderToolbarIcon('sync')}</button>
         <button
           id="pullButton"
           class="toolbar-button icon-only"
           type="button"
-          title="Pull current branch"
-          aria-label="Pull current branch"
+          title="${html('Pull current branch')}"
+          aria-label="${html('Pull current branch')}"
         >${renderToolbarIcon('repo-pull')}</button>
-        <span class="toolbar-split-button" role="group" aria-label="Push actions">
+        <span class="toolbar-split-button" role="group" aria-label="${html('Push actions')}">
           <button
             id="pushButton"
             class="toolbar-button icon-only split-primary"
             type="button"
-            title="Push current branch"
-            aria-label="Push current branch"
+            title="${html('Push current branch')}"
+            aria-label="${html('Push current branch')}"
           >${renderToolbarIcon('repo-push')}${renderPublishBranchIcon()}</button>
           <button
             id="pushMenuButton"
             class="toolbar-button icon-only split-menu"
             type="button"
-            title="More push options"
-            aria-label="More push options"
+            title="${html('More push options')}"
+            aria-label="${html('More push options')}"
             aria-haspopup="menu"
             aria-expanded="false"
             aria-controls="pushModeMenu"
@@ -302,23 +309,23 @@ export function renderRevisionGraphShellHtml(assets: RevisionGraphWebviewAssets 
           id="fetchAllButton"
           class="toolbar-button icon-only"
           type="button"
-          title="Fetch all remotes"
-          aria-label="Fetch all remotes"
+          title="${html('Fetch all remotes')}"
+          aria-label="${html('Fetch all remotes')}"
         >${renderToolbarIcon('cloud-download')}</button>
-        <span class="toolbar-split-button" role="group" aria-label="Reload actions">
+        <span class="toolbar-split-button" role="group" aria-label="${html('Reload actions')}">
           <button
             id="reloadButton"
             class="toolbar-button icon-only split-primary"
             type="button"
-            title="Reload revision graph"
-            aria-label="Reload revision graph"
+            title="${html('Reload revision graph')}"
+            aria-label="${html('Reload revision graph')}"
           >${renderToolbarIcon('refresh')}</button>
           <button
             id="reloadMenuButton"
             class="toolbar-button icon-only split-menu"
             type="button"
-            title="More reload options"
-            aria-label="More reload options"
+            title="${html('More reload options')}"
+            aria-label="${html('More reload options')}"
             aria-haspopup="menu"
             aria-expanded="false"
             aria-controls="reloadCacheMenu"
@@ -326,28 +333,28 @@ export function renderRevisionGraphShellHtml(assets: RevisionGraphWebviewAssets 
         </span>
       </div>
     </div>
-    <div class="toolbar-actions zoom-toolbar-actions" aria-label="Zoom controls">
+    <div class="toolbar-actions zoom-toolbar-actions" aria-label="${html('Zoom controls')}">
       <div class="toolbar-action-slot zoom-action-slot">
         <button
           id="zoomOutButton"
           class="toolbar-button icon-only"
           type="button"
-          title="Zoom Out (Alt -)"
-          aria-label="Zoom Out"
+          title="${html('Zoom Out (Alt -)')}"
+          aria-label="${html('Zoom Out')}"
         >${renderToolbarIcon('minus')}</button>
         <button
           id="zoomResetButton"
           class="toolbar-button icon-only"
           type="button"
-          title="Reset Zoom (Alt 0)"
-          aria-label="Reset Zoom"
+          title="${html('Reset Zoom (Alt 0)')}"
+          aria-label="${html('Reset Zoom')}"
         >${renderToolbarIcon('reset')}</button>
         <button
           id="zoomInButton"
           class="toolbar-button icon-only"
           type="button"
-          title="Zoom In (Alt +)"
-          aria-label="Zoom In"
+          title="${html('Zoom In (Alt +)')}"
+          aria-label="${html('Zoom In')}"
         >${renderToolbarIcon('plus')}</button>
       </div>
     </div>
@@ -355,40 +362,40 @@ export function renderRevisionGraphShellHtml(assets: RevisionGraphWebviewAssets 
       class="range-filter"
       id="rangeFilter"
       role="group"
-      aria-label="Focus Range active"
+      aria-label="${html('Focus Range active')}"
       hidden
     >
       <span class="range-filter-icon" aria-hidden="true">${renderToolbarIcon('focus-range')}</span>
       <span class="range-filter-copy">
-        <span class="range-filter-caption">Focus</span>
+        <span class="range-filter-caption">${html('Focus')}</span>
         <span class="range-filter-label" id="rangeFilterLabel"></span>
       </span>
       <button
         id="rangeFilterClearButton"
         class="toolbar-button icon-only"
         type="button"
-        title="Exit Focus Range"
-        aria-label="Exit Focus Range and show all revisions"
+        title="${html('Exit Focus Range')}"
+        aria-label="${html('Exit Focus Range and show all revisions')}"
       >${renderToolbarIcon('close')}</button>
     </div>
     <div
       class="range-filter"
       id="descendantFilter"
       role="group"
-      aria-label="Focus Descendants active"
+      aria-label="${html('Focus Descendants active')}"
       hidden
     >
       <span class="range-filter-icon" aria-hidden="true">${renderToolbarIcon('focus-range')}</span>
       <span class="range-filter-copy">
-        <span class="range-filter-caption">Descendants</span>
+        <span class="range-filter-caption">${html('Descendants')}</span>
         <span class="range-filter-label" id="descendantFilterLabel"></span>
       </span>
       <button
         id="descendantFilterClearButton"
         class="toolbar-button icon-only"
         type="button"
-        title="Exit Focus Descendants"
-        aria-label="Exit Focus Descendants and show all revisions"
+        title="${html('Exit Focus Descendants')}"
+        aria-label="${html('Exit Focus Descendants and show all revisions')}"
       >${renderToolbarIcon('close')}</button>
     </div>
   </div>
@@ -397,31 +404,31 @@ export function renderRevisionGraphShellHtml(assets: RevisionGraphWebviewAssets 
     id="graphMinimap"
     role="button"
     tabindex="0"
-    title="Click or drag to navigate the graph overview"
-    aria-label="Graph overview. Click or drag to navigate."
+    title="${html('Click or drag to navigate the graph overview')}"
+    aria-label="${html('Graph overview. Click or drag to navigate.')}"
     hidden
   >
-    <div class="minimap-controls" aria-label="Minimap zoom controls">
+    <div class="minimap-controls" aria-label="${html('Minimap zoom controls')}">
       <button
         id="minimapZoomOutButton"
         class="minimap-zoom-button"
         type="button"
-        title="Zoom Out Minimap"
-        aria-label="Zoom Out Minimap"
+        title="${html('Zoom Out Minimap')}"
+        aria-label="${html('Zoom Out Minimap')}"
       >-</button>
       <button
         id="minimapZoomResetButton"
         class="minimap-zoom-button"
         type="button"
-        title="Reset Minimap Zoom"
-        aria-label="Reset Minimap Zoom"
+        title="${html('Reset Minimap Zoom')}"
+        aria-label="${html('Reset Minimap Zoom')}"
       >0</button>
       <button
         id="minimapZoomInButton"
         class="minimap-zoom-button"
         type="button"
-        title="Zoom In Minimap"
-        aria-label="Zoom In Minimap"
+        title="${html('Zoom In Minimap')}"
+        aria-label="${html('Zoom In Minimap')}"
       >+</button>
     </div>
     <svg id="minimapSvg" viewBox="0 0 180 240" aria-hidden="true">
@@ -449,12 +456,12 @@ export function renderRevisionGraphShellHtml(assets: RevisionGraphWebviewAssets 
       </div>
     </div>
   </div>
-  <div class="context-menu" id="contextMenu" role="menu" aria-label="Reference actions"></div>
-  <div class="reference-tooltip" id="referenceTooltip" role="dialog" aria-label="Reference details" hidden></div>
+  <div class="context-menu" id="contextMenu" role="menu" aria-label="${html('Reference actions')}"></div>
+  <div class="reference-tooltip" id="referenceTooltip" role="dialog" aria-label="${html('Reference details')}" hidden></div>
   <div class="loading-overlay" id="loadingOverlay" aria-hidden="false">
     <div class="loading-card" role="status" aria-live="polite">
       <div class="loading-spinner" aria-hidden="true"></div>
-      <div class="loading-message" id="loadingMessage">Opening revision graph...</div>
+      <div class="loading-message" id="loadingMessage">${html('Opening revision graph...')}</div>
     </div>
   </div>
   <script nonce="${nonce}" src="${assets.runtimeUri}"></script>

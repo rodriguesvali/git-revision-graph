@@ -6,7 +6,7 @@ function syncRevisionGraphWebviewCenterHeadToolbarUi(
   if (centerHeadButton !== null) {
     centerHeadButton.disabled = toolbarBusy || !hasHeadInGraph;
     centerHeadButton.title = hasHeadInGraph
-      ? 'Center on HEAD'
-      : 'HEAD is not available in the current graph';
+      ? graphText('Center on HEAD')
+      : graphText('HEAD is not available in the current graph');
   }
 }

@@ -12,6 +12,7 @@ import { ShowLogPresenter } from './showLogView';
 import { createRetainedScriptWebviewPanelOptions } from './webviewOptions';
 import { RepositoryMutationCoordinator } from './repositoryMutationCoordinator';
 import type { FlowAiTextImprover } from './revisionGraph/flow/aiTextAssistant';
+import { translate } from './workbenchLocalization';
 
 export class RevisionGraphEditorPanel implements vscode.Disposable {
   private readonly controller: RevisionGraphController;
@@ -62,7 +63,7 @@ export class RevisionGraphEditorPanel implements vscode.Disposable {
 
     const panel = vscode.window.createWebviewPanel(
       REVISION_GRAPH_EDITOR_PANEL_VIEW_TYPE,
-      'Git Revision Graph',
+      translate('Git Revision Graph'),
       vscode.ViewColumn.One,
       createRetainedScriptWebviewPanelOptions()
     );

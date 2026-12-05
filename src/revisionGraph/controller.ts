@@ -39,6 +39,7 @@ import {
 } from '../revisionGraphTypes';
 import { GRAPH_LIMIT_POLICY } from './panel/shared';
 import { renderRevisionGraphShellHtml } from '../revisionGraphWebview';
+import { getWorkbenchLocalization, translate } from '../workbenchLocalization';
 import { getRevisionGraphViewTitle } from './viewTitle';
 import { ShowLogPresenter } from '../showLogView';
 import {
@@ -382,7 +383,7 @@ export class RevisionGraphController implements vscode.Disposable {
           }),
           {
             onUnexpectedError: async (error) => {
-              const detail = toOperationError('Could not handle the revision graph action.', error);
+              const detail = toOperationError(translate('Could not handle the revision graph action.'), error);
               console.error(detail); this.actionProgress.invalidate();
               this.currentLoadingLabel = undefined;
               this.currentLoadingMode = undefined;
@@ -409,8 +410,7 @@ export class RevisionGraphController implements vscode.Disposable {
     view.webview.html = renderRevisionGraphShellHtml({
       runtimeUri: runtimeUri.toString(),
       scriptSource: view.webview.cspSource
-    });
-
+    }, getWorkbenchLocalization());
     this.repositoryLifecycle.reconcileCurrentRepository();
     if (!this.currentRepository) {
       this.repositoryLifecycle.setCurrentRepository(await pickRevisionGraphRepository(this.git, false));
@@ -729,7 +729,7 @@ export class RevisionGraphController implements vscode.Disposable {
       return;
     }
 
-    this.view.setTitle(getRevisionGraphViewTitle(this.currentRepository));
+    this.view.setTitle(getRevisionGraphViewTitle(this.currentRepository, translate));
   }
 
 }

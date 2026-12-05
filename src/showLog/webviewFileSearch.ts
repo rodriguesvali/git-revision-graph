@@ -1,4 +1,8 @@
-export function renderShowLogFileSearchScript(): string {
+import { englishLocalization, type Localization } from '../localization';
+import { createWebviewLocalizer } from '../webviewLocalization';
+
+export function renderShowLogFileSearchScript(localization: Localization = englishLocalization): string {
+  const { script, scriptHtml } = createWebviewLocalizer(localization);
   return `
     let commitFileFilters = {};
     let pendingCommitFileFilterFocus = null;
@@ -8,7 +12,7 @@ export function renderShowLogFileSearchScript(): string {
     function renderCommitFiles(commit) {
       if (commit.loadingChanges) {
         return ''
-          + '<div class="commit-files"><div class="commit-files-list"><div class="status-card">Loading changed files...</div></div></div>';
+          + '<div class="commit-files"><div class="commit-files-list"><div class="status-card">${scriptHtml('Loading changed files...')}</div></div></div>';
       }
       if (commit.changeError) {
         return ''
@@ -16,7 +20,7 @@ export function renderShowLogFileSearchScript(): string {
       }
       if (!commit.changes.length) {
         return ''
-          + '<div class="commit-files"><div class="commit-files-list"><div class="status-card">No changed files found for this commit.</div></div></div>';
+          + '<div class="commit-files"><div class="commit-files-list"><div class="status-card">${scriptHtml('No changed files found for this commit.')}</div></div></div>';
       }
       const filterText = getCommitFileFilter(commit.hash);
       const visibleChanges = getVisibleCommitFileChanges(commit);
@@ -27,12 +31,12 @@ export function renderShowLogFileSearchScript(): string {
         + renderCommitFileFilterStatus(commit)
         + (getCommitFileFilterStatus(commit) ? '' : visibleChanges.length > 0
           ? visibleChanges.map((change) => ''
-          + '    <div class="file-row" tabindex="0" data-commit-hash="' + escapeHtml(commit.hash) + '" data-change-id="' + escapeHtml(change.id) + '" aria-haspopup="menu" aria-label="' + escapeHtml(change.path + '. ' + change.status + '. Double-click to compare. Press Shift+F10 or Enter for actions.') + '">'
+          + '    <div class="file-row" tabindex="0" data-commit-hash="' + escapeHtml(commit.hash) + '" data-change-id="' + escapeHtml(change.id) + '" aria-haspopup="menu" aria-label="' + escapeHtml(change.path + '. ' + change.status + '. ' + ${script('Double-click to compare. Press Shift+F10 or Enter for actions.')}) + '">'
           + '      <span class="file-path">' + escapeHtml(change.path) + '</span>'
           + '      <span class="file-status">' + escapeHtml(change.status) + '</span>'
           + '    </div>'
           ).join('')
-          : '    <div class="status-card">No files match the active filter.</div>')
+          : '    <div class="status-card">${scriptHtml('No files match the active filter.')}</div>')
         + '  </div>'
         + '</div>';
     }
@@ -41,8 +45,8 @@ export function renderShowLogFileSearchScript(): string {
       return ''
         + '    <div class="commit-file-search-row">'
         + '      <div class="commit-file-search-control">'
-        + '        <input class="commit-file-search-input" type="text" value="' + escapeHtml(filterText) + '" placeholder="Filter files · change:" aria-label="Filter changed files" title="Filter paths/status or change:&quot;validateToken&quot; in added/removed lines. Combine with file:src/." autocomplete="off" autocapitalize="off" spellcheck="false" data-commit-file-filter="' + escapeHtml(commitHash) + '" />'
-        + '        <button class="commit-file-search-clear" type="button" title="Clear filter" aria-label="Clear filter" data-commit-file-filter-clear="' + escapeHtml(commitHash) + '"' + (filterText ? '' : ' disabled') + '>×</button>'
+        + '        <input class="commit-file-search-input" type="text" value="' + escapeHtml(filterText) + '" placeholder="${scriptHtml('Filter files · change:')}" aria-label="${scriptHtml('Filter changed files')}" title="${scriptHtml('Filter paths/status or change:"validateToken" in added/removed lines. Combine with file:src/.')}" autocomplete="off" autocapitalize="off" spellcheck="false" data-commit-file-filter="' + escapeHtml(commitHash) + '" />'
+        + '        <button class="commit-file-search-clear" type="button" title="${scriptHtml('Clear filter')}" aria-label="${scriptHtml('Clear filter')}" data-commit-file-filter-clear="' + escapeHtml(commitHash) + '"' + (filterText ? '' : ' disabled') + '>×</button>'
         + '      </div>'
         + '    </div>';
     }
@@ -87,7 +91,7 @@ export function renderShowLogFileSearchScript(): string {
     function getCommitFileFilterStatus(commit) {
       const filter = commit.fileFilter;
       if (!filter) return '';
-      if (filter.text !== getCommitFileFilter(commit.hash) || filter.loading) return 'Searching changed files...';
+      if (filter.text !== getCommitFileFilter(commit.hash) || filter.loading) return ${script('Searching changed files...')};
       return filter.error || '';
     }
 

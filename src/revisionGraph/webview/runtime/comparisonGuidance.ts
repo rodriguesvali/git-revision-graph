@@ -13,12 +13,12 @@ function createRevisionGraphComparisonGuidance(
   hint.className = 'comparison-guidance-hint';
   hint.setAttribute('role', 'status');
   hint.setAttribute('aria-live', 'polite');
-  hint.textContent = 'Ctrl/Cmd-click another revision to compare. Keyboard: Ctrl/Cmd+Enter on a reference.';
+  hint.textContent = graphText('Ctrl/Cmd-click another revision to compare. Keyboard: Ctrl/Cmd+Enter on a reference.');
   const dismiss = document.createElement('button');
   dismiss.type = 'button'; dismiss.className = 'toolbar-button';
-  dismiss.textContent = '×'; dismiss.setAttribute('aria-label', 'Dismiss comparison hint');
+  dismiss.textContent = '×'; dismiss.setAttribute('aria-label', graphText('Dismiss comparison hint'));
   const compare = document.createElement('button');
-  compare.type = 'button'; compare.className = 'toolbar-button'; compare.textContent = 'Compare';
+  compare.type = 'button'; compare.className = 'toolbar-button'; compare.textContent = graphText('Compare');
   group.append(hint, dismiss, compare); container.appendChild(group);
 
   function targets(): readonly (RevisionGraphWebviewTarget | null)[] {
@@ -30,7 +30,7 @@ function createRevisionGraphComparisonGuidance(
     const showHint = !!base && !target && !dismissed;
     group.hidden = !hasPair && !showHint;
     hint.hidden = !showHint; dismiss.hidden = !showHint; compare.hidden = !hasPair;
-    if (base && target) compare.setAttribute('aria-label', `Compare ${base.label} to ${target.label}`);
+    if (base && target) compare.setAttribute('aria-label', graphText('Compare {0} to {1}', base.label, target.label));
   }
   dismiss.addEventListener('click', () => { dismissed = true; sync(); focusFallback.focus(); });
   compare.addEventListener('click', () => {

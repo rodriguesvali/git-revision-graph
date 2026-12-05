@@ -33,7 +33,7 @@ function syncRevisionGraphWebviewSearchUi(
   elements.resultBadge.textContent =
     state.resultCount > 0 && state.activeResultIndex >= 0
       ? `${state.activeResultIndex + 1}/${state.resultCount}`
-      : '0 results';
+      : graphText('0 results');
   elements.buttonBadge.textContent = state.resultCount > 0
     ? `${state.activeResultIndex + 1}/${state.resultCount}`
     : state.isQueryActive

@@ -83,6 +83,11 @@ function loadPackageManifest(): PackageManifest {
   return JSON.parse(readFileSync(path.join(process.cwd(), 'package.json'), 'utf8')) as PackageManifest;
 }
 
+function resolveEnglishTitle(title: string | undefined): string | undefined {
+  const catalog: Record<string, string> = JSON.parse(readFileSync('package.nls.json', 'utf8'));
+  return title?.startsWith('%') ? catalog[title.slice(1, -1)] : title;
+}
+
 test('package manifest keeps secondary editor panels hidden from Command Palette contributions', () => {
   const manifest = loadPackageManifest();
 
@@ -143,7 +148,7 @@ test('package manifest routes Source Control graph access to the editor panel', 
   const openEditorCommand = manifest.contributes.commands.find(
     (command) => command.command === 'gitRefs.openRevisionGraphEditor'
   );
-  assert.equal(openEditorCommand?.title, 'View Git Revision Graph');
+  assert.equal(resolveEnglishTitle(openEditorCommand?.title), 'View Git Revision Graph');
   assert.deepEqual(openEditorCommand?.icon, {
     light: 'media/icon-source-light.svg',
     dark: 'media/icon-source-dark.svg'
@@ -195,7 +200,7 @@ test('package manifest contributes the Flow Governance config creation command',
     (command) => command.command === 'gitRefs.createFlowGovernanceConfig'
   );
 
-  assert.equal(command?.title, 'Create Flow Governance Config');
+  assert.equal(resolveEnglishTitle(command?.title), 'Create Flow Governance Config');
   assert.equal(
     manifest.contributes.menus['scm/title']?.some((menu) => menu.command === 'gitRefs.createFlowGovernanceConfig'),
     false

@@ -1,11 +1,15 @@
-export function renderCompareResultsBriefingAction(): string {
+import type { Localization } from '../localization';
+import { createWebviewLocalizer } from '../webviewLocalization';
+
+export function renderCompareResultsBriefingAction(localization: Localization): string {
+  const { html } = createWebviewLocalizer(localization);
   return `
     <button
       id="briefingButton"
       class="toolbar-action briefing-action"
       type="button"
-      title="Generate AI briefing"
-      aria-label="Generate AI briefing"
+      title="${html('Generate AI briefing')}"
+      aria-label="${html('Generate AI briefing')}"
       hidden
     >
       <svg id="briefingSparkleIcon" class="briefing-action-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -18,18 +22,19 @@ export function renderCompareResultsBriefingAction(): string {
     </button>`;
 }
 
-export function renderCompareResultsBriefingPanel(): string {
+export function renderCompareResultsBriefingPanel(localization: Localization): string {
+  const { html } = createWebviewLocalizer(localization);
   return `
     <section id="briefingPanel" class="briefing-panel" aria-live="polite" hidden>
       <div class="briefing-header">
-        <div class="briefing-title">AI Compare Briefing</div>
+        <div class="briefing-title">${html('AI Compare Briefing')}</div>
         <div class="briefing-header-actions">
           <button
             id="briefingCopyButton"
             class="briefing-header-button"
             type="button"
-            title="Copy to clipboard"
-            aria-label="Copy to clipboard"
+            title="${html('Copy to clipboard')}"
+            aria-label="${html('Copy to clipboard')}"
             hidden
           >
             <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -41,8 +46,8 @@ export function renderCompareResultsBriefingPanel(): string {
             id="briefingCloseButton"
             class="briefing-header-button"
             type="button"
-            title="Close AI Compare Briefing"
-            aria-label="Close AI Compare Briefing"
+            title="${html('Close AI Compare Briefing')}"
+            aria-label="${html('Close AI Compare Briefing')}"
           >
             <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
               <path d="M4 4 12 12M12 4 4 12" />
@@ -54,7 +59,8 @@ export function renderCompareResultsBriefingPanel(): string {
     </section>`;
 }
 
-export function renderCompareResultsActionScript(): string {
+export function renderCompareResultsActionScript(localization: Localization): string {
+  const { script } = createWebviewLocalizer(localization);
   return `
     const unifiedDiffButton = document.getElementById('unifiedDiffButton');
     const briefingButton = document.getElementById('briefingButton');
@@ -131,8 +137,8 @@ export function renderCompareResultsActionScript(): string {
       const canOpen = currentState.kind !== 'empty' && currentState.canOpenUnifiedDiff;
       unifiedDiffButton.hidden = !canOpen;
       unifiedDiffButton.disabled = canOpen && isOpeningUnifiedDiff;
-      unifiedDiffButton.textContent = isOpeningUnifiedDiff ? 'Generating Diff...' : 'Unified Diff';
-      unifiedDiffButton.title = isOpeningUnifiedDiff ? 'Generating unified diff...' : 'Open unified diff';
+      unifiedDiffButton.textContent = isOpeningUnifiedDiff ? ${script('Generating Diff...')} : ${script('Unified Diff')};
+      unifiedDiffButton.title = isOpeningUnifiedDiff ? ${script('Generating unified diff...')} : ${script('Open unified diff')};
       unifiedDiffButton.setAttribute('aria-busy', isOpeningUnifiedDiff ? 'true' : 'false');
     }
 
@@ -140,10 +146,10 @@ export function renderCompareResultsActionScript(): string {
       const canGenerate = currentState.kind === 'results' && currentState.canGenerateBriefing;
       const hasBriefing = currentState.briefing?.kind === 'ready';
       const label = isGeneratingBriefing
-        ? 'Cancel AI briefing generation'
+        ? ${script('Cancel AI briefing generation')}
         : hasBriefing && isBriefingDismissed
-          ? 'Show AI briefing'
-          : hasBriefing ? 'Regenerate AI briefing' : 'Generate AI briefing';
+          ? ${script('Show AI briefing')}
+          : hasBriefing ? ${script('Regenerate AI briefing')} : ${script('Generate AI briefing')};
       briefingButton.hidden = !canGenerate;
       briefingButton.disabled = !canGenerate;
       briefingButton.title = label;
@@ -160,7 +166,7 @@ export function renderCompareResultsActionScript(): string {
       briefingPanel.dataset.state = briefing.kind;
       briefingCopyButton.hidden = briefing.kind !== 'ready';
       briefingBody.textContent = briefing.kind === 'loading'
-        ? 'Generating briefing...'
+        ? ${script('Generating briefing...')}
         : briefing.kind === 'ready' ? briefing.content : '';
     }
 

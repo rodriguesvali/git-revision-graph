@@ -16,6 +16,7 @@ import {
   renderCompareResultsWebviewHtml,
   type CompareResultsWebviewState
 } from './compareResultsWebview';
+import { getWorkbenchLocalization, translate } from './workbenchLocalization';
 import {
   dispatchCompareResultsWebviewMessage,
   type CompareResultsMessageHandlers
@@ -291,7 +292,8 @@ export class CompareResultsViewProvider implements vscode.Disposable {
       this.state,
       this.briefingController.state,
       this.briefingController.isAvailable,
-      this.reviewSessions.idFor(this.state)
+      this.reviewSessions.idFor(this.state),
+      translate
     );
   }
 
@@ -410,7 +412,7 @@ export class CompareResultsViewProvider implements vscode.Disposable {
 
     const panel = vscode.window.createWebviewPanel(
       COMPARE_RESULTS_VIEW_ID,
-      'Compare Results',
+      translate('Compare Results'),
       vscode.ViewColumn.One,
       createRetainedScriptWebviewPanelOptions()
     );
@@ -418,7 +420,7 @@ export class CompareResultsViewProvider implements vscode.Disposable {
       light: vscode.Uri.joinPath(this.extensionUri, 'media', 'icon-source-light.svg'),
       dark: vscode.Uri.joinPath(this.extensionUri, 'media', 'icon-source-dark.svg')
     };
-    panel.webview.html = renderCompareResultsWebviewHtml();
+    panel.webview.html = renderCompareResultsWebviewHtml(getWorkbenchLocalization());
     this.panel = panel;
     this.panelDisposables.push(
       panel.onDidDispose(() => {

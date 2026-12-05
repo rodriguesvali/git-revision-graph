@@ -1,17 +1,20 @@
 import { REVISION_LOG_FILTER_SCAN_MAX_COMMITS } from '../revisionGraph/revisionLogTypes';
+import { englishLocalization, type Localization } from '../localization';
+import { createWebviewLocalizer } from '../webviewLocalization';
 
-export function renderShowLogSearchHelp(): string {
-  const limit = REVISION_LOG_FILTER_SCAN_MAX_COMMITS.toLocaleString('en-US');
+export function renderShowLogSearchHelp(localization: Localization = englishLocalization): string {
+  const { html } = createWebviewLocalizer(localization);
+  const limit = REVISION_LOG_FILTER_SCAN_MAX_COMMITS.toLocaleString(localization.language);
   return `<details class="search-help">
-    <summary aria-label="Search help" title="Search help">?</summary>
+    <summary aria-label="${html('Search help')}" title="${html('Search help')}">?</summary>
     <div class="search-help-panel">
-      <strong>Search commits</strong>
-      <p>Search commit messages, authors, hashes and references with ordinary text.</p>
-      <p><code>file:src/auth/</code> finds changes to a repository-relative path.</p>
-      <p><code>change:&quot;validateToken(&quot;</code> finds literal text in added or removed lines.</p>
-      <p>Combine filters and text: <code>file:src/auth/ change:&quot;validateToken(&quot; fix parser</code></p>
-      <p>Quote values containing spaces. Paths and changed text are case-sensitive; wildcards and regular expressions are not supported. Paths match their names at each commit and do not follow renames.</p>
-      <p>Search scans up to the first ${limit} commits in the selected scope; older history may not be searched.</p>
+      <strong>${html('Search commits')}</strong>
+      <p>${html('Search commit messages, authors, hashes and references with ordinary text.')}</p>
+      <p><code>file:src/auth/</code> ${html('finds changes to a repository-relative path.')}</p>
+      <p><code>change:&quot;validateToken(&quot;</code> ${html('finds literal text in added or removed lines.')}</p>
+      <p>${html('Combine filters and text:')} <code>file:src/auth/ change:&quot;validateToken(&quot; fix parser</code></p>
+      <p>${html('Quote values containing spaces. Paths and changed text are case-sensitive; wildcards and regular expressions are not supported. Paths match their names at each commit and do not follow renames.')}</p>
+      <p>${html('Search scans up to the first {0} commits in the selected scope; older history may not be searched.', limit)}</p>
     </div>
   </details>`;
 }

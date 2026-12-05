@@ -35,6 +35,7 @@
     "SCM Providers"
   ],
   "main": "./out/extension.js",
+  "l10n": "./l10n",
   "extensionDependencies": [
     "vscode.git"
   ],
@@ -42,27 +43,27 @@
     "commands": [
       {
         "command": "gitRefs.compareRefs",
-        "title": "Compare References"
+        "title": "%command.compareRefs%"
       },
       {
         "command": "gitRefs.compareWithWorktree",
-        "title": "Compare With Worktree"
+        "title": "%command.compareWithWorktree%"
       },
       {
         "command": "gitRefs.checkout",
-        "title": "Checkout Reference"
+        "title": "%command.checkout%"
       },
       {
         "command": "gitRefs.merge",
-        "title": "Merge Into Current Branch"
+        "title": "%command.merge%"
       },
       {
         "command": "gitRefs.createFlowGovernanceConfig",
-        "title": "Create Flow Governance Config"
+        "title": "%command.createFlowGovernanceConfig%"
       },
       {
         "command": "gitRefs.openRevisionGraphEditor",
-        "title": "View Git Revision Graph",
+        "title": "%command.openRevisionGraphEditor%",
         "icon": {
           "light": "media/icon-source-light.svg",
           "dark": "media/icon-source-dark.svg"
@@ -91,19 +92,19 @@
         "gitRevisionGraph.traceLoading": {
           "type": "boolean",
           "default": false,
-          "description": "Write revision graph load timing diagnostics to the Git Revision Graph output channel."
+          "description": "%configuration.traceLoading%"
         },
         "gitRevisionGraph.graphCommandTimeoutMs": {
           "type": "number",
           "default": 60000,
           "minimum": 5000,
           "maximum": 300000,
-          "description": "Maximum time in milliseconds allowed for the revision graph Git log command."
+          "description": "%configuration.graphCommandTimeoutMs%"
         },
         "gitRevisionGraph.flowGovernance.configPath": {
           "type": "string",
           "default": ".git-revision-graph-flow.json",
-          "description": "Repository-relative path to the Flow Governance configuration file."
+          "description": "%configuration.flowGovernanceConfigPath%"
         }
       }
     }

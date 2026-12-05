@@ -1,5 +1,23 @@
-export function renderShowLogTopologyScript(): string {
-  return `    function renderTopology(topology, isMerge, isFirstVisible, height) {
+import type { Localization } from '../localization';
+import { createWebviewLocalizer } from '../webviewLocalization';
+
+export function renderShowLogTopologyScript(localization: Localization): string {
+  const { scriptHtml } = createWebviewLocalizer(localization);
+  return `
+    function renderTableHeader() {
+      return ''
+        + '<div class="table-header">'
+        + '  <div class="header-cell graph">'
+        + '    <span class="graph-header-label">${scriptHtml('Graph')}</span>'
+        + '    <div class="graph-resizer" id="graphResizer" role="separator" tabindex="0" aria-label="${scriptHtml('Resize graph column')}" aria-orientation="vertical"></div>'
+        + '  </div>'
+        + '  <div class="header-cell">${scriptHtml('Message')}</div>'
+        + '  <div class="header-cell">${scriptHtml('Author')}</div>'
+        + '  <div class="header-cell">${scriptHtml('Date')}</div>'
+        + '</div>';
+    }
+
+    function renderTopology(topology, isMerge, isFirstVisible, height) {
       const laneSpacing = GRAPH_LANE_SPACING;
       const width = getGraphContentWidth(topology.laneCount, laneSpacing);
       const centerY = (height / 2) - 2;

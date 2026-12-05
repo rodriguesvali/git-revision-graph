@@ -1,8 +1,14 @@
-export function renderShowLogEmptyStateScript(): string {
+import { englishLocalization, type Localization } from '../localization';
+import { createWebviewLocalizer } from '../webviewLocalization';
+
+export function renderShowLogEmptyStateScript(localization: Localization = englishLocalization): string {
+  const { script } = createWebviewLocalizer(localization);
   return `
     function renderShowLogEmptyState(state) {
       const canClear = state.kind === 'visible' && !state.loading && !state.errorMessage && (state.filterText || '').trim();
-      const action = canClear ? '<button type="button" class="empty-state-clear" data-clear-show-log-filter>Clear search</button>' : '';
+      const action = canClear
+        ? '<button type="button" class="empty-state-clear" data-clear-show-log-filter>' + escapeHtml(${script('Clear search')}) + '</button>'
+        : '';
       return '<div class="empty-state"><span>' + escapeHtml(state.emptyMessage) + '</span>' + action + '</div>';
     }
 

@@ -1,3 +1,4 @@
+import { translate } from '../../workbenchLocalization';
 import * as vscode from 'vscode';
 
 import { API, Repository } from '../../git';
@@ -9,7 +10,7 @@ export async function pickRevisionGraphRepository(git: API, alwaysPrompt: boolea
   }
 
   if (git.repositories.length === 0) {
-    void vscode.window.showInformationMessage('No Git repository is open in the workspace.');
+    void vscode.window.showInformationMessage(translate('No Git repository is open in the workspace.'));
     return undefined;
   }
 
@@ -22,7 +23,7 @@ export async function pickRevisionGraphRepository(git: API, alwaysPrompt: boolea
       }))
       .sort((left, right) => left.label.localeCompare(right.label)),
     {
-      placeHolder: 'Choose the Repository for the Revision Graph'
+      placeHolder: translate('Choose the Repository for the Revision Graph')
     }
   );
 

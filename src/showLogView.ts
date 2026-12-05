@@ -1,4 +1,3 @@
-import { replaceLoadedShowLogEntries } from './showLog/loadRequests';
 import { openShowLogFile } from './showLog/fileOpen';
 import { formatShowLogPatch } from './showLog/patchExport';
 import { PatchExportRequest } from './patches/exportWorkflow';
@@ -41,9 +40,7 @@ import {
   dispatchShowLogWebviewMessage,
   type ShowLogMessageHandlers
 } from './showLog/messageHandler';
-import {
-  ShowLogLoadRequests
-} from './showLog/loadRequests';
+import { replaceLoadedShowLogEntries, ShowLogLoadRequests } from './showLog/loadRequests';
 import { openShowLogCommitOnRemote } from './showLog/remoteCommitAction';
 import { withShowLogProcessingFeedback } from './showLog/processingFeedback';
 import { refreshVisibleShowLog } from './showLog/refresh';
@@ -63,6 +60,7 @@ import {
   ShowLogState
 } from './showLogShared';
 import { renderShowLogWebviewHtml } from './showLogWebview';
+import { getWorkbenchLocalization, translate } from './workbenchLocalization';
 import { createRetainedScriptWebviewPanelOptions } from './webviewOptions';
 import { handleWebviewMessageSafely } from './webviewMessageBoundary';
 import {
@@ -201,7 +199,7 @@ export class ShowLogViewProvider implements vscode.Disposable, ShowLogPresenter 
       this.state = {
         ...this.state,
         loading: false,
-        errorMessage: toOperationError('Could not load the selected log.', error)
+        errorMessage: toOperationError(translate('Could not load the selected log.'), error)
       };
       this.postState();
     } finally {
@@ -295,7 +293,7 @@ export class ShowLogViewProvider implements vscode.Disposable, ShowLogPresenter 
       this.state = {
         ...this.state,
         loading: false,
-        errorMessage: toOperationError('Could not update the log scope.', error)
+        errorMessage: toOperationError(translate('Could not update the log scope.'), error)
       };
       this.postState();
     } finally {
@@ -371,7 +369,7 @@ export class ShowLogViewProvider implements vscode.Disposable, ShowLogPresenter 
       this.state = {
         ...this.state,
         loading: false,
-        errorMessage: toOperationError('Could not filter the selected log.', error)
+        errorMessage: toOperationError(translate('Could not filter the selected log.'), error)
       };
       this.postState();
     } finally {
@@ -429,7 +427,7 @@ export class ShowLogViewProvider implements vscode.Disposable, ShowLogPresenter 
       this.state = {
         ...this.state,
         loadingMore: false,
-        errorMessage: toOperationError('Could not load more commits.', error)
+        errorMessage: toOperationError(translate('Could not load more commits.'), error)
       };
       this.postState();
     } finally {
@@ -651,7 +649,7 @@ export class ShowLogViewProvider implements vscode.Disposable, ShowLogPresenter 
 
     void this.panel.webview.postMessage({
       type: 'state',
-      state: buildShowLogWebviewState(this.state)
+      state: buildShowLogWebviewState(this.state, getWorkbenchLocalization())
     });
   }
 
@@ -660,7 +658,7 @@ export class ShowLogViewProvider implements vscode.Disposable, ShowLogPresenter 
       return;
     }
 
-    const patch = buildShowLogWebviewAppendPatch(this.state, previousCommitCount);
+    const patch = buildShowLogWebviewAppendPatch(this.state, previousCommitCount, getWorkbenchLocalization());
     if (!patch) {
       this.postState();
       return;
@@ -680,7 +678,7 @@ export class ShowLogViewProvider implements vscode.Disposable, ShowLogPresenter 
 
     const panel = vscode.window.createWebviewPanel(
       SHOW_LOG_VIEW_ID,
-      'Show Log',
+      translate('Show Log'),
       vscode.ViewColumn.One,
       createRetainedScriptWebviewPanelOptions()
     );
@@ -688,7 +686,7 @@ export class ShowLogViewProvider implements vscode.Disposable, ShowLogPresenter 
       light: vscode.Uri.joinPath(this.extensionUri, 'media', 'icon-source-light.svg'),
       dark: vscode.Uri.joinPath(this.extensionUri, 'media', 'icon-source-dark.svg')
     };
-    panel.webview.html = renderShowLogWebviewHtml();
+    panel.webview.html = renderShowLogWebviewHtml(getWorkbenchLocalization());
     this.panel = panel;
     this.panelDisposables.push(
       panel.onDidDispose(() => {
@@ -706,7 +704,7 @@ export class ShowLogViewProvider implements vscode.Disposable, ShowLogPresenter 
           () => this.handleMessage(message),
           {
             onUnexpectedError: async (error) => {
-              const detail = toOperationError('Could not handle the Show Log action.', error);
+              const detail = toOperationError(translate('Could not handle the Show Log action.'), error);
               console.error(detail);
               if (this.state.kind === 'visible') {
                 this.state = {

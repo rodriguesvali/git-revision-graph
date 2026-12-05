@@ -10,10 +10,11 @@ internationalization. [Cycle artifact](../2.build/features/1.8.0-release-cycle-o
 
 | Gate | Status | Evidence |
 | --- | --- | --- |
-| Package metadata | Verified | The manifest and both root lockfile version fields declare 1.8.0. A byte comparison with the opening baseline verified that only those version fields changed. |
-| Build and tests | Passed on 2026-12-05 | `npm test` built the production and webview bundles and passed 1,259 tests with zero failures, cancellations, or skips. |
-| Scope and release notes | Open | The changelog has an **Unreleased** section. Proposed initial localization covers Brazilian Portuguese with English fallback. |
-| VSIX, installation and Marketplace | Pending | Candidate checks include English and Brazilian Portuguese smoke tests, inspection of the packaged translation files, and clean-profile installation. The latest recorded Marketplace version is 1.7.9. |
+| Package metadata | Updated | The manifest and both root lockfile version fields declare 1.8.0. The manifest points to the runtime catalog and resolves command titles and setting descriptions through `package.nls` files. |
+| Build and tests | Passed on 2026-12-05 | `npm test` built the production and webview bundles and passed all 1,265 tests, including localization. The code quality and diff checks passed. |
+| Scope and release notes | In progress | The **Unreleased** section records initial Brazilian Portuguese localization with English fallback. [Localization scope and remaining coverage](../2.build/features/1.8.0-localization.md). |
+| Localization smoke and package preview | Passed on 2026-12-05 | VS Code 1.100.0 on Linux/Xvfb showed Portuguese for `pt-br` and English fallback for `es` across the three panels. The package preview listed both manifest catalogs and the runtime catalog. |
+| VSIX, installation and Marketplace | Pending | Final VSIX inspection and clean-profile installation are pending. The latest recorded Marketplace version is 1.7.9. |
 
 Before publication, reverting the cycle opening restores the 1.7.9 metadata
 and removes the 1.8.0 cycle entries while retaining other workspace changes.

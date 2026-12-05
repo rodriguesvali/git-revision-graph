@@ -1,0 +1,11 @@
+{
+  "command.compareRefs": "Comparar referências",
+  "command.compareWithWorktree": "Comparar com a árvore de trabalho",
+  "command.checkout": "Fazer checkout da referência",
+  "command.merge": "Mesclar na branch atual",
+  "command.createFlowGovernanceConfig": "Criar configuração de governança de fluxo",
+  "command.openRevisionGraphEditor": "Abrir grafo de revisões Git",
+  "configuration.traceLoading": "Registrar os tempos de carregamento do grafo no canal de saída Git Revision Graph.",
+  "configuration.graphCommandTimeoutMs": "Tempo máximo em milissegundos para o comando Git de log do grafo de revisões.",
+  "configuration.flowGovernanceConfigPath": "Caminho do arquivo de configuração de governança de fluxo, relativo à raiz do repositório."
+}

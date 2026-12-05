@@ -1,3 +1,5 @@
+import { englishLocalization, type Localization } from './localization';
+import { createWebviewLocalizer } from './webviewLocalization';
 import { renderFileOpenMenuScript } from './fileOpenMenu';
 import { renderCompareResultsPatchScript } from './compareResults/webviewPatch';
 import { renderCompareResultsFileMenuScript } from './compareResults/webviewFileMenu';
@@ -6,6 +8,7 @@ import {
   createWebviewContentSecurityPolicy,
   createWebviewNonce
 } from './webviewSecurity';
+import { renderCompareResultsStatusScript } from './compareResults/webviewStatus';
 import { renderCompareResultsWebviewStyles } from './compareResults/webviewStyles';
 import { renderCompareResultsReviewContextScript } from './compareResults/webviewReviewContext';
 import {
@@ -16,60 +19,61 @@ import {
 
 export type { CompareResultsWebviewItem, CompareResultsWebviewState } from './compareResults/webviewTypes';
 
-export function renderCompareResultsWebviewHtml(): string {
+export function renderCompareResultsWebviewHtml(localization: Localization = englishLocalization): string {
+  const { language, html, script } = createWebviewLocalizer(localization);
   const nonce = createWebviewNonce();
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${language}">
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="${createWebviewContentSecurityPolicy(nonce)}" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Compare Results</title>
+  <title>${html('Compare Results')}</title>
   <style>${renderCompareResultsWebviewStyles()}</style>
 </head>
 <body>
   <div class="shell">
     <div class="toolbar">
       <div class="comparison-row">
-        <div class="comparison-direction" id="comparisonDirection" aria-label="Comparison direction">
+        <div class="comparison-direction" id="comparisonDirection" aria-label="${html('Comparison direction')}">
           <span class="comparison-ref" id="sourceLabel"></span>
           <span class="comparison-arrow" aria-hidden="true">→</span>
           <span class="comparison-ref" id="targetLabel"></span>
         </div>
         <div class="comparison-meta">
-          <button id="unifiedDiffButton" class="toolbar-action" type="button" hidden>Unified Diff</button>
-          <button id="savePatchButton" class="toolbar-action" type="button" aria-describedby="patchScopeNote" hidden>Save Patch…</button>
-          ${renderCompareResultsBriefingAction()}
+          <button id="unifiedDiffButton" class="toolbar-action" type="button" hidden>${html('Unified Diff')}</button>
+          <button id="savePatchButton" class="toolbar-action" type="button" aria-describedby="patchScopeNote" hidden>${html('Save Patch…')}</button>
+          ${renderCompareResultsBriefingAction(localization)}
           <div class="result-count" id="resultCount"></div>
           <div id="selectionSummary" class="selection-summary"></div>
         </div>
       </div>
       <div class="controls-row">
-        <div class="status-filters" id="statusFilters" aria-label="Filter by change status"></div>
+        <div class="status-filters" id="statusFilters" aria-label="${html('Filter by change status')}"></div>
         <div class="search-control">
           <input
             id="searchInput"
             class="search-input"
             type="text"
-            placeholder="Filter files..."
-            aria-label="Filter compare result files"
+            placeholder="${html('Filter files...')}"
+            aria-label="${html('Filter compare result files')}"
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"
           />
-          <button id="clearSearchButton" class="icon-button" type="button" title="Clear filter" aria-label="Clear filter">×</button>
+          <button id="clearSearchButton" class="icon-button" type="button" title="${html('Clear filter')}" aria-label="${html('Clear filter')}">×</button>
         </div>
       </div>
     </div>
-    <p id="patchScopeNote" class="patch-scope-note" hidden>Patch includes all changes in this comparison; filters and selection do not limit export.</p>
-    ${renderCompareResultsBriefingPanel()}
+    <p id="patchScopeNote" class="patch-scope-note" hidden>${html('Patch includes all changes in this comparison; filters and selection do not limit export.')}</p>
+    ${renderCompareResultsBriefingPanel(localization)}
     <div id="content"></div>
   </div>
   <div id="contextMenu" class="context-menu" hidden></div>
   <script nonce="${nonce}">
     const vscode = acquireVsCodeApi();
     ${renderCompareResultsMessageScript()}
-    ${renderCompareResultsPatchScript()}
+    ${renderCompareResultsPatchScript(localization)}
     ${renderFileOpenMenuScript()}
     const searchInput = document.getElementById('searchInput');
     const clearSearchButton = document.getElementById('clearSearchButton');
@@ -87,7 +91,7 @@ export function renderCompareResultsWebviewHtml(): string {
       summary: '',
       sourceLabel: '',
       targetLabel: '',
-      emptyMessage: 'Run a compare from the revision graph or Command Palette to keep the changed files here.',
+      emptyMessage: ${script('Run a compare from the revision graph or Command Palette to keep the changed files here.')},
       canOpenUnifiedDiff: false,
       canGenerateBriefing: false,
       briefing: { kind: 'idle' },
@@ -296,7 +300,7 @@ export function renderCompareResultsWebviewHtml(): string {
       const totalCount = currentState.items.length;
       const selectedCount = selectedItemIds.length;
 
-      sourceLabel.textContent = currentState.sourceLabel || 'Compare';
+      sourceLabel.textContent = currentState.sourceLabel || ${script('Compare')};
       sourceLabel.title = currentState.sourceLabel || '';
       targetLabel.textContent = currentState.targetLabel || '';
       targetLabel.title = currentState.targetLabel || '';
@@ -310,7 +314,7 @@ export function renderCompareResultsWebviewHtml(): string {
       clearSearchButton.disabled = filterQuery.length === 0;
 
       if (currentState.kind === 'loading') {
-        resultCount.textContent = currentState.summary || 'Loading results...';
+        resultCount.textContent = currentState.summary || ${script('Loading results...')};
         selectionSummary.textContent = '';
         statusFilters.innerHTML = '';
         clearSearchButton.disabled = true;
@@ -318,14 +322,14 @@ export function renderCompareResultsWebviewHtml(): string {
         content.innerHTML = ''
           + '<div class="loading-state">'
           + '  <div class="loading-dialog" role="dialog" aria-modal="true" aria-live="polite">'
-          + '    Loading results...'
+          + escapeHtml(${script('Loading results...')})
           + '  </div>'
           + '</div>';
         return;
       }
 
       if (currentState.kind === 'empty') {
-        sourceLabel.textContent = 'Compare Results';
+        sourceLabel.textContent = ${script('Compare Results')};
         targetLabel.textContent = '';
         resultCount.textContent = '';
         selectionSummary.textContent = '';
@@ -336,19 +340,20 @@ export function renderCompareResultsWebviewHtml(): string {
       }
 
       if (filteredItems.length === 0) {
-        content.innerHTML = '<div class="empty-state">No files match the active filters.</div>';
+        content.innerHTML = '<div class="empty-state">' + escapeHtml(${script('No files match the active filters.')}) + '</div>';
         return;
       }
 
       content.innerHTML = ''
         + '<div class="list-header" aria-hidden="true">'
-        + '  <div>Status</div>'
-        + '  <div>File</div>'
-        + '  <div class="folder-column">Folder</div>'
+        + '  <div>' + escapeHtml(${script('Status')}) + '</div>'
+        + '  <div>' + escapeHtml(${script('File')}) + '</div>'
+        + '  <div class="folder-column">' + escapeHtml(${script('Folder')}) + '</div>'
         + '</div>'
         + '<div class="list" role="listbox" aria-multiselectable="true">' + filteredItems.map((item) => {
         const isSelected = selectedItemIds.includes(item.id);
         const statusKey = normalizeStatus(item.status);
+        const statusLabel = getStatusLabel(statusKey);
         const renameLabel = item.originalPath
           ? '<div class="rename-path" title="' + escapeHtml(item.originalPath + ' → ' + item.path) + '">' + escapeHtml(item.originalPath) + ' → ' + escapeHtml(item.path) + '</div>'
           : '';
@@ -362,10 +367,10 @@ export function renderCompareResultsWebviewHtml(): string {
           + ' role="option"'
           + ' aria-haspopup="menu"'
           + ' aria-selected="' + (isSelected ? 'true' : 'false') + '"'
-          + ' aria-label="' + escapeHtml(item.path + '. ' + item.status + '. Double-click to open diff. Press Shift+F10 or Enter for actions.') + '"'
+          + ' aria-label="' + escapeHtml(item.path + '. ' + statusLabel + '. ' + ${script('Double-click to open diff. Press Shift+F10 or Enter for actions.')}) + '"'
           + '>'
           + '  <div class="status-cell">'
-          + '    <span class="status-badge" data-status="' + statusKey + '"><span class="status-dot"></span>' + escapeHtml(item.status) + '</span>'
+          + '    <span class="status-badge" data-status="' + statusKey + '"><span class="status-dot"></span>' + escapeHtml(statusLabel) + '</span>'
           + '  </div>'
           + '  <div class="file-cell">'
           + '    <div class="file-name" title="' + escapeHtml(item.path) + '">' + escapeHtml(item.name) + '</div>'
@@ -399,6 +404,7 @@ export function renderCompareResultsWebviewHtml(): string {
           item.directory,
           item.fullPath,
           item.status,
+          getStatusLabel(normalizeStatus(item.status)),
           item.leftRef,
           item.rightRef,
           item.worktreeRef,
@@ -409,50 +415,7 @@ export function renderCompareResultsWebviewHtml(): string {
       });
     }
 
-    function renderStatusFilters(items) {
-      const counts = countItemsByStatus(items);
-      const filters = [
-        { key: 'all', label: 'All', count: items.length },
-        { key: 'modified', label: 'Modified', count: counts.modified },
-        { key: 'added', label: 'Added', count: counts.added },
-        { key: 'deleted', label: 'Deleted', count: counts.deleted },
-        { key: 'renamed', label: 'Renamed', count: counts.renamed },
-        { key: 'changed', label: 'Changed', count: counts.changed }
-      ];
-      return filters
-        .filter((filter) => filter.key === 'all' || filter.count > 0 || filter.key === activeStatusFilter)
-        .map((filter) => '<button class="status-filter" type="button" data-status-filter="' + filter.key + '" data-active="' + (activeStatusFilter === filter.key ? 'true' : 'false') + '">' + filter.label + ' ' + filter.count + '</button>')
-        .join('');
-    }
-
-    function countItemsByStatus(items) {
-      const counts = { modified: 0, added: 0, deleted: 0, renamed: 0, changed: 0 };
-      for (const item of items) {
-        counts[normalizeStatus(item.status)] += 1;
-      }
-      return counts;
-    }
-
-    function normalizeStatus(status) {
-      const normalized = String(status || '').toLowerCase();
-      return normalized === 'modified' || normalized === 'added' || normalized === 'deleted' || normalized === 'renamed'
-        ? normalized
-        : 'changed';
-    }
-
-    function formatFileCount(count) {
-      return count === 1 ? '1 file changed' : count + ' files changed';
-    }
-
-    function formatSelectionSummary(totalCount, visibleCount, selectedCount) {
-      if (selectedCount > 0) {
-        return selectedCount === 1 ? '1 selected' : selectedCount + ' selected';
-      }
-      if (visibleCount !== totalCount) {
-        return visibleCount + ' of ' + totalCount + ' visible';
-      }
-      return '';
-    }
+    ${renderCompareResultsStatusScript(localization)}
 
     function normalizeQuery(value) {
       return String(value || '').trim().toLowerCase();
@@ -462,7 +425,7 @@ export function renderCompareResultsWebviewHtml(): string {
       return currentState.items.find((item) => item.id === itemId);
     }
 
-    ${renderCompareResultsFileMenuScript()}
+    ${renderCompareResultsFileMenuScript(localization)}
 
     function updateSelection(itemId, event) {
       const isToggleSelection = event.ctrlKey || event.metaKey;
@@ -618,7 +581,7 @@ export function renderCompareResultsWebviewHtml(): string {
     }
 
     ${renderCompareResultsReviewContextScript()}
-    ${renderCompareResultsActionScript()}
+    ${renderCompareResultsActionScript(localization)}
     postMessage({ type: 'ready' });
   </script>
 </body>

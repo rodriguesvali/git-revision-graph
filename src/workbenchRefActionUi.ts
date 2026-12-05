@@ -1,3 +1,4 @@
+import { translate } from './workbenchLocalization';
 import * as vscode from 'vscode';
 
 import { CurrentBranchPushMode, RefActionUi, RemoteCheckoutInput } from './refActions';
@@ -39,15 +40,15 @@ export function createWorkbenchRefActionUi(): RefActionUi {
         readonly option: 'overrideBranchIfExists';
       };
       const overrideItem: RemoteCheckoutQuickPickItem = {
-        label: 'Override branch if exists',
-        description: 'reset local branch',
-        detail: `Reset the local branch to ${options.startPointRefName}. Local commits that are not reachable from another ref may be lost.`,
+        label: translate('Override branch if exists'),
+        description: translate('reset local branch'),
+        detail: translate('Reset the local branch to {0}. Local commits that are not reachable from another ref may be lost.', options.startPointRefName),
         option: 'overrideBranchIfExists',
         alwaysShow: true
       };
       const quickPick = vscode.window.createQuickPick<RemoteCheckoutQuickPickItem>();
       quickPick.title = options.prompt;
-      quickPick.placeholder = 'Enter a local branch name';
+      quickPick.placeholder = translate('Enter a local branch name');
       quickPick.value = options.value;
       quickPick.canSelectMany = true;
       quickPick.matchOnDescription = true;
@@ -68,7 +69,7 @@ export function createWorkbenchRefActionUi(): RefActionUi {
         };
 
         quickPick.onDidChangeValue(() => {
-          quickPick.placeholder = 'Enter a local branch name';
+          quickPick.placeholder = translate('Enter a local branch name');
         });
         quickPick.onDidAccept(() => {
           const branchName = quickPick.value;
@@ -92,26 +93,26 @@ export function createWorkbenchRefActionUi(): RefActionUi {
     async pickCurrentBranchPushMode(options) {
       const items: Array<vscode.QuickPickItem & { readonly mode: CurrentBranchPushMode }> = [
         {
-          label: 'Push',
+          label: translate('Push'),
           description: 'normal',
-          detail: `Push ${options.branchName} to ${options.upstreamLabel}.`,
+          detail: translate('Push {0} to {1}.', options.branchName, options.upstreamLabel),
           mode: 'normal'
         },
         {
-          label: 'Push with Force With Lease',
-          description: 'recommended force option',
-          detail: 'Rewrite the remote branch only if it has not changed since your last fetch.',
+          label: translate('Push with Force With Lease'),
+          description: translate('recommended force option'),
+          detail: translate('Rewrite the remote branch only if it has not changed since your last fetch.'),
           mode: 'force-with-lease'
         },
         {
-          label: 'Push with Force',
-          description: 'unsafe',
-          detail: 'Rewrite the remote branch without checking whether someone else updated it.',
+          label: translate('Push with Force'),
+          description: translate('unsafe'),
+          detail: translate('Rewrite the remote branch without checking whether someone else updated it.'),
           mode: 'force'
         }
       ];
       return (await vscode.window.showQuickPick(items, {
-        placeHolder: `Choose how to push ${options.branchName} to ${options.upstreamLabel}`,
+        placeHolder: translate('Choose how to push {0} to {1}', options.branchName, options.upstreamLabel),
         matchOnDescription: true,
         matchOnDetail: true
       }))?.mode;

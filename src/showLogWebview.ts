@@ -1,3 +1,5 @@
+import { englishLocalization, type Localization } from './localization';
+import { createWebviewLocalizer } from './webviewLocalization';
 import { renderShowLogTopologyScript } from './showLog/webviewTopology';
 import { renderShowLogCommitMenuScript } from './showLog/webviewCommitMenu';
 import { renderFileOpenMenuScript } from './fileOpenMenu';
@@ -13,15 +15,16 @@ import { renderShowLogSearchHelp } from './showLog/webviewSearchHelp';
 import { renderShowLogEmptyStateScript } from './showLog/webviewEmptyState';
 import { renderWebviewDisplayHelpers } from './webviewDisplayHelpers';
 import { renderShowLogFileSearchScript } from './showLog/webviewFileSearch';
-export function renderShowLogWebviewHtml(): string {
+export function renderShowLogWebviewHtml(localization: Localization = englishLocalization): string {
+  const { language, html, script, scriptHtml } = createWebviewLocalizer(localization);
   const nonce = createWebviewNonce();
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${language}">
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="${createWebviewContentSecurityPolicy(nonce)}" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Show Log</title>
+  <title>${html('Show Log')}</title>
   <style>${renderShowLogWebviewStyles()}</style>
 </head>
 <body>
@@ -31,16 +34,16 @@ export function renderShowLogWebviewHtml(): string {
         <div class="summary" id="summary"></div>
         <div class="summary-count" id="summaryCount"></div>
         <div class="filter-control">
-          <input class="filter-input" id="filterInput" type="search" placeholder="Search · file: · change:" aria-label="Filter commits" title="Search commit text, file:src/auth/ or change:&quot;validateToken&quot;. Combine filters with spaces; quote values containing spaces." spellcheck="false" />
-          <button class="filter-clear" id="filterClear" type="button" title="Clear filter" aria-label="Clear filter" hidden>×</button>
+          <input class="filter-input" id="filterInput" type="search" placeholder="${html('Search · file: · change:')}" aria-label="${html('Filter commits')}" title="${html('Search commit text, file:src/auth/ or change:"validateToken". Combine filters with spaces; quote values containing spaces.')}" spellcheck="false" />
+          <button class="filter-clear" id="filterClear" type="button" title="${html('Clear filter')}" aria-label="${html('Clear filter')}" hidden>×</button>
         </div>
-        ${renderShowLogSearchHelp()}
+        ${renderShowLogSearchHelp(localization)}
         <label class="toolbar-toggle" id="showAllBranchesControl" hidden>
           <input type="checkbox" id="showAllBranchesToggle" />
-          <span>Show All Branches</span>
+          <span>${html('Show All Branches')}</span>
         </label>
       </div>
-      <div class="loading-chip" id="loadingChip" data-visible="false" role="status" aria-atomic="true">Loading</div>
+      <div class="loading-chip" id="loadingChip" data-visible="false" role="status" aria-atomic="true">${html('Loading')}</div>
     </div>
     <div class="content" id="content"></div>
   </div>
@@ -89,7 +92,7 @@ export function renderShowLogWebviewHtml(): string {
 
     applyGraphColumnWidth(graphWidth);
 
-    ${renderShowLogEmptyStateScript()}
+    ${renderShowLogEmptyStateScript(localization)}
     function render() {
       if (!summary || !summaryCount || !content || !loadingChip) {
         return;
@@ -104,7 +107,7 @@ export function renderShowLogWebviewHtml(): string {
         canToggleAllBranches: false,
         sourceToken: '',
         filterText: '',
-        emptyMessage: 'Use Show Log from the graph context menu to load a commit stack or range here.',
+        emptyMessage: ${script('Use Show Log from the graph context menu to load a commit stack or range here.')},
         errorMessage: undefined,
         commits: [],
         hasMore: false
@@ -184,7 +187,7 @@ export function renderShowLogWebviewHtml(): string {
       summary.textContent = state.summary || 'Show Log';
       summaryCount.textContent = state.summaryCount || '';
       loadingChip.dataset.visible = state.loading ? 'true' : 'false';
-      loadingChip.textContent = state.loadingLabel || 'Loading';
+      loadingChip.textContent = state.loadingLabel || ${script('Loading')};
 
       if (filterInput instanceof HTMLInputElement) {
         const nextFilterText = state.filterText || '';
@@ -204,19 +207,6 @@ export function renderShowLogWebviewHtml(): string {
         showAllBranchesToggle.checked = !!state.showAllBranches;
         showAllBranchesToggle.disabled = !!state.loading || !!state.loadingMore;
       }
-    }
-
-    function renderTableHeader() {
-      return ''
-        + '<div class="table-header">'
-        + '  <div class="header-cell graph">'
-        + '    <span class="graph-header-label">Graph</span>'
-        + '    <div class="graph-resizer" id="graphResizer" role="separator" tabindex="0" aria-label="Resize graph column" aria-orientation="vertical"></div>'
-        + '  </div>'
-        + '  <div class="header-cell">Message</div>'
-        + '  <div class="header-cell">Author</div>'
-        + '  <div class="header-cell">Date</div>'
-        + '</div>';
     }
 
     function renderCommitList(commits) {
@@ -241,7 +231,7 @@ export function renderShowLogWebviewHtml(): string {
 
       return ''
         + '<div class="load-more" aria-live="polite">'
-        + (state.loadingMore ? 'Loading more commits...' : '')
+        + (state.loadingMore ? escapeHtml(${script('Loading more commits...')}) : '')
         + '<div class="load-more-sentinel" id="loadMoreSentinel" aria-hidden="true"></div>'
         + '</div>';
     }
@@ -344,7 +334,7 @@ export function renderShowLogWebviewHtml(): string {
       }
     }
 
-    ${renderShowLogTopologyScript()}
+    ${renderShowLogTopologyScript(localization)}
 
     function renderContinuationRows(commit) {
       if (commit.loadingChanges || commit.changeError || !commit.changes.length) {
@@ -418,7 +408,7 @@ export function renderShowLogWebviewHtml(): string {
       persistGraphColumnWidth();
     }
 
-    ${renderShowLogFileSearchScript()}
+    ${renderShowLogFileSearchScript(localization)}
 
     function escapeHtml(value) {
       return String(value || '')
@@ -616,7 +606,7 @@ export function renderShowLogWebviewHtml(): string {
       }
     }
 
-    ${renderShowLogCommitMenuScript()}
+    ${renderShowLogCommitMenuScript(localization)}
 
     function renderCopyReferenceNameMenu(commit) {
       const refs = (commit?.refs || []).filter((ref) => ref && ref.name);
@@ -624,16 +614,16 @@ export function renderShowLogWebviewHtml(): string {
         return '';
       }
       if (refs.length === 1) {
-        return '<button class="context-menu-item" type="button" data-menu-action="copyReferenceName" data-ref-name="' + escapeHtml(refs[0].name) + '">Copy Ref Name</button>';
+        return '<button class="context-menu-item" type="button" data-menu-action="copyReferenceName" data-ref-name="' + escapeHtml(refs[0].name) + '">${scriptHtml('Copy Ref Name')}</button>';
       }
 
       return ''
         + '<div class="context-menu-group">'
-        + '  <div class="context-menu-parent context-menu-item" tabindex="0" role="button" aria-haspopup="menu" aria-label="Copy Ref Name">'
-        + '    <span>Copy Ref Name</span>'
+        + '  <div class="context-menu-parent context-menu-item" tabindex="0" role="button" aria-haspopup="menu" aria-label="${scriptHtml('Copy Ref Name')}">'
+        + '    <span>${scriptHtml('Copy Ref Name')}</span>'
         + '    <span class="context-menu-chevron">›</span>'
         + '  </div>'
-        + '  <div class="context-submenu" role="menu" aria-label="Copy Ref Name">'
+        + '  <div class="context-submenu" role="menu" aria-label="${scriptHtml('Copy Ref Name')}">'
         + refs.map((ref) =>
           '    <button class="context-menu-item" type="button" data-menu-action="copyReferenceName" data-ref-name="' + escapeHtml(ref.name) + '">' + escapeHtml(ref.name) + '</button>'
         ).join('')
@@ -642,7 +632,7 @@ export function renderShowLogWebviewHtml(): string {
     }
 
     ${renderFileOpenMenuScript()}
-    ${renderShowLogFileMenuScript()}
+    ${renderShowLogFileMenuScript(localization)}
 
     function openFileContextMenuForElement(commitHash, changeId, element) {
       const rect = element.getBoundingClientRect();
