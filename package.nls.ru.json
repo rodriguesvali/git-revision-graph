@@ -1,0 +1,11 @@
+{
+  "command.compareRefs": "Сравнить ссылки",
+  "command.compareWithWorktree": "Сравнить с рабочим деревом",
+  "command.checkout": "Переключиться на ссылку",
+  "command.merge": "Слить с текущей веткой",
+  "command.createFlowGovernanceConfig": "Создать конфигурацию управления рабочим процессом",
+  "command.openRevisionGraphEditor": "Показать граф ревизий Git",
+  "configuration.traceLoading": "Записывает сведения о времени загрузки графа ревизий в канал вывода Git Revision Graph.",
+  "configuration.graphCommandTimeoutMs": "Максимальное время в миллисекундах для выполнения команды git log при загрузке графа ревизий.",
+  "configuration.flowGovernanceConfigPath": "Путь к файлу конфигурации управления рабочим процессом относительно корня репозитория."
+}

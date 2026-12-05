@@ -1,0 +1,11 @@
+{
+  "command.compareRefs": "Hivatkozások összehasonlítása",
+  "command.compareWithWorktree": "Összehasonlítás a munkafával",
+  "command.checkout": "Váltás a hivatkozásra",
+  "command.merge": "Egyesítés az aktuális ágba",
+  "command.createFlowGovernanceConfig": "Munkafolyamat-kezelési konfiguráció létrehozása",
+  "command.openRevisionGraphEditor": "Git-revíziógráf megjelenítése",
+  "configuration.traceLoading": "A revíziógráf betöltési idejének diagnosztikai adatait a Git Revision Graph kimeneti csatornájára írja.",
+  "configuration.graphCommandTimeoutMs": "A revíziógráfot betöltő git log parancs megengedett leghosszabb futási ideje ezredmásodpercben.",
+  "configuration.flowGovernanceConfigPath": "A munkafolyamat-kezelés konfigurációs fájljának a tároló gyökeréhez viszonyított elérési útja."
+}

@@ -1,0 +1,11 @@
+{
+  "command.compareRefs": "Comparer les références",
+  "command.compareWithWorktree": "Comparer avec l’arbre de travail",
+  "command.checkout": "Basculer vers la référence",
+  "command.merge": "Fusionner dans la branche actuelle",
+  "command.createFlowGovernanceConfig": "Créer la configuration de gestion du workflow",
+  "command.openRevisionGraphEditor": "Afficher le graphe des révisions Git",
+  "configuration.traceLoading": "Écrit les données de durée de chargement du graphe des révisions dans le canal de sortie Git Revision Graph.",
+  "configuration.graphCommandTimeoutMs": "Durée maximale, en millisecondes, de la commande git log utilisée pour charger le graphe des révisions.",
+  "configuration.flowGovernanceConfigPath": "Chemin du fichier de configuration de la gestion du workflow, relatif à la racine du dépôt."
+}

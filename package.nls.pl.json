@@ -1,0 +1,11 @@
+{
+  "command.compareRefs": "Porównaj referencje",
+  "command.compareWithWorktree": "Porównaj z drzewem roboczym",
+  "command.checkout": "Przełącz na referencję",
+  "command.merge": "Scal z bieżącą gałęzią",
+  "command.createFlowGovernanceConfig": "Utwórz konfigurację zarządzania przepływem pracy",
+  "command.openRevisionGraphEditor": "Pokaż graf rewizji Git",
+  "configuration.traceLoading": "Zapisuje czasy wczytywania grafu rewizji w kanale wyjściowym Git Revision Graph.",
+  "configuration.graphCommandTimeoutMs": "Maksymalny czas w milisekundach na wykonanie polecenia git log wczytującego graf rewizji.",
+  "configuration.flowGovernanceConfigPath": "Ścieżka pliku konfiguracji zarządzania przepływem pracy względem katalogu głównego repozytorium."
+}

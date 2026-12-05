@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## 1.8.0 — Unreleased
 
-- Add initial Brazilian Portuguese localization for command titles, settings descriptions, and the main graph, Compare Results, and Show Log interfaces. Follow the VS Code display language with English fallback.
+- Localize command titles, settings descriptions, and the main graph, Compare Results, and Show Log interfaces in the 15 display languages listed by VS Code. Use English as the fallback.
 
 - Request AI briefings in the VS Code display language.
 

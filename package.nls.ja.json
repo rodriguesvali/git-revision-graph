@@ -1,0 +1,11 @@
+{
+  "command.compareRefs": "参照を比較",
+  "command.compareWithWorktree": "作業ツリーと比較",
+  "command.checkout": "参照をチェックアウト",
+  "command.merge": "現在のブランチへマージ",
+  "command.createFlowGovernanceConfig": "ワークフロー管理の構成を作成",
+  "command.openRevisionGraphEditor": "Git リビジョングラフを表示",
+  "configuration.traceLoading": "リビジョングラフの読み込み時間の診断情報を Git Revision Graph の出力チャンネルに記録します。",
+  "configuration.graphCommandTimeoutMs": "リビジョングラフの読み込みに使用する git log コマンドの制限時間 (ミリ秒)。",
+  "configuration.flowGovernanceConfigPath": "リポジトリのルートを基準としたワークフロー管理の構成ファイルの相対パス。"
+}

@@ -1,0 +1,11 @@
+{
+  "command.compareRefs": "참조 비교",
+  "command.compareWithWorktree": "작업 트리와 비교",
+  "command.checkout": "참조 체크아웃",
+  "command.merge": "현재 브랜치에 병합",
+  "command.createFlowGovernanceConfig": "워크플로 관리 구성 만들기",
+  "command.openRevisionGraphEditor": "Git 리비전 그래프 보기",
+  "configuration.traceLoading": "리비전 그래프의 로딩 시간 진단 정보를 Git Revision Graph 출력 채널에 기록합니다.",
+  "configuration.graphCommandTimeoutMs": "리비전 그래프를 불러오는 git log 명령의 최대 실행 시간(밀리초)입니다.",
+  "configuration.flowGovernanceConfigPath": "저장소 루트를 기준으로 한 워크플로 관리 구성 파일의 상대 경로입니다."
+}

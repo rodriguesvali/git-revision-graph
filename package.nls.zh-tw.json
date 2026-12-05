@@ -1,0 +1,11 @@
+{
+  "command.compareRefs": "比較參照",
+  "command.compareWithWorktree": "與工作樹比較",
+  "command.checkout": "簽出參照",
+  "command.merge": "合併至目前分支",
+  "command.createFlowGovernanceConfig": "建立工作流程管理組態",
+  "command.openRevisionGraphEditor": "檢視 Git 修訂圖",
+  "configuration.traceLoading": "將修訂圖載入時間的診斷資訊寫入 Git Revision Graph 輸出通道。",
+  "configuration.graphCommandTimeoutMs": "用來載入修訂圖的 git log 命令所允許的最長執行時間 (毫秒)。",
+  "configuration.flowGovernanceConfigPath": "工作流程管理組態檔案相對於存放庫根目錄的路徑。"
+}

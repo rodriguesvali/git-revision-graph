@@ -235,12 +235,16 @@ on-demand review panels.
 
 ## Display Language
 
-Git Revision Graph follows the VS Code display language. Version 1.8.0 adds
-Brazilian Portuguese to command titles, settings descriptions, and the main
-controls and menus in the graph, Compare Results, Show Log, and Flow Governance. To switch, run
-**Configure Display Language** in the Command Palette and choose **Português
-(Brasil)**. English is the fallback for other languages and for individual
-messages awaiting translation.
+Git Revision Graph follows the VS Code display language. Version 1.8.0
+supports Brazilian Portuguese, Czech, English, French, German, Hungarian,
+Italian, Japanese, Korean, Polish, Russian, Simplified Chinese, Spanish,
+Traditional Chinese, and Turkish. The catalogs cover command titles, settings
+descriptions, and the main controls and menus in the graph, Compare Results,
+Show Log, and Flow Governance.
+
+Use **Configure Display Language** in the Command Palette to switch languages.
+English is the fallback for other languages and individual messages awaiting
+translation.
 
 ## Settings
 

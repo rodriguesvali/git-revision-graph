@@ -1,0 +1,11 @@
+{
+  "command.compareRefs": "Porovnat reference",
+  "command.compareWithWorktree": "Porovnat s pracovním stromem",
+  "command.checkout": "Přepnout na referenci",
+  "command.merge": "Sloučit do aktuální větve",
+  "command.createFlowGovernanceConfig": "Vytvořit konfiguraci správy pracovního toku",
+  "command.openRevisionGraphEditor": "Zobrazit graf revizí Gitu",
+  "configuration.traceLoading": "Zapisuje údaje o době načítání grafu revizí do výstupního kanálu Git Revision Graph.",
+  "configuration.graphCommandTimeoutMs": "Maximální doba v milisekundách pro dokončení příkazu git log při načítání grafu revizí.",
+  "configuration.flowGovernanceConfigPath": "Cesta ke konfiguračnímu souboru správy pracovního toku relativní ke kořenové složce repozitáře."
+}

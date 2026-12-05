@@ -1,0 +1,11 @@
+{
+  "command.compareRefs": "Referansları karşılaştır",
+  "command.compareWithWorktree": "Çalışma ağacıyla karşılaştır",
+  "command.checkout": "Referansa geç",
+  "command.merge": "Geçerli dalla birleştir",
+  "command.createFlowGovernanceConfig": "İş akışı yönetimi yapılandırmasını oluştur",
+  "command.openRevisionGraphEditor": "Git revizyon grafiğini göster",
+  "configuration.traceLoading": "Revizyon grafiğinin yükleme sürelerine ilişkin tanılama bilgilerini Git Revision Graph çıkış kanalına yazar.",
+  "configuration.graphCommandTimeoutMs": "Revizyon grafiğini yükleyen git log komutu için milisaniye cinsinden zaman sınırı.",
+  "configuration.flowGovernanceConfigPath": "İş akışı yönetimi yapılandırma dosyasının depo köküne göre göreli yolu."
+}
