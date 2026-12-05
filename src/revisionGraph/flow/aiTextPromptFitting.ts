@@ -19,9 +19,10 @@ export interface FittedFlowAiTextPrompt<TModel extends FlowAiTextTokenCountingMo
 export async function selectFittedFlowAiTextPrompt<TModel extends FlowAiTextTokenCountingModel>(
   models: readonly TModel[],
   input: FlowAiTextImprovementInput,
-  token: vscode.CancellationToken
+  token: vscode.CancellationToken,
+  outputLocale?: string
 ): Promise<FittedFlowAiTextPrompt<TModel> | undefined> {
-  const fullPrompt = buildFlowAiTextImprovementPrompt(input);
+  const fullPrompt = buildFlowAiTextImprovementPrompt(input, outputLocale);
   for (const model of models) {
     if (token.isCancellationRequested) return undefined;
     if (await flowAiPromptFits(model, fullPrompt, token)) return { model, prompt: fullPrompt };

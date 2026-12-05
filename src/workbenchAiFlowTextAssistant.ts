@@ -20,7 +20,7 @@ export function createWorkbenchAiFlowTextImprover(): FlowAiTextImprover {
           };
         }
 
-        const fitted = await selectFittedFlowAiTextPrompt(models, input, token);
+        const fitted = await selectFittedFlowAiTextPrompt(models, input, token, vscode.env.language);
         if (token.isCancellationRequested) return { status: 'cancelled' };
         if (!fitted) {
           return {

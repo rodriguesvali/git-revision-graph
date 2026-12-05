@@ -27,8 +27,8 @@ export interface FlowAiTextImprover {
 
 export const FLOW_AI_DESCRIPTION_MAX_LENGTH = 2048;
 
-export function buildFlowAiTextImprovementPrompt(input: FlowAiTextImprovementInput): string {
-  return buildFlowAiPrompt(input);
+export function buildFlowAiTextImprovementPrompt(input: FlowAiTextImprovementInput, outputLocale?: string): string {
+  return buildFlowAiPrompt(input, outputLocale);
 }
 
 export function normalizeFlowAiTextImprovementOutput(

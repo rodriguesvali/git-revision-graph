@@ -69,10 +69,11 @@ async function fitCompareBriefingPrompt(
   token: vscode.CancellationToken
 ): Promise<string | undefined> {
   const tokenBudget = Math.max(1, model.maxInputTokens - COMPARE_BRIEFING_TOKEN_RESERVE);
+  const outputLocale = vscode.env.language;
   let diffChars = Math.min(input.diff.length, MAX_COMPARE_BRIEFING_DIFF_CHARS);
 
   while (true) {
-    const prompt = buildCompareBriefingPrompt(input, diffChars);
+    const prompt = buildCompareBriefingPrompt(input, diffChars, outputLocale);
     if (await model.countTokens(prompt, token) <= tokenBudget) {
       return prompt;
     }

@@ -6,6 +6,8 @@ All notable changes to this project will be documented in this file.
 
 - Add initial Brazilian Portuguese localization for command titles, settings descriptions, and the main graph, Compare Results, and Show Log interfaces. Follow the VS Code display language with English fallback.
 
+- Request AI briefings and improved Flow branch descriptions in the VS Code display language.
+
 ## 1.7.9
 
 Publication confirmed by the maintainer on 2026-12-04 and verified in the Marketplace listing.
