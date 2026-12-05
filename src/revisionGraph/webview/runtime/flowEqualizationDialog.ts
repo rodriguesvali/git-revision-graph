@@ -73,7 +73,7 @@ function createRevisionGraphWebviewFlowEqualizationDialogController(
     if (origins.length === 0) {
       const option = document.createElement('option');
       option.value = '';
-      option.textContent = 'No eligible origin branches';
+      option.textContent = graphText('No eligible origin branches');
       option.disabled = true;
       option.selected = true;
       dialog.originSelect.appendChild(option);
@@ -111,7 +111,8 @@ function createRevisionGraphWebviewFlowEqualizationDialogController(
     if (!originRefName) {
       dependencies.preview.reset();
       setRevisionGraphFlowPreviewPending(elements.preview, false);
-      renderRevisionGraphFlowPreview(elements.preview, { status: 'unavailable', text: 'Target / base branch: ' + target.name + '\nSelect an eligible origin to preview equalization.' });
+      renderRevisionGraphFlowPreview(elements.preview, { status: 'unavailable',
+        text: graphText('Target / base branch: {0}', target.name) + '\n' + graphText('Select an eligible origin to preview equalization.') });
       return;
     }
     dependencies.preview.update({ type: 'prepare-flow-equalization', targetRefName: target.name, originRefName }, elements.preview);
@@ -124,12 +125,12 @@ function createRevisionGraphWebviewFlowEqualizationDialogController(
     const originRefName = dialog.originSelect.value;
     const description = dialog.descriptionInput.value.trim();
     if (!originRefName) {
-      setError('Origin branch is required.');
+      setError(graphText('Origin branch is required.'));
       dialog.originSelect.focus();
       return;
     }
     if (!description) {
-      setError('Description is required.');
+      setError(graphText('Description is required.'));
       dialog.descriptionInput.focus();
       return;
     }
@@ -165,7 +166,7 @@ function createRevisionGraphWebviewFlowEqualizationDialogController(
     const title = document.createElement('h2');
     title.id = 'flowEqualizationDialogTitle';
     title.className = 'flow-dialog-title';
-    title.textContent = 'Prepare Equalization';
+    title.textContent = graphText('Prepare Equalization');
     form.appendChild(title);
     const preview = createRevisionGraphFlowPreviewElement('flowEqualizationPreview');
     form.appendChild(preview);
@@ -175,7 +176,7 @@ function createRevisionGraphWebviewFlowEqualizationDialogController(
     originLabel.setAttribute('for', 'flowEqualizationOriginInput');
     const originText = document.createElement('span');
     originText.className = 'flow-form-label';
-    originText.textContent = 'Origin branch *';
+    originText.textContent = graphText('Origin branch *');
     const originSelect = document.createElement('select');
     originSelect.id = 'flowEqualizationOriginInput';
     originSelect.className = 'flow-form-input';
@@ -189,7 +190,7 @@ function createRevisionGraphWebviewFlowEqualizationDialogController(
     descriptionLabel.setAttribute('for', 'flowEqualizationDescriptionInput');
     const descriptionText = document.createElement('span');
     descriptionText.className = 'flow-form-label';
-    descriptionText.textContent = 'Description *';
+    descriptionText.textContent = graphText('Description *');
     const descriptionInput = document.createElement('textarea');
     descriptionInput.id = 'flowEqualizationDescriptionInput';
     descriptionInput.className = 'flow-form-input flow-form-textarea';
@@ -210,11 +211,11 @@ function createRevisionGraphWebviewFlowEqualizationDialogController(
     const cancelButton = document.createElement('button');
     cancelButton.className = 'flow-dialog-button';
     cancelButton.type = 'button';
-    cancelButton.textContent = 'Cancel';
+    cancelButton.textContent = graphText('Cancel');
     const submitButton = document.createElement('button');
     submitButton.className = 'flow-dialog-button primary';
     submitButton.type = 'submit';
-    submitButton.textContent = 'Prepare Equalization';
+    submitButton.textContent = graphText('Prepare Equalization');
     actions.append(cancelButton, submitButton);
     form.appendChild(actions);
     backdrop.appendChild(form);

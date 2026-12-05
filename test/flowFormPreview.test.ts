@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describeFlowFormPreview } from '../src/revisionGraph/flow/flowFormPreview';
 import { RefType } from '../src/git';
 import { createRepository } from './fakes';
 import { findKnownFlowBranchNameCollision } from '../src/revisionGraph/flow/flowBranchNameCollision';
 import { DEFAULT_FLOW_CONFIG } from '../src/revisionGraph/flow/flowDefaults';
+import { translateEnglish, type Translate } from '../src/localization';
 
 for (const branchKind of ['release', 'feature', 'task', 'bug', 'hotfix', 'package'] as const) {
   test(`Flow ${branchKind} preview uses configured canonical naming and explains checkout`, () => {
@@ -89,4 +91,23 @@ test('structured previews distinguish guidance, conflicts and operation conseque
   const equalization = describeFlowFormPreview({ type: 'prepare-flow-equalization', targetRefName: 'release/2', originRefName: 'main' }, DEFAULT_FLOW_CONFIG);
   assert.equal(equalization.summary?.context, 'Base: release/2\nMerge from: main');
   assert.match(equalization.summary?.effects ?? '', /no automatic push/);
+});
+
+test('Flow preview localizes status and effects while preserving branch names', () => {
+  const catalog = JSON.parse(readFileSync('l10n/bundle.l10n.pt-br.json', 'utf8')) as Record<string, string>;
+  const t: Translate = (message, ...args) => translateEnglish(catalog[message] ?? message, ...args);
+  const preview = describeFlowFormPreview({
+    type: 'start-flow-branch', branchKind: 'feature', sourceRefName: 'Team/Main', name: 'Payment'
+  }, DEFAULT_FLOW_CONFIG, () => undefined, t);
+  assert.equal(preview.summary?.branchName, 'feature/Payment');
+  assert.equal(preview.summary?.context, 'Origem: Team/Main');
+  assert.equal(preview.summary?.validation, 'Nenhum conflito com as branches conhecidas');
+  assert.match(preview.summary?.effects ?? '', /Cria a branch localmente/);
+
+  const equalization = describeFlowFormPreview({
+    type: 'prepare-flow-equalization', targetRefName: 'release/2', originRefName: 'Team/Main'
+  }, DEFAULT_FLOW_CONFIG, () => undefined, t);
+  assert.equal(equalization.summary?.branchName, 'sync/2');
+  assert.equal(equalization.summary?.context, 'Base: release/2\nMesclar a partir de: Team/Main');
+  assert.match(equalization.summary?.effects ?? '', /Mescla a origem/);
 });

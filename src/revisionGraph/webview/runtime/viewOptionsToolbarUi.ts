@@ -33,7 +33,7 @@ function syncRevisionGraphWebviewViewOptionsToolbarUi(
 
 function syncRevisionGraphWebviewFlowSavingStatus(saving: boolean): void {
   const status = document.getElementById('flowGovernanceSaveStatus');
-  if (status) status.textContent = saving ? 'Saving…' : '';
+  if (status) status.textContent = saving ? graphText('Saving…') : '';
 }
 
 function syncRevisionGraphFlowControls(

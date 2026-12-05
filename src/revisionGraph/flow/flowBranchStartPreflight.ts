@@ -1,6 +1,7 @@
 import { toOperationError } from '../../errorDetail';
 import type { Branch, Repository } from '../../git';
 import { formatUpstreamLabel, getCurrentBranch } from '../../gitState';
+import { translateEnglish, type Translate } from '../../localization';
 import { syncCurrentHeadWithUpstream } from '../../refActions/currentBranch';
 import { prepareFullRebuildRefresh, runWithRefActionProgress } from '../../refActions/shared';
 import type { RefActionServices } from '../../refActions/types';
@@ -46,11 +47,12 @@ export async function prepareFlowBranchStart(
   services: RefActionServices,
   dependencies: FlowBranchStartPreflightDependencies = DEFAULT_DEPENDENCIES
 ): Promise<boolean> {
+  const { translate: t = translateEnglish } = services;
   return prepareFlowBranchSource(repository, {
     sourceBranch: options.sourceBranch,
     syncPolicy: getFlowBranchStartSyncPolicy(options.kind),
-    actionLabel: `starting a new ${options.kind}`,
-    failureMessage: `The new ${options.kind} form was not opened.`
+    actionLabel: t('starting a new {0}', t(options.kind)),
+    failureMessage: t('The new {0} form was not opened.', t(options.kind))
   }, services, dependencies);
 }
 
@@ -60,10 +62,11 @@ export async function prepareFlowBranchSource(
   services: RefActionServices,
   dependencies: FlowBranchStartPreflightDependencies = DEFAULT_DEPENDENCIES
 ): Promise<boolean> {
+  const { translate: t = translateEnglish } = services;
   const branchBeforeFetch = await getLocalBranch(repository, options.sourceBranch);
   if (!branchBeforeFetch) {
     await services.ui.showErrorMessage(
-      `Could not verify the local ${options.sourceBranch} branch before ${options.actionLabel}.`,
+      t('Could not verify the local {0} branch before {1}.', options.sourceBranch, options.actionLabel),
       { modal: true }
     );
     return false;
@@ -85,7 +88,7 @@ export async function prepareFlowBranchSource(
   const sourceBranch = await getLocalBranch(repository, options.sourceBranch);
   if (!sourceBranch?.upstream) {
     await services.ui.showErrorMessage(
-      `Could not verify whether ${options.sourceBranch} is synchronized after fetching its upstream.`,
+      t('Could not verify whether {0} is synchronized after fetching its upstream.', options.sourceBranch),
       { modal: true }
     );
     return false;
@@ -99,19 +102,20 @@ export async function prepareFlowBranchSource(
   }
 
   const upstreamLabel = formatUpstreamLabel(sourceBranch.upstream.remote, sourceBranch.upstream.name);
+  const syncState = formatFlowBranchSyncState(ahead, behind, t);
   if (policy === 'not-behind' && ahead > 0) {
     await services.ui.showWarningMessage(
-      `${options.sourceBranch} has diverged from ${upstreamLabel} (${formatFlowBranchSyncState(ahead, behind)}). ` +
-      `Reconcile the branch manually before ${options.actionLabel}.`,
+      t('{0} has diverged from {1} ({2}). Reconcile the branch manually before {3}.',
+        options.sourceBranch, upstreamLabel, syncState, options.actionLabel),
       { modal: true }
     );
     return false;
   }
 
   const confirmed = await services.ui.confirm({
-    message: `${options.sourceBranch} is not synchronized with ${upstreamLabel} ` +
-      `(${formatFlowBranchSyncState(ahead, behind)}). Synchronize it before ${options.actionLabel}?`,
-    confirmLabel: 'Synchronize and Continue'
+    message: t('{0} is not synchronized with {1} ({2}). Synchronize it before {3}?',
+      options.sourceBranch, upstreamLabel, syncState, options.actionLabel),
+    confirmLabel: t('Synchronize and Continue')
   });
   if (!confirmed) {
     return false;
@@ -123,8 +127,8 @@ export async function prepareFlowBranchSource(
 
   if (ahead > 0) {
     await services.ui.showWarningMessage(
-      `${options.sourceBranch} cannot be synchronized safely while another branch is checked out ` +
-      `(${formatFlowBranchSyncState(ahead, behind)}). Check it out and synchronize it before ${options.actionLabel}.`,
+      t('{0} cannot be synchronized safely while another branch is checked out ({1}). Check it out and synchronize it before {2}.',
+        options.sourceBranch, syncState, options.actionLabel),
       { modal: true }
     );
     return false;
@@ -147,6 +151,7 @@ async function prepareUntrackedFlowBranchSource(
   services: RefActionServices,
   dependencies: FlowBranchStartPreflightDependencies
 ): Promise<boolean> {
+  const { translate: t = translateEnglish } = services;
   try {
     const remoteNames = await services.referenceManager.getRemoteNames(repository);
     if (remoteNames.length === 0) {
@@ -157,7 +162,7 @@ async function prepareUntrackedFlowBranchSource(
       ? remoteNames[0]
       : await services.ui.pickRemoteName(
         remoteNames,
-        `Choose a remote to verify ${options.sourceBranch} before ${options.actionLabel}`
+        t('Choose a remote to verify {0} before {1}', options.sourceBranch, options.actionLabel)
       );
     if (!remoteName) {
       return false;
@@ -180,9 +185,9 @@ async function prepareUntrackedFlowBranchSource(
     const isPublish = publication.status === 'unpublished';
     const confirmed = await services.ui.confirm({
       message: isPublish
-        ? `${options.sourceBranch} is not available on ${remoteName}. Publish it before ${options.actionLabel}?`
-        : `${options.sourceBranch} has commits that are not available on ${remoteName}. Push them before ${options.actionLabel}?`,
-      confirmLabel: isPublish ? 'Publish and Continue' : 'Push and Continue'
+        ? t('{0} is not available on {1}. Publish it before {2}?', options.sourceBranch, remoteName, options.actionLabel)
+        : t('{0} has commits that are not available on {1}. Push them before {2}?', options.sourceBranch, remoteName, options.actionLabel),
+      confirmLabel: isPublish ? t('Publish and Continue') : t('Push and Continue')
     });
     if (!confirmed) {
       return false;
@@ -190,7 +195,7 @@ async function prepareUntrackedFlowBranchSource(
 
     await runWithRefActionProgress(
       services,
-      `${isPublish ? 'Publishing' : 'Pushing'} branch ${options.sourceBranch}...`,
+      isPublish ? t('Publishing branch {0}...', options.sourceBranch) : t('Pushing branch {0}...', options.sourceBranch),
       'subtle',
       () => repository.push(remoteName, options.sourceBranch, true)
     );
@@ -201,8 +206,8 @@ async function prepareUntrackedFlowBranchSource(
     ));
     if (publication.status !== 'ready') {
       await services.ui.showWarningMessage(
-        `${options.sourceBranch} was pushed, but could not be confirmed as synchronized with ` +
-        `${remoteName}/${options.sourceBranch}. ${options.failureMessage}`,
+        t('{0} was pushed, but could not be confirmed as synchronized with {1}. {2}',
+          options.sourceBranch, `${remoteName}/${options.sourceBranch}`, options.failureMessage),
         { modal: true }
       );
       return false;
@@ -212,7 +217,7 @@ async function prepareUntrackedFlowBranchSource(
     return true;
   } catch (error) {
     await services.ui.showErrorMessage(
-      toOperationError(`Could not verify or publish ${options.sourceBranch} before ${options.actionLabel}.`, error),
+      toOperationError(t('Could not verify or publish {0} before {1}.', options.sourceBranch, options.actionLabel), error),
       { modal: true }
     );
     return false;
@@ -225,26 +230,27 @@ async function canPublishUntrackedFlowBranch(
   options: PrepareFlowBranchSourceOptions,
   services: RefActionServices
 ): Promise<boolean> {
+  const { translate: t = translateEnglish } = services;
+  const remoteBranch = `${publication.remoteName}/${options.sourceBranch}`;
   if (publication.status === 'remote-ahead') {
     await services.ui.showWarningMessage(
-      `${publication.remoteName}/${options.sourceBranch} contains commits that are not present locally. ` +
-      `Configure and synchronize the upstream before ${options.actionLabel}.`,
+      t('{0} contains commits that are not present locally. Configure and synchronize the upstream before {1}.',
+        remoteBranch, options.actionLabel),
       { modal: true }
     );
     return false;
   }
   if (publication.status === 'diverged') {
     await services.ui.showWarningMessage(
-      `${options.sourceBranch} has diverged from ${publication.remoteName}/${options.sourceBranch}. ` +
-      `Resolve the divergence before ${options.actionLabel}.`,
+      t('{0} has diverged from {1}. Resolve the divergence before {2}.', options.sourceBranch, remoteBranch, options.actionLabel),
       { modal: true }
     );
     return false;
   }
   if (publication.status === 'unknown') {
     await services.ui.showWarningMessage(
-      `Could not verify ${options.sourceBranch} on ${publication.remoteName}. ` +
-      `${options.failureMessage} ${publication.detail ?? ''}`,
+      t('Could not verify {0} on {1}. {2}', options.sourceBranch, publication.remoteName, options.failureMessage)
+        + ' ' + (publication.detail ?? ''),
       { modal: true }
     );
     return false;
@@ -253,8 +259,8 @@ async function canPublishUntrackedFlowBranch(
   const remote = repository.state.remotes.find((candidate) => candidate.name === publication.remoteName);
   if (remote?.isReadOnly) {
     await services.ui.showWarningMessage(
-      `${publication.remoteName} is read-only and ${options.sourceBranch} cannot be published or updated before ` +
-      `${options.actionLabel}.`,
+      t('{0} is read-only and {1} cannot be published or updated before {2}.',
+        publication.remoteName, options.sourceBranch, options.actionLabel),
       { modal: true }
     );
     return false;
@@ -283,8 +289,9 @@ async function fetchFlowBranchUpstream(
     }));
     return true;
   } catch (error) {
+    const { translate: t = translateEnglish } = services;
     await services.ui.showErrorMessage(
-      toOperationError(`Could not fetch ${upstreamLabel} before checking ${branchName} synchronization.`, error),
+      toOperationError(t('Could not fetch {0} before checking {1} synchronization.', upstreamLabel, branchName), error),
       { modal: true }
     );
     return false;
@@ -300,6 +307,7 @@ async function fastForwardNonCurrentFlowBranch(
   services: RefActionServices,
   dependencies: FlowBranchStartPreflightDependencies
 ): Promise<boolean> {
+  const { translate: t = translateEnglish } = services;
   const remoteBranchName = getUpstreamBranchName(remoteName, upstreamName);
   const preparedRefresh = prepareFullRebuildRefresh(repository, services);
   try {
@@ -310,14 +318,14 @@ async function fastForwardNonCurrentFlowBranch(
   } catch (error) {
     preparedRefresh.cancel();
     await services.ui.showErrorMessage(
-      toOperationError(`Could not synchronize ${branchName} with ${upstreamLabel}.`, error),
+      toOperationError(t('Could not synchronize {0} with {1}.', branchName, upstreamLabel), error),
       { modal: true }
     );
     return false;
   }
 
   services.refreshController.refresh(preparedRefresh.request);
-  services.ui.showInformationMessage(`${branchName} was updated from ${upstreamLabel}.`);
+  services.ui.showInformationMessage(t('{0} was updated from {1}.', branchName, upstreamLabel));
   return true;
 }
 
@@ -329,14 +337,14 @@ async function getLocalBranch(repository: Repository, branchName: string): Promi
   }
 }
 
-function formatFlowBranchSyncState(ahead: number, behind: number): string {
+function formatFlowBranchSyncState(ahead: number, behind: number, t: Translate): string {
   if (ahead > 0 && behind > 0) {
-    return `${ahead} ahead, ${behind} behind`;
+    return t('{0} ahead, {1} behind', ahead, behind);
   }
   if (behind > 0) {
-    return `${behind} behind`;
+    return t('{0} behind', behind);
   }
-  return `${ahead} ahead`;
+  return t('{0} ahead', ahead);
 }
 
 function getUpstreamBranchName(remoteName: string, upstreamName: string): string {

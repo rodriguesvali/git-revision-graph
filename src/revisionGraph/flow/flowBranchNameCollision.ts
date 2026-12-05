@@ -1,4 +1,5 @@
 import { Ref, RefType, Repository } from '../../git';
+import { translateEnglish, type Translate } from '../../localization';
 
 export interface FlowBranchNameCollision {
   readonly branchName: string;
@@ -46,14 +47,16 @@ export function findKnownFlowBranchNameCollision(
 
 export function formatFlowBranchNameCollision(
   requestedBranchName: string,
-  collision: FlowBranchNameCollision
+  collision: FlowBranchNameCollision,
+  t: Translate = translateEnglish
 ): string {
   if (!collision.differsOnlyByCase) {
-    return `Branch ${collision.displayName} already exists.`;
+    return t('Branch {0} already exists.', collision.displayName);
   }
 
-  return `Branch ${requestedBranchName} conflicts with existing ${collision.location} branch ` +
-    `${collision.displayName} because the names differ only by letter case.`;
+  const location = collision.location === 'local' ? t('local') : t('remote');
+  return t('Branch {0} conflicts with existing {1} branch {2} because the names differ only by letter case.',
+    requestedBranchName, location, collision.displayName);
 }
 
 function compareFlowBranchRef(

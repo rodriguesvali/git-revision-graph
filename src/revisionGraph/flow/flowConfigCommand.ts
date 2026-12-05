@@ -1,4 +1,5 @@
 import { API, Repository } from '../../git';
+import { translateEnglish, type Translate } from '../../localization';
 import { buildRepositoryPickItems, RepositoryPickItem } from '../../refCommands';
 import { createDefaultFlowConfigFile } from './flowDefaults';
 import { DEFAULT_FLOW_CONFIG_PATH } from './flowConfig';
@@ -27,9 +28,10 @@ export interface FlowConfigCommandServices {
 
 export async function createFlowGovernanceConfig(
   git: API,
-  services: FlowConfigCommandServices
+  services: FlowConfigCommandServices,
+  t: Translate = translateEnglish
 ): Promise<void> {
-  const repository = await resolveRepository(git, services);
+  const repository = await resolveRepository(git, services, t);
   if (!repository) {
     return;
   }
@@ -39,19 +41,19 @@ export async function createFlowGovernanceConfig(
     services.getConfigPath(repository)
   );
   if (!configPath.ok) {
-    services.ui.showWarningMessage(configPath.message);
+    services.ui.showWarningMessage(t(configPath.message));
     return;
   }
 
   if (configPath.exists) {
-    services.ui.showInformationMessage(`Flow Governance config already exists at ${configPath.relativePath}.`);
+    services.ui.showInformationMessage(t('Flow Governance config already exists at {0}.', configPath.relativePath));
     await services.fileSystem.openTextDocument(configPath.path);
     return;
   }
 
   const confirmed = await services.ui.confirmCreateConfig(
-    `Create Flow Governance config at ${configPath.relativePath}?`,
-    'Create Config'
+    t('Create Flow Governance config at {0}?', configPath.relativePath),
+    t('Create Config')
   );
   if (!confirmed) {
     return;
@@ -62,26 +64,26 @@ export async function createFlowGovernanceConfig(
     services.getConfigPath(repository)
   );
   if (!currentConfigPath.ok) {
-    services.ui.showWarningMessage(currentConfigPath.message);
+    services.ui.showWarningMessage(t(currentConfigPath.message));
     return;
   }
   if (currentConfigPath.exists) {
-    services.ui.showInformationMessage(`Flow Governance config already exists at ${currentConfigPath.relativePath}.`);
+    services.ui.showInformationMessage(t('Flow Governance config already exists at {0}.', currentConfigPath.relativePath));
     await services.fileSystem.openTextDocument(currentConfigPath.path);
     return;
   }
   if (currentConfigPath.path !== configPath.path) {
-    services.ui.showWarningMessage('Flow Governance config path changed before creation. Try again.');
+    services.ui.showWarningMessage(t('Flow Governance config path changed before creation. Try again.'));
     return;
   }
 
   try {
     await services.fileSystem.createFile(configPath.path, createDefaultFlowConfigFile());
   } catch (error) {
-    services.ui.showWarningMessage(`Could not create Flow Governance config: ${getErrorMessage(error)}`);
+    services.ui.showWarningMessage(t('Could not create Flow Governance config: {0}', getErrorMessage(error)));
     return;
   }
-  services.ui.showInformationMessage(`Flow Governance config created at ${configPath.relativePath}.`);
+  services.ui.showInformationMessage(t('Flow Governance config created at {0}.', configPath.relativePath));
   await services.fileSystem.openTextDocument(configPath.path);
 }
 
@@ -115,19 +117,20 @@ function getErrorMessage(error: unknown): string {
 
 async function resolveRepository(
   git: API,
-  services: FlowConfigCommandServices
+  services: FlowConfigCommandServices,
+  t: Translate
 ): Promise<Repository | undefined> {
   if (git.repositories.length === 1) {
     return git.repositories[0];
   }
 
   if (git.repositories.length === 0) {
-    services.ui.showInformationMessage('No Git Repository Is Open in the Workspace.');
+    services.ui.showInformationMessage(t('No Git Repository Is Open in the Workspace.'));
     return undefined;
   }
 
   return services.ui.pickRepository(
     buildRepositoryPickItems(git.repositories, services.formatPath),
-    'Choose a repository for Flow Governance'
+    t('Choose a repository for Flow Governance')
   );
 }

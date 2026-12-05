@@ -3,6 +3,7 @@ import { Repository } from '../git';
 import type { CompareResultsRequest } from '../compareResults/requestOwnership';
 import { RevisionGraphRefreshRequestLike } from '../revisionGraphRefresh';
 import type { ComparisonChangesLoader } from '../compareResults/endpointChanges';
+import type { Translate } from '../localization';
 
 export type RefActionKind = 'head' | 'branch' | 'remote' | 'tag' | 'stash' | 'commit';
 export type MergeRefActionKind = Extract<RefActionKind, 'branch' | 'remote' | 'tag'>;
@@ -140,6 +141,7 @@ export interface RefActionServices {
   readonly loadComparisonChanges: ComparisonChangesLoader;
   readonly resolveComparisonRevision?: (repository: Repository, revision: string) => Promise<string>;
   readonly ui: RefActionUi;
+  readonly translate?: Translate;
   readonly diffPresenter: DiffPresenter;
   readonly compareResultsPresenter: CompareResultsPresenter;
   readonly refreshController: RefreshController;

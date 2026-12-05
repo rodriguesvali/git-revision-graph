@@ -1,3 +1,4 @@
+import { translateEnglish, type Translate } from '../../localization';
 import {
   FlowBranchInfo,
   FlowConfigResolution,
@@ -5,7 +6,7 @@ import {
   FlowTransitionEvaluation
 } from './flowTypes';
 
-export function createFlowConfigDiagnostics(resolution: FlowConfigResolution): readonly FlowDiagnostic[] {
+export function createFlowConfigDiagnostics(resolution: FlowConfigResolution, t: Translate = translateEnglish): readonly FlowDiagnostic[] {
   if (resolution.ok) {
     return [];
   }
@@ -13,7 +14,7 @@ export function createFlowConfigDiagnostics(resolution: FlowConfigResolution): r
   return resolution.issues.map((issue) => ({
     code: 'invalid-config',
     severity: 'error',
-    message: `${issue.path}: ${issue.message}`
+    message: `${issue.path}: ${t(issue.message)}`
   }));
 }
 

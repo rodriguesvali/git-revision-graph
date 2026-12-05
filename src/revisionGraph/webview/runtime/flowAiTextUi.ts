@@ -13,7 +13,7 @@ function setRevisionGraphWebviewFlowAiTextButtonState(
   enabled: boolean,
   busy: boolean
 ): void {
-  const label = busy ? 'Cancel AI text improvement' : 'Improve with AI';
+  const label = busy ? graphText('Cancel AI text improvement') : graphText('Improve with AI');
   button.disabled = !enabled && !busy;
   button.title = label;
   button.setAttribute('aria-label', label);

@@ -1,5 +1,6 @@
 import { toOperationError } from '../../errorDetail';
 import { Repository } from '../../git';
+import { translateEnglish } from '../../localization';
 import { validateGitBranchName } from '../../refActions/branchValidation';
 import {
   ensureWorkspaceReadyForMutation,
@@ -41,7 +42,8 @@ export async function prepareFlowEqualizationBranch(
   dependencies: FlowEqualizationDependencies = {}
 ): Promise<RevisionGraphProtocol.FlowFormStatus> {
   const { originBranch, targetBranch } = options;
-  if (!await ensureWorkspaceReadyForMutation(repository, 'preparing branch equalization', services)) {
+  const { translate: t = translateEnglish } = services;
+  if (!await ensureWorkspaceReadyForMutation(repository, t('preparing branch equalization'), services)) {
     return 'retry';
   }
 
@@ -75,7 +77,7 @@ export async function prepareFlowEqualizationBranch(
   let branchCreated = false;
   let descriptionWarning: string | undefined;
   try {
-    await runWithRefActionProgress(services, 'Preparing equalization...', 'blocking', async () => {
+    await runWithRefActionProgress(services, t('Preparing equalization...'), 'blocking', async () => {
       await repository.createBranch(branchName, true, branchBaseRefName);
       branchCreated = true;
       try {
@@ -86,7 +88,7 @@ export async function prepareFlowEqualizationBranch(
         );
       } catch (error) {
         descriptionWarning = toOperationError(
-          `${branchName} was created, but its description could not be saved.`,
+          t('{0} was created, but its description could not be saved.', branchName),
           error
         );
       }
@@ -97,7 +99,8 @@ export async function prepareFlowEqualizationBranch(
     }
     services.refreshController.refresh(preparedRefresh.request);
     services.ui.showInformationMessage(
-      `${branchName} was created locally from ${branchBaseRefName} and equalized with ${mergeRefName}. Review it, then publish and open a Pull Request when ready.`
+      t('{0} was created locally from {1} and equalized with {2}. Review it, then publish and open a Pull Request when ready.',
+        branchName, branchBaseRefName, mergeRefName)
     );
     return descriptionWarning ? 'partial' : 'success';
   } catch (error) {
@@ -109,12 +112,12 @@ export async function prepareFlowEqualizationBranch(
     await services.ui.showErrorMessage(
       toOperationError(
         branchCreated
-          ? `The local branch ${branchName} was created, but equalization did not complete.`
-          : 'Could not prepare the local equalization branch.',
+          ? t('The local branch {0} was created, but equalization did not complete.', branchName)
+          : t('Could not prepare the local equalization branch.'),
         error
       ),
       hasWorkspaceConflict
-        ? { modal: true, detail: 'Resolve the merge conflicts in Source Control. No branch was pushed.' }
+        ? { modal: true, detail: t('Resolve the merge conflicts in Source Control. No branch was pushed.') }
         : undefined
     );
     if (hasWorkspaceConflict) {
@@ -131,15 +134,16 @@ async function validateEqualizationRequest(
   options: PrepareFlowEqualizationOptions,
   services: RefActionServices
 ): Promise<string | undefined> {
+  const { translate: t = translateEnglish } = services;
   const description = options.description.trim();
   if (!description) {
-    await services.ui.showErrorMessage('Could not prepare equalization. Description is required.');
+    await services.ui.showErrorMessage(t('Could not prepare equalization. {0}', t('Description is required.')));
     return undefined;
   }
 
   if (options.originBranch === options.targetBranch) {
     await services.ui.showErrorMessage(
-      'Could not prepare equalization. Origin branch must differ from the target branch.'
+      t('Could not prepare equalization. {0}', t('Origin branch must differ from the target branch.'))
     );
     return undefined;
   }
@@ -153,25 +157,26 @@ async function resolveAvailableEqualizationBranchName(
   config: Pick<NormalizedFlowConfig, 'patterns'> | undefined,
   services: RefActionServices
 ): Promise<string | undefined> {
-  const branchNameResult = resolveFlowEqualizationBranchName(targetBranch, config ?? DEFAULT_FLOW_CONFIG);
+  const { translate: t = translateEnglish } = services;
+  const branchNameResult = resolveFlowEqualizationBranchName(targetBranch, config ?? DEFAULT_FLOW_CONFIG, t);
   if (!branchNameResult.ok) {
     await services.ui.showErrorMessage(
-      `Could not prepare equalization. ${branchNameResult.message}`
+      t('Could not prepare equalization. {0}', branchNameResult.message)
     );
     return undefined;
   }
 
   const branchName = branchNameResult.branchName;
-  const validationMessage = validateGitBranchName(branchName);
+  const validationMessage = validateGitBranchName(branchName, t);
   if (validationMessage) {
-    await services.ui.showErrorMessage(`Could not prepare equalization. ${validationMessage}`);
+    await services.ui.showErrorMessage(t('Could not prepare equalization. {0}', validationMessage));
     return undefined;
   }
 
   const collision = await findFlowBranchNameCollision(repository, branchName);
   if (collision) {
     await services.ui.showErrorMessage(
-      `Could not prepare equalization. ${formatFlowBranchNameCollision(branchName, collision)}`
+      t('Could not prepare equalization. {0}', formatFlowBranchNameCollision(branchName, collision, t))
     );
     return undefined;
   }

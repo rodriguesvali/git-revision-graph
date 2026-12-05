@@ -33,7 +33,7 @@ function renderRevisionGraphWebviewNodeReferenceMarkup(
   const flowKind = reference.kind === 'bisect' ? null : input.getFlowKind(reference.name);
   const flowLabel = flowKind ? getRevisionGraphWebviewFlowKindLabel(flowKind) : '';
   const flowBadge = flowKind
-    ? `<span class="flow-badge flow-kind-${escapeRevisionGraphWebviewNodeMarkupHtml(flowKind)}" role="img" aria-label="${escapeRevisionGraphWebviewNodeMarkupHtml(flowLabel)} branch type">${renderRevisionGraphWebviewFlowKindIcon(flowKind)}</span>`
+    ? `<span class="flow-badge flow-kind-${escapeRevisionGraphWebviewNodeMarkupHtml(flowKind)}" role="img" aria-label="${escapeRevisionGraphWebviewNodeMarkupHtml(graphText('{0} branch type', flowLabel))}">${renderRevisionGraphWebviewFlowKindIcon(flowKind)}</span>`
     : '';
   const flowClass = flowKind
     ? ` flow-branch flow-kind-${escapeRevisionGraphWebviewNodeMarkupHtml(flowKind)}`

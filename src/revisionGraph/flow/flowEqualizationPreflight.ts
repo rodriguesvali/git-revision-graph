@@ -1,4 +1,5 @@
 import type { Repository } from '../../git';
+import { translateEnglish } from '../../localization';
 import type { RefActionServices } from '../../refActions/types';
 import {
   prepareFlowBranchSource,
@@ -22,9 +23,12 @@ export async function prepareFlowEqualizationSources(
   services: RefActionServices,
   dependencies?: FlowBranchStartPreflightDependencies
 ): Promise<boolean> {
+  const { translate: t = translateEnglish } = services;
   for (const sourceBranch of [options.targetBranch, options.originBranch]) {
     if (!await prepareFlowBranchSource(repository, {
       ...EQUALIZATION_SOURCE_OPTIONS,
+      actionLabel: t(EQUALIZATION_SOURCE_OPTIONS.actionLabel),
+      failureMessage: t(EQUALIZATION_SOURCE_OPTIONS.failureMessage),
       sourceBranch
     }, services, dependencies)) {
       return false;

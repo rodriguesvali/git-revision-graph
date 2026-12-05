@@ -11,6 +11,7 @@ import type { FlowGovernanceSettings } from './flowTypes';
 import { startFlowBranch } from './flowReleaseBranch';
 import { prepareFlowEqualizationBranch } from './flowEqualization';
 import { withFlowRemoteFetchLoading } from './remoteFetchLoading';
+import { translateEnglish } from '../../localization';
 
 export class FlowFormWorkflow {
   private disposed = false;
@@ -24,31 +25,33 @@ export class FlowFormWorkflow {
   dispose(): void { this.disposed = true; }
 
   async preview(request: RevisionGraphProtocol.MessageOf<'preview-flow-form'>): Promise<void> {
+    const t = this.host.actionServices.translate ?? translateEnglish;
     const repository = this.host.getCurrentRepository();
     if (!repository || this.disposed || repository.rootUri.fsPath !== request.repositoryPath) return;
     let preview: Pick<RevisionGraphProtocol.FlowFormPreview, 'status' | 'text' | 'summary'> = {
-      status: 'unavailable', text: 'Preview unavailable. Review Flow Governance configuration in View.'
+      status: 'unavailable', text: t('Preview unavailable. Review Flow Governance configuration in View.')
     };
     try {
       const resolution = await resolveFlowConfigForRepository(request.repositoryPath, this.settings(repository));
       if (resolution.ok && resolution.config.enabled && isRevisionGraphMessageAllowedForState(request, this.host.getCurrentState())) {
         preview = describeFlowFormPreview(request.action, resolution.config,
-          (name) => findKnownFlowBranchNameCollision(repository, name));
+          (name) => findKnownFlowBranchNameCollision(repository, name), t);
       }
     } catch { /* A preview failure must not interrupt editing or trigger a Git operation. */ }
     if (this.isCurrent(repository)) this.host.postHostMessage(createFlowFormPreviewMessage(request, preview));
   }
 
   async submit(request: RevisionGraphProtocol.MessageOf<'submit-flow-form'>): Promise<void> {
+    const t = this.host.actionServices.translate ?? translateEnglish;
     const repository = this.host.getCurrentRepository();
     if (!repository || this.disposed || repository.rootUri.fsPath !== request.repositoryPath) return;
     let status: RevisionGraphProtocol.FlowFormStatus = 'retry';
-    let message = 'The operation was not completed. Review the repository state and try again.';
+    let message = t('The operation was not completed. Review the repository state and try again.');
     let executing = false;
     try {
       const resolution = await resolveFlowConfigForRepository(request.repositoryPath, this.settings(repository));
       if (!resolution.ok || !resolution.config.enabled) {
-        message = 'Flow Governance is disabled or its configuration is invalid. Review it in View before trying again.';
+        message = t('Flow Governance is disabled or its configuration is invalid. Review it in View before trying again.');
       } else if (this.canRun(repository, request)) {
         executing = true;
         const outcome = await runGuardedRepositoryMutation(this.host.mutationCoordinator, repository, this.host.actionServices,
@@ -77,7 +80,7 @@ export class FlowFormWorkflow {
               } });
           });
         status = outcome.status === 'completed' ? outcome.value : 'retry';
-        if (outcome.status === 'rejected') message = 'Another Git operation is running. Wait for it to finish, then try again.';
+        if (outcome.status === 'rejected') message = t('Another Git operation is running. Wait for it to finish, then try again.');
       }
     } catch (error) {
       status = executing ? 'partial' : 'retry';
@@ -85,7 +88,7 @@ export class FlowFormWorkflow {
     }
     if (this.isCurrent(repository)) {
       this.host.postHostMessage(createFlowFormResultMessage(request, status,
-        status === 'partial' ? `${message} A branch may already have been created. Review Git state before starting another operation.` : message));
+        status === 'partial' ? message + ' ' + t('A branch may already have been created. Review Git state before starting another operation.') : message));
     }
   }
 

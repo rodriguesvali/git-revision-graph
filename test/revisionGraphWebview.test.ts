@@ -396,10 +396,10 @@ test('renders a persistent shell for the revision graph webview', () => {
   assert.match(html, /Prepare Equalization/);
   assert.doesNotMatch(html, /Prepare Production Equalization/);
   assert.match(html, /case 'show-flow-branch-form':\s*showRevisionGraphWebviewFlowBranchForm\(message, getSelectableTargets\(\), showFlowBranchForm\);\s*return;/s);
-  assert.match(html, /createRevisionGraphWebviewFlowAiTextButton\('Improve with AI'\)/);
+  assert.match(html, /createRevisionGraphWebviewFlowAiTextButton\(graphText\('Improve with AI'\)\)/);
   assert.match(html, /descriptionAiButton\.hidden = !isRevisionGraphWebviewFlowAiBranchKind\(nextBranchKind\);/);
   assert.match(html, /button\.setAttribute\('aria-label', label\);/);
-  assert.match(html, /const label = busy \? 'Cancel AI text improvement' : 'Improve with AI';/);
+  assert.match(html, /const label = busy \? graphText\('Cancel AI text improvement'\) : graphText\('Improve with AI'\);/);
   assert.match(html, /button\.disabled = !enabled && !busy;/);
   assert.match(html, /class="flow-ai-text-stop-icon"[\s\S]*?<rect x="4" y="4" width="8" height="8" rx="1"><\/rect>/);
   assert.match(
@@ -788,7 +788,7 @@ test('renders structural commit actions for compare and branch creation', () => 
   assert.match(html, /function postStashPop\(target\) \{\s*vscode\.postMessage\(createRevisionGraphStashPopMessage\(target\)\);/s);
   assert.match(html, /function postStashDrop\(target\) \{\s*vscode\.postMessage\(createRevisionGraphStashDropMessage\(target\)\);/s);
   assert.match(html, /appendFlowGovernanceActions\(getFlowBranchInfo\(target\.name\), target\);/);
-  assert.match(html, /if \(flowBranch\.kind === 'main'\) \{\s*entries\.push\(\s*\{ label: 'Start New Release', onClick: \(\) => vscode\.postMessage\(createRevisionGraphPrepareStartFlowBranchMessage\(target, 'release'\)\) \},\s*\{ label: 'Start New Feature', onClick: \(\) => vscode\.postMessage\(createRevisionGraphPrepareStartFlowBranchMessage\(target, 'feature'\)\) \},\s*\{ label: 'Start New Package', onClick: \(\) => vscode\.postMessage\(createRevisionGraphPrepareStartFlowBranchMessage\(target, 'package'\)\) \},\s*\{ label: 'Start New Hot Fix', onClick: \(\) => vscode\.postMessage\(createRevisionGraphPrepareStartFlowBranchMessage\(target, 'hotfix'\)\) \}\s*\);/s);
+  assert.match(html, /if \(flowBranch\.kind === 'main'\) \{\s*entries\.push\(\s*\{ label: graphText\('Start New Release'\), onClick: \(\) => vscode\.postMessage\(createRevisionGraphPrepareStartFlowBranchMessage\(target, 'release'\)\) \},\s*\{ label: graphText\('Start New Feature'\), onClick: \(\) => vscode\.postMessage\(createRevisionGraphPrepareStartFlowBranchMessage\(target, 'feature'\)\) \},\s*\{ label: graphText\('Start New Package'\), onClick: \(\) => vscode\.postMessage\(createRevisionGraphPrepareStartFlowBranchMessage\(target, 'package'\)\) \},\s*\{ label: graphText\('Start New Hot Fix'\), onClick: \(\) => vscode\.postMessage\(createRevisionGraphPrepareStartFlowBranchMessage\(target, 'hotfix'\)\) \}\s*\);/s);
   assert.match(html, /flowBranch\.kind === 'feature'[\s\S]*?Start New Task[\s\S]*?createRevisionGraphPrepareStartFlowBranchMessage\(target, 'task'\)/);
   assert.match(html, /flowBranch\.kind === 'feature'[\s\S]*?Start New Package[\s\S]*?createRevisionGraphPrepareStartFlowBranchMessage\(target, 'package'\)/);
   assert.match(html, /flowBranch\.kind === 'feature'[\s\S]*?Start New Bug[\s\S]*?createRevisionGraphPrepareStartFlowBranchMessage\(target, 'bug'\)/);
@@ -796,7 +796,7 @@ test('renders structural commit actions for compare and branch creation', () => 
   assert.match(html, /flowBranch\.kind === 'release'[\s\S]*?Start New Feature[\s\S]*?createRevisionGraphPrepareStartFlowBranchMessage\(target, 'feature'\)[\s\S]*?Start New Package[\s\S]*?createRevisionGraphPrepareStartFlowBranchMessage\(target, 'package'\)[\s\S]*?Start New Task[\s\S]*?createRevisionGraphPrepareStartFlowBranchMessage\(target, 'task'\)[\s\S]*?Start New Bug[\s\S]*?createRevisionGraphPrepareStartFlowBranchMessage\(target, 'bug'\)/);
   assert.match(html, /flowBranch\.kind === 'release'[\s\S]*?Prepare Equalization[\s\S]*?showFlowEqualizationForm\(target\)/);
   assert.match(html, /appendMenuSubmenu\('Flow Governance', entries\);/);
-  assert.match(html, /flowBranch\.kind === 'package'\) \{\s*entries\.push\(\s*\{ label: 'Start New Feature', onClick: \(\) => vscode\.postMessage\(createRevisionGraphPrepareStartFlowBranchMessage\(target, 'feature'\)\) \},\s*\{ label: 'Start New Bug', onClick: \(\) => vscode\.postMessage\(createRevisionGraphPrepareStartFlowBranchMessage\(target, 'bug'\)\) \}\s*\);\s*\}/s);
+  assert.match(html, /flowBranch\.kind === 'package'\) \{\s*entries\.push\(\s*\{ label: graphText\('Start New Feature'\), onClick: \(\) => vscode\.postMessage\(createRevisionGraphPrepareStartFlowBranchMessage\(target, 'feature'\)\) \},\s*\{ label: graphText\('Start New Bug'\), onClick: \(\) => vscode\.postMessage\(createRevisionGraphPrepareStartFlowBranchMessage\(target, 'bug'\)\) \}\s*\);\s*\}/s);
   assert.match(html, /let remoteTagPublicationState = new Map\(\);/);
   assert.match(html, /let pendingRemoteTagStateRequests = new Set\(\);/);
   assert.match(html, /case 'set-remote-tag-state':\s*setRemoteTagState\(message\.tagName, message\.state\);/);
@@ -1054,7 +1054,7 @@ test('renders grouped graph context menus', () => {
   assert.match(html, /role="img" aria-label="[\s\S]*?branch type/);
   assert.match(html, /reference-tooltip-unknown-kind/);
   assert.match(html, /reference-tooltip-unknown-kind[\s\S]*?aria-hidden="true"/);
-  assert.match(html, /reference-tooltip-unknown-label[\s\S]*?escapeHtml\(kindLabel\)[\s\S]*?branch/);
+  assert.match(html, /reference-tooltip-unknown-label[\s\S]*?escapeHtml\(graphText\('\{0\} branch', kindLabel\)\)/);
   assert.match(html, /\.reference-tooltip-unknown-label \{[\s\S]*?color: var\(--muted\);[\s\S]*?font-size: 10px;[\s\S]*?white-space: nowrap;/s);
   assert.match(html, /renderRevisionGraphWebviewFlowKindIcon\(flowKind\)/);
   assert.doesNotMatch(html, /--flow-kind-accent/);
@@ -1126,23 +1126,23 @@ test('renders grouped graph context menus', () => {
   assert.doesNotMatch(html, /anchorRect\.right \+ 6|anchorRect\.left - width - 6/);
   assert.match(html, /function showFlowBranchForm\(target, branchKind\)/);
   assert.match(html, /function showRevisionGraphWebviewFlowBranchForm\(message, targets, showForm\)/);
-  assert.match(html, /createRevisionGraphWebviewFlowBranchTextField\('flowBranchTaskDevInput', 'Dev Task \*', 40\)/);
-  assert.match(html, /createRevisionGraphWebviewFlowBranchTextField\('flowBranchShortNameInput', 'Short name \*', 199\)/);
-  assert.match(html, /nextBranchKind === 'bug'[\s\S]*?'Bug ID \*'[\s\S]*?nextBranchKind === 'hotfix' \? 'Hotfix ID \*' : 'Dev Task \*'/);
+  assert.match(html, /createRevisionGraphWebviewFlowBranchTextField\('flowBranchTaskDevInput', graphText\('Dev Task \*'\), 40\)/);
+  assert.match(html, /createRevisionGraphWebviewFlowBranchTextField\('flowBranchShortNameInput', graphText\('Short name \*'\), 199\)/);
+  assert.match(html, /nextBranchKind === 'bug'[\s\S]*?graphText\('Bug ID \*'\)[\s\S]*?nextBranchKind === 'hotfix' \? graphText\('Hotfix ID \*'\) : graphText\('Dev Task \*'\)/);
   assert.match(html, /if \(!description\)/);
   assert.match(html, /taskDev \+ '-' \+ shortName/);
   assert.match(html, /!\/\^\[0-9\]\+\$\/\.test\(taskDev\)/);
   assert.match(html, /function getRevisionGraphWebviewFlowBranchDialogCopy\(branchKind\)/);
-  assert.match(html, /if \(branchKind === 'package'\) \{\s*return \{ title: 'Start New Package', submitLabel: 'Create Package' \};\s*\}/s);
-  assert.match(html, /createRevisionGraphWebviewFlowBranchTextField\('flowBranchNameInput', 'Name \*', 240\)/);
+  assert.match(html, /if \(branchKind === 'package'\) \{\s*return \{ title: graphText\('Start New Package'\), submitLabel: graphText\('Create Package'\) \};\s*\}/s);
+  assert.match(html, /createRevisionGraphWebviewFlowBranchTextField\('flowBranchNameInput', graphText\('Name \*'\), 240\)/);
   assert.match(html, /input\.setAttribute\('aria-required', 'true'\);/);
-  assert.match(html, /descriptionText\.textContent = 'Description \*';/);
+  assert.match(html, /descriptionText\.textContent = graphText\('Description \*'\);/);
   assert.match(html, /descriptionInput\.required = true;/);
   assert.match(html, /descriptionInput\.setAttribute\('aria-required', 'true'\);/);
   assert.match(html, /flowFormBridge\.submit\(createRevisionGraphStartFlowBranchMessage\(target, branchKind, name, description\)\)/);
   assert.match(html, /function showFlowEqualizationForm\(target\)/);
-  assert.match(html, /originText\.textContent = 'Origin branch \*';/);
-  assert.match(html, /descriptionText\.textContent = 'Description \*';/);
+  assert.match(html, /originText\.textContent = graphText\('Origin branch \*'\);/);
+  assert.match(html, /descriptionText\.textContent = graphText\('Description \*'\);/);
   assert.match(html, /reference\.kind === 'main' \|\| reference\.kind === 'release'/);
   assert.match(html, /reference\.refName !== targetRefName/);
   assert.match(html, /function postPrepareFlowEqualization\(targetRefName, originRefName, description\)/);
@@ -2147,6 +2147,30 @@ test('Flow configuration diagnostics are safe text and recovery follows the disp
   runtime.context.handleHostMessage({ type: 'update-state', state: createReadyGraphState({ flowGovernance: { ...flow, configSource: 'defaults', diagnostics: [] } }) });
   assert.match(status.textContent, /No repository configuration/);
   assert.equal(button.hidden, true);
+});
+
+test('Flow dialogs localize controls without rewriting ref names or description values', () => {
+  const translations = JSON.parse(readFileSync('l10n/bundle.l10n.pt-br.json', 'utf8')) as Record<string, string>;
+  const runtime = createWebviewRuntime({ translations });
+  const preview = { update() {}, reset() {} };
+  const branch = runtime.context.createRevisionGraphWebviewFlowBranchDialogController({
+    preview, closeContextMenu() {}, submit() {}, improveBranchText() { return 1; }, cancelImprovement() {}
+  });
+  branch.show({ name: 'main', kind: 'head' }, 'feature');
+  assert.equal(runtime.createdElements.find((element) => element.id === 'flowBranchDialogTitle')?.textContent, 'Iniciar nova funcionalidade');
+  const description = runtime.createdElements.find((element) => element.id === 'flowBranchDescriptionInput')!;
+  description.value = 'Validate payments';
+  assert.equal(description.value, 'Validate payments');
+  branch.close();
+
+  const equalization = runtime.context.createRevisionGraphWebviewFlowEqualizationDialogController({
+    preview, closeContextMenu() {}, getOrigins: () => ['origin/Release'], prepare() {}
+  });
+  equalization.show({ name: 'release/2', kind: 'branch' });
+  assert.equal(runtime.createdElements.find((element) => element.id === 'flowEqualizationDialogTitle')?.textContent, 'Preparar equalização');
+  const origin = runtime.createdElements.find((element) => element.id === 'flowEqualizationOriginInput')!;
+  assert.equal(origin.children[0].textContent, 'origin/Release');
+  assert.ok(runtime.createdElements.some((element) => element.textContent === 'Descrição *'));
 });
 
 for (const kind of ['branch', 'equalization'] as const) {

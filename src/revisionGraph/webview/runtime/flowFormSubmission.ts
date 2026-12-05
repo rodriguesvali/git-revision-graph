@@ -9,7 +9,7 @@ function createRevisionGraphFlowFormBridge(
   return {
     submit(action: RevisionGraphProtocol.FlowFormAction): Promise<RevisionGraphFlowFormResponse> {
       const repositoryPath = getRepositoryPath();
-      if (!repositoryPath) return Promise.resolve({ status: 'retry', message: 'Select a repository before trying again.' });
+      if (!repositoryPath) return Promise.resolve({ status: 'retry', message: graphText('Select a repository before trying again.') });
       const requestId = ++nextRequestId;
       return new Promise((resolve) => {
         pending.set(requestId, { repositoryPath, resolve });
@@ -23,7 +23,7 @@ function createRevisionGraphFlowFormBridge(
       request.resolve(result);
     },
     reset(): void {
-      for (const request of pending.values()) request.resolve({ status: 'retry', message: 'The repository changed.' });
+      for (const request of pending.values()) request.resolve({ status: 'retry', message: graphText('The repository changed.') });
       pending.clear();
     }
   };
@@ -61,14 +61,14 @@ function createRevisionGraphFlowSubmissionUi(
       };
       pending = true;
       controls.forEach((control) => { control.disabled = true; });
-      submitButton.textContent = 'Processing…';
+      submitButton.textContent = graphText('Processing…');
       backdrop.setAttribute('aria-busy', 'true');
       focusWhilePending();
       error.textContent = '';
       error.hidden = true;
       let result: RevisionGraphFlowFormResponse;
       try { result = await operation(); }
-      catch { result = { status: 'retry', message: 'Could not complete the request. Review the repository state before trying again.' }; }
+      catch { result = { status: 'retry', message: graphText('Could not complete the request. Review the repository state before trying again.') }; }
       if (token !== generation) return;
       restore();
       pending = false;

@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { translate } from '../../workbenchLocalization';
 import type { Repository } from '../../git';
 import type { RevisionGraphFlowGovernanceWorkflowHost } from './governanceWorkflow';
 import { resolveFlowConfigForRepository } from './flowConfig';
@@ -48,7 +49,7 @@ export class FlowGovernanceOptionsWorkflow {
     } catch (error) {
       if (this.isCurrent(repository)) {
         void vscode.window.showWarningMessage(
-          `Could not update Flow Governance config: ${getErrorMessage(error)}. Check the configuration file and try again.`
+          translate('Could not update Flow Governance config: {0}. Check the configuration file and try again.', getErrorMessage(error))
         );
       }
     } finally {
@@ -71,12 +72,12 @@ export class FlowGovernanceOptionsWorkflow {
     );
     this.host.setCurrentState({
       ...latestState,
-      flowGovernance: createFlowGovernanceViewState(resolution, references)
+      flowGovernance: createFlowGovernanceViewState(resolution, references, translate)
     });
     this.host.postCurrentState();
     if (!result.ok) {
       void vscode.window.showWarningMessage(
-        `Could not update Flow Governance config: ${result.issue.message}. Check the configuration file and try again.`
+        translate('Could not update Flow Governance config: {0}. Check the configuration file and try again.', translate(result.issue.message))
       );
       return;
     }
@@ -88,7 +89,7 @@ export class FlowGovernanceOptionsWorkflow {
         }
       } catch (error) {
         void vscode.window.showWarningMessage(
-          `Flow Governance config was created but could not be opened: ${getErrorMessage(error)}`
+          translate('Flow Governance config was created but could not be opened: {0}', getErrorMessage(error))
         );
       }
     }

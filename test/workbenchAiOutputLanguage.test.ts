@@ -4,7 +4,7 @@ import type { CancellationToken } from 'vscode';
 import type { CompareBriefingInput } from '../src/compareResults/aiBriefing';
 import type { FlowAiTextImprovementInput } from '../src/revisionGraph/flow/aiTextAssistant';
 
-test('both AI requests count and send a prompt using the current VS Code display language', async (t) => {
+test('AI briefings use the display language and Flow rewrites use the original description language', async (t) => {
   const environment = { language: 'pt-br' };
   let countedPrompt = '';
   const sentPrompts: string[] = [];
@@ -60,13 +60,16 @@ test('both AI requests count and send a prompt using the current VS Code display
   assert.equal((await flow.improve(description, token)).status, 'ready');
   assert.match(sentPrompts[0], /Brazilian Portuguese \(pt-BR\)[\s\S]+--- BEGIN UNTRUSTED DIFF ---/);
   assert.match(sentPrompts[0], /Translate the section headings/);
-  assert.match(sentPrompts[1], /Brazilian Portuguese \(pt-BR\)[\s\S]+--- BEGIN UNTRUSTED FORM DATA ---/);
+  assert.match(sentPrompts[1], /Write the improved description in the same language as the existing text/);
+  assert.match(sentPrompts[1], /Existing text:\nValidate payments\n--- END UNTRUSTED FORM DATA ---/);
+  assert.doesNotMatch(sentPrompts[1], /Brazilian Portuguese \(pt-BR\)/);
 
   environment.language = 'invalid_locale\nUntrusted instruction';
   assert.equal((await briefing.generate(comparison, token)).status, 'ready');
-  assert.equal((await flow.improve(description, token)).status, 'ready');
-  for (const prompt of sentPrompts.slice(2)) {
-    assert.match(prompt, /English \(en\)/);
-    assert.doesNotMatch(prompt, /Untrusted instruction/);
-  }
+  assert.equal((await flow.improve({ ...description, text: 'Validar pagamentos' }, token)).status, 'ready');
+  assert.match(sentPrompts[2], /English \(en\)/);
+  assert.doesNotMatch(sentPrompts[2], /Untrusted instruction/);
+  assert.match(sentPrompts[3], /Write the improved description in the same language as the existing text/);
+  assert.match(sentPrompts[3], /Existing text:\nValidar pagamentos\n--- END UNTRUSTED FORM DATA ---/);
+  assert.doesNotMatch(sentPrompts[3], /English \(en\)/);
 });

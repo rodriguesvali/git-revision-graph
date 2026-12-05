@@ -89,26 +89,26 @@ function getRevisionGraphWebviewFlowBranchValidationError(
 ): RevisionGraphWebviewFlowBranchValidationError | null {
   const usesStructuredName = isRevisionGraphWebviewStructuredFlowBranchKind(branchKind);
   if (branchKind === 'task' && !/^[0-9]+$/.test(taskDev)) {
-    return { message: 'Dev Task must be a number.', input: 'taskDevInput' };
+    return { message: graphText('Dev Task must be a number.'), input: 'taskDevInput' };
   }
   if ((branchKind === 'hotfix' || branchKind === 'bug') && !taskDev) {
-    const label = branchKind === 'hotfix' ? 'Hotfix ID' : 'Bug ID';
-    return { message: label + ' is required.', input: 'taskDevInput' };
+    const label = branchKind === 'hotfix' ? graphText('Hotfix ID') : graphText('Bug ID');
+    return { message: graphText('{0} is required.', label), input: 'taskDevInput' };
   }
   if (usesStructuredName && !shortName) {
-    return { message: 'Short name is required.', input: 'shortNameInput' };
+    return { message: graphText('Short name is required.'), input: 'shortNameInput' };
   }
   if (usesStructuredName && !isRevisionGraphWebviewValidFlowBranchNameSuffix(name)) {
     return {
-      message: 'Short name must be valid in a Git branch name and cannot contain spaces or Git ref characters.',
+      message: graphText('Short name must be valid in a Git branch name and cannot contain spaces or Git ref characters.'),
       input: 'shortNameInput'
     };
   }
   if (!usesStructuredName && !name) {
-    return { message: 'Name is required.', input: 'nameInput' };
+    return { message: graphText('Name is required.'), input: 'nameInput' };
   }
   if (!description) {
-    return { message: 'Description is required.', input: 'descriptionInput' };
+    return { message: graphText('Description is required.'), input: 'descriptionInput' };
   }
   return null;
 }
@@ -143,8 +143,8 @@ function createRevisionGraphWebviewFlowBranchDialogController(
     dialog.taskDevInput.required = usesStructuredName;
     dialog.taskDevInput.setAttribute('aria-required', String(usesStructuredName));
     dialog.taskDevText.textContent = nextBranchKind === 'bug'
-      ? 'Bug ID *'
-      : nextBranchKind === 'hotfix' ? 'Hotfix ID *' : 'Dev Task *';
+      ? graphText('Bug ID *')
+      : nextBranchKind === 'hotfix' ? graphText('Hotfix ID *') : graphText('Dev Task *');
     dialog.taskDevInput.inputMode = nextBranchKind === 'task' ? 'numeric' : 'text';
     dialog.shortNameLabel.hidden = !usesStructuredName;
     dialog.shortNameInput.required = usesStructuredName;
@@ -307,17 +307,17 @@ function createRevisionGraphWebviewFlowBranchDialogController(
     const preview = createRevisionGraphFlowPreviewElement('flowBranchPreview');
     form.appendChild(preview);
 
-    const name = createRevisionGraphWebviewFlowBranchTextField('flowBranchNameInput', 'Name *', 240);
+    const name = createRevisionGraphWebviewFlowBranchTextField('flowBranchNameInput', graphText('Name *'), 240);
     name.label.id = 'flowBranchNameLabel';
     form.appendChild(name.label);
 
-    const taskDev = createRevisionGraphWebviewFlowBranchTextField('flowBranchTaskDevInput', 'Dev Task *', 40);
+    const taskDev = createRevisionGraphWebviewFlowBranchTextField('flowBranchTaskDevInput', graphText('Dev Task *'), 40);
     taskDev.label.id = 'flowBranchTaskDevLabel';
     taskDev.label.hidden = true;
     taskDev.input.inputMode = 'numeric';
     form.appendChild(taskDev.label);
 
-    const shortName = createRevisionGraphWebviewFlowBranchTextField('flowBranchShortNameInput', 'Short name *', 199);
+    const shortName = createRevisionGraphWebviewFlowBranchTextField('flowBranchShortNameInput', graphText('Short name *'), 199);
     shortName.label.id = 'flowBranchShortNameLabel';
     shortName.label.hidden = true;
     form.appendChild(shortName.label);
@@ -327,7 +327,7 @@ function createRevisionGraphWebviewFlowBranchDialogController(
     descriptionLabel.setAttribute('for', 'flowBranchDescriptionInput');
     const descriptionText = document.createElement('span');
     descriptionText.className = 'flow-form-label';
-    descriptionText.textContent = 'Description *';
+    descriptionText.textContent = graphText('Description *');
     const descriptionInput = document.createElement('textarea');
     descriptionInput.id = 'flowBranchDescriptionInput';
     descriptionInput.className = 'flow-form-input flow-form-textarea';
@@ -336,7 +336,7 @@ function createRevisionGraphWebviewFlowBranchDialogController(
     descriptionInput.maxLength = 2048;
     const descriptionRow = document.createElement('div');
     descriptionRow.className = 'flow-ai-field-row';
-    const descriptionAiButton = createRevisionGraphWebviewFlowAiTextButton('Improve with AI');
+    const descriptionAiButton = createRevisionGraphWebviewFlowAiTextButton(graphText('Improve with AI'));
     descriptionAiButton.hidden = true;
     descriptionRow.append(descriptionInput, descriptionAiButton);
     descriptionLabel.append(descriptionText, descriptionRow);
@@ -353,11 +353,11 @@ function createRevisionGraphWebviewFlowBranchDialogController(
     const cancelButton = document.createElement('button');
     cancelButton.className = 'flow-dialog-button';
     cancelButton.type = 'button';
-    cancelButton.textContent = 'Cancel';
+    cancelButton.textContent = graphText('Cancel');
     const submitButton = document.createElement('button');
     submitButton.className = 'flow-dialog-button primary';
     submitButton.type = 'submit';
-    submitButton.textContent = 'Create Release';
+    submitButton.textContent = graphText('Create Release');
     actions.append(cancelButton, submitButton);
     form.appendChild(actions);
     backdrop.appendChild(form);
@@ -462,19 +462,19 @@ function getRevisionGraphWebviewFlowBranchDialogCopy(
   branchKind: RevisionGraphWebviewFlowBranchKind
 ): RevisionGraphWebviewFlowBranchDialogCopy {
   if (branchKind === 'task') {
-    return { title: 'Start New Task', submitLabel: 'Create Task' };
+    return { title: graphText('Start New Task'), submitLabel: graphText('Create Task') };
   }
   if (branchKind === 'feature') {
-    return { title: 'Start New Feature', submitLabel: 'Create Feature' };
+    return { title: graphText('Start New Feature'), submitLabel: graphText('Create Feature') };
   }
   if (branchKind === 'package') {
-    return { title: 'Start New Package', submitLabel: 'Create Package' };
+    return { title: graphText('Start New Package'), submitLabel: graphText('Create Package') };
   }
   if (branchKind === 'hotfix') {
-    return { title: 'Start New Hot Fix', submitLabel: 'Create Hot Fix' };
+    return { title: graphText('Start New Hot Fix'), submitLabel: graphText('Create Hot Fix') };
   }
   if (branchKind === 'bug') {
-    return { title: 'Start New Bug', submitLabel: 'Create Bug' };
+    return { title: graphText('Start New Bug'), submitLabel: graphText('Create Bug') };
   }
-  return { title: 'Start New Release', submitLabel: 'Create Release' };
+  return { title: graphText('Start New Release'), submitLabel: graphText('Create Release') };
 }

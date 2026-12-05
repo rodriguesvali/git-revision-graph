@@ -171,7 +171,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             await vscode.window.showTextDocument(document, { preview: false });
           }
         }
-      }));
+      }), translate);
     }),
     vscode.commands.registerCommand('gitRefs.openRevisionGraph', async () => {
       await revisionGraphEditorPanel.open();

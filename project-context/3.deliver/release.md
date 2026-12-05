@@ -11,9 +11,10 @@ internationalization. [Cycle artifact](../2.build/features/1.8.0-release-cycle-o
 | Gate | Status | Evidence |
 | --- | --- | --- |
 | Package metadata | Updated | The manifest and both root lockfile version fields declare 1.8.0. The manifest points to the runtime catalog and resolves command titles and setting descriptions through `package.nls` files. |
-| Build and tests | Passed on 2026-12-05 | `npm test` built the production and webview bundles and passed all 1,268 tests, including AI prompt language and briefing Markdown. The code quality and diff checks passed. |
+| Build and tests | Passed on 2026-12-05 | The production and webview builds passed. The compiled suite passed all 1,270 tests, including Flow localization, AI prompt language, and briefing Markdown. The code quality and diff checks passed. |
 | Scope and release notes | In progress | The **Unreleased** section records initial Brazilian Portuguese localization with English fallback. [Localization scope and remaining coverage](../2.build/features/1.8.0-localization.md). |
 | Localization smoke and package preview | Passed on 2026-12-05 | VS Code 1.100.0 on Linux/Xvfb showed Portuguese for `pt-br` and English fallback for `es` across the three panels. The package preview listed both manifest catalogs and the runtime catalog. |
+| Flow Governance localization smoke | Passed on 2026-12-05 | An isolated `pt-br` profile in VS Code 1.100.0 showed localized Flow menu actions, form controls, and host previews for feature creation and equalization. Branch names kept their source spelling. |
 | AI briefing Markdown smoke | Passed on 2026-12-05 | The Compare Results webview in VS Code 1.100.0 rendered a Portuguese Markdown fixture with headings, bold text, a numbered list, and inline code. HTML and link syntax appeared as literal text. |
 | VSIX, installation and Marketplace | Pending | Final VSIX inspection and clean-profile installation are pending. The latest recorded Marketplace version is 1.7.9. |
 

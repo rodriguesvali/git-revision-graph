@@ -33,8 +33,7 @@ import {
 } from '../webview/shared';
 import { getCurrentBranch, getCurrentBranchUpstreamLabel, getPublishedLocalBranchNames, hasConflictedMerge, hasMergeConflicts, hasWorkspaceChanges } from '../../gitState';
 import { nowMs, traceDuration, RevisionGraphLoadTraceSink } from '../loadTrace';
-import type { FlowGovernanceSettings } from '../flow';
-import { loadRevisionGraphReadyStateMetadata } from './readyMetadata';
+import { loadRevisionGraphReadyStateMetadata, type RevisionGraphReadyStateMetadataContext } from './readyMetadata';
 import { applyBisectGraphMarker } from '../bugBisectMarker';
 import { sortRevisionGraphRefs } from './refOrdering';
 
@@ -51,12 +50,10 @@ export interface RevisionGraphRepositoryOverlay {
   readonly currentHeadCommit: string | undefined;
 }
 
-export interface RevisionGraphViewStateBuildContext {
+export interface RevisionGraphViewStateBuildContext extends RevisionGraphReadyStateMetadataContext {
   readonly bisect?: RevisionGraphProtocol.BisectView | null;
   readonly repositoryRefs?: readonly Ref[] | PromiseLike<readonly Ref[]>;
   readonly repositoryRefsSource?: RevisionGraphRepositoryRefsSource | PromiseLike<RevisionGraphRepositoryRefsSource>;
-  readonly flowGovernanceSettings?: FlowGovernanceSettings;
-  readonly branchDescriptions?: ReadonlyMap<string, string>;
 }
 
 export type RevisionGraphRepositoryRefsSource = 'request-context' | 'repository' | 'state-fallback';

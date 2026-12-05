@@ -20,16 +20,16 @@ function syncRevisionGraphWebviewFlowConfigUi(
   if (!flow) return;
   const invalid = flow.configSource === 'invalid';
   const hasConfig = flow.configSource === 'repository' || invalid;
-  status.textContent = invalid ? 'Configuration error — Flow Governance is unavailable.'
+  status.textContent = invalid ? graphText('Configuration error — Flow Governance is unavailable.')
     : flow.enabled === true ? ''
-    : hasConfig ? 'Disabled in the repository configuration.'
-    : 'No repository configuration. Enable Flow Governance to create it.';
+    : hasConfig ? graphText('Disabled in the repository configuration.')
+    : graphText('No repository configuration. Enable Flow Governance to create it.');
   const diagnostics = Array.isArray(flow.diagnostics) ? flow.diagnostics : [];
   details.textContent = diagnostics
     .filter((item): item is { code: string; message: string } => !!item
       && typeof item === 'object' && item.code === 'invalid-config' && typeof item.message === 'string')
     .map((item) => item.message).join('\n');
-  if (invalid) details.textContent += '\nOpen the configuration, correct the reported issue, then reload the graph.';
+  if (invalid) details.textContent += '\n' + graphText('Open the configuration, correct the reported issue, then reload the graph.');
   button.hidden = !hasConfig;
   button.disabled = state.loading === true || flow.saving === true || !state.repositoryPath;
   const repositoryPath = state.repositoryPath;

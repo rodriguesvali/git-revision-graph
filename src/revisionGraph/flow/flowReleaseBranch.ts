@@ -22,6 +22,7 @@ import {
   canonicalizeFlowPatternPrefix
 } from './flowPatternCanonicalization';
 import { compileFlowPattern } from './flowPatternSafety';
+import { translateEnglish, type Translate } from '../../localization';
 
 export type { FlowStartBranchKind } from './flowTypes';
 
@@ -46,11 +47,12 @@ export interface FlowBranchNameResult {
 export function resolveFlowBranchName(
   kind: FlowStartBranchKind,
   name: string,
-  config: Pick<NormalizedFlowConfig, 'patterns'>
+  config: Pick<NormalizedFlowConfig, 'patterns'>,
+  t: Translate = translateEnglish
 ): FlowBranchNameResult {
   const trimmedName = name.trim();
   if (trimmedName.length === 0) {
-    return { ok: false, message: 'Name is required.' };
+    return { ok: false, message: t('Name is required.') };
   }
 
   const branchPattern = config.patterns[kind];
@@ -58,7 +60,7 @@ export function resolveFlowBranchName(
   if (!compilation.ok) {
     return {
       ok: false,
-      message: `Configured ${kind} pattern ${compilation.message}`
+      message: t('Configured {0} pattern {1}', t(kind), t(compilation.message))
     };
   }
   const branchRegex = compilation.regex;
@@ -89,7 +91,7 @@ export function resolveFlowBranchName(
 
   return {
     ok: false,
-    message: `${getFlowBranchKindLabel(kind)} branch name must be a valid Git branch and match ${branchPattern}.`
+    message: t('{0} branch name must be a valid Git branch and match {1}.', getFlowBranchKindLabel(kind, t), branchPattern)
   };
 }
 
@@ -99,20 +101,23 @@ export async function startFlowBranch(
   services: RefActionServices,
   dependencies: StartFlowBranchDependencies = {}
 ): Promise<RevisionGraphProtocol.FlowFormStatus> {
-  const branchKindLabel = getFlowBranchKindLabel(options.kind);
-  const operationLabel = `starting a new ${options.kind}`;
+  const { translate: t = translateEnglish } = services;
+  const branchKind = t(options.kind);
+  const branchKindLabel = getFlowBranchKindLabel(options.kind, t);
+  const operationLabel = t('starting a new {0}', branchKind);
   if (!await ensureWorkspaceReadyForMutation(repository, operationLabel, services, { allowWorkspaceChanges: true })) {
     return 'retry';
   }
 
-  const branchNameResult = resolveFlowBranchName(options.kind, options.name, options.config);
+  const branchNameResult = resolveFlowBranchName(options.kind, options.name, options.config, t);
   if (!branchNameResult.ok || !branchNameResult.branchName) {
-    await services.ui.showErrorMessage(`Could not start the ${options.kind}. ${branchNameResult.message ?? `Invalid ${options.kind} name.`}`);
+    await services.ui.showErrorMessage(t('Could not start the {0}. {1}', branchKind,
+      branchNameResult.message ?? t('Invalid {0} name.', branchKind)));
     return 'retry';
   }
 
   if (!options.description.trim()) {
-    await services.ui.showErrorMessage(`Could not start the ${options.kind}. Description is required.`);
+    await services.ui.showErrorMessage(t('Could not start the {0}. {1}', branchKind, t('Description is required.')));
     return 'retry';
   }
 
@@ -120,7 +125,7 @@ export async function startFlowBranch(
   const collision = await findFlowBranchNameCollision(repository, branchName);
   if (collision) {
     await services.ui.showErrorMessage(
-      `Could not start the ${options.kind}. ${formatFlowBranchNameCollision(branchName, collision)}`
+      t('Could not start the {0}. {1}', branchKind, formatFlowBranchNameCollision(branchName, collision, t))
     );
     return 'retry';
   }
@@ -142,7 +147,7 @@ export async function startFlowBranch(
     } catch (error) {
       descriptionSaved = false;
       await services.ui.showWarningMessage(
-        toOperationError(`${branchKindLabel} branch ${branchName} was created, but its description could not be saved.`, error),
+        toOperationError(t('{0} branch {1} was created, but its description could not be saved.', branchKindLabel, branchName), error),
         { modal: true }
       );
     }
@@ -157,7 +162,7 @@ export async function startFlowBranch(
       services.refreshController.refresh(preparedRefresh.request);
     }
 
-    await services.ui.showErrorMessage(toOperationError(`Could not start the ${options.kind}.`, error));
+    await services.ui.showErrorMessage(toOperationError(t('Could not start the {0}.', branchKind), error));
     return branchCreated ? 'partial' : 'retry';
   }
 }
@@ -169,13 +174,14 @@ async function offerFlowBranchPublication(
   sourceBranch: string,
   services: RefActionServices
 ): Promise<boolean> {
+  const { translate: t = translateEnglish } = services;
   const publishRequested = await services.ui.confirm({
-    message: `${branchKindLabel} branch ${branchName} was created and checked out. Publish it to a remote now?`,
-    confirmLabel: 'Publish Branch'
+    message: t('{0} branch {1} was created and checked out. Publish it to a remote now?', branchKindLabel, branchName),
+    confirmLabel: t('Publish Branch')
   });
   if (!publishRequested) {
     services.ui.showInformationMessage(
-      `${branchKindLabel} branch ${branchName} was created and checked out from ${sourceBranch}.`
+      t('{0} branch {1} was created and checked out from {2}.', branchKindLabel, branchName, sourceBranch)
     );
     return true;
   }
@@ -184,30 +190,30 @@ async function offerFlowBranchPublication(
     const remoteNames = await services.referenceManager.getRemoteNames(repository);
     if (remoteNames.length === 0) {
       services.ui.showInformationMessage(
-        `${branchKindLabel} branch ${branchName} was created locally, but no Git remote is configured.`
+        t('{0} branch {1} was created locally, but no Git remote is configured.', branchKindLabel, branchName)
       );
       return true;
     }
 
     const remoteName = remoteNames.length === 1
       ? remoteNames[0]
-      : await services.ui.pickRemoteName(remoteNames, `Choose a remote for ${branchName}`);
+      : await services.ui.pickRemoteName(remoteNames, t('Choose a remote for {0}', branchName));
     if (!remoteName) {
       services.ui.showInformationMessage(
-        `${branchKindLabel} branch ${branchName} was created locally and was not published.`
+        t('{0} branch {1} was created locally and was not published.', branchKindLabel, branchName)
       );
       return true;
     }
 
     await repository.push(remoteName, branchName, true);
-    services.ui.showInformationMessage(await describeFlowPublicationOutcome(repository, branchName, branchKindLabel));
+    services.ui.showInformationMessage(await describeFlowPublicationOutcome(repository, branchName, branchKindLabel, t));
     return true;
   } catch (error) {
-    const operationMessage = `${branchKindLabel} branch ${branchName} was created locally, but could not be published.`;
+    const operationMessage = t('{0} branch {1} was created locally, but could not be published.', branchKindLabel, branchName);
     if (isNonInteractiveGitAuthenticationError(error)) {
       await services.ui.showErrorMessage(
-        `${operationMessage} Git authentication is unavailable for this operation. ` +
-        `Open Source Control and run "Git: Publish Branch", or configure Git credentials for command-line pushes. ${toErrorDetail(error)}`
+        operationMessage + ' ' + t('Git authentication is unavailable for this operation.') + ' ' +
+        t('Open Source Control and run "Git: Publish Branch", or configure Git credentials for command-line pushes.') + ' ' + toErrorDetail(error)
       );
       await services.ui.showSourceControl();
       return false;
@@ -240,30 +246,30 @@ function getUniqueCandidates(values: readonly (string | undefined)[]): readonly 
   return [...new Set(values.filter((value): value is string => !!value))];
 }
 
-function getFlowBranchKindLabel(kind: FlowStartBranchKind): string {
+function getFlowBranchKindLabel(kind: FlowStartBranchKind, t: Translate): string {
   if (kind === 'release') {
-    return 'Release';
+    return t('Release');
   }
   if (kind === 'feature') {
-    return 'Feature';
+    return t('Feature');
   }
   if (kind === 'package') {
-    return 'Package';
+    return t('Package');
   }
   if (kind === 'task') {
-    return 'Task';
+    return t('Task');
   }
-  return kind === 'bug' ? 'Bug' : 'Hotfix';
+  return kind === 'bug' ? t('Bug') : t('Hotfix');
 }
 
-async function describeFlowPublicationOutcome(repository: Repository, branchName: string, kind: string): Promise<string> {
+async function describeFlowPublicationOutcome(repository: Repository, branchName: string, kind: string, t: Translate): Promise<string> {
   // vscode.git push handlers can resolve normally after the user cancels a fork offer.
   try {
     const branch = await repository.getBranch(branchName);
     if (branch.upstream && branch.ahead === 0) {
-      return `${kind} branch ${branchName} was created and published to ${branch.upstream.remote}/${branch.upstream.name}.`;
+      return t('{0} branch {1} was created and published to {2}.', kind, branchName, `${branch.upstream.remote}/${branch.upstream.name}`);
     }
   } catch { /* Creation succeeded; an unavailable publication check must not strand the form. */ }
-  return `${kind} branch ${branchName} was created locally. Remote publication was not confirmed. `
-    + 'Review Source Control before publishing the existing branch.';
+  return t('{0} branch {1} was created locally. Remote publication was not confirmed.', kind, branchName) + ' '
+    + t('Review Source Control before publishing the existing branch.');
 }

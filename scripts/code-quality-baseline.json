@@ -6,7 +6,7 @@
   "files": {
     "src/compareResultsWebview.ts": 590,
     "src/revisionGraph/controller.ts": 736,
-    "src/revisionGraph/panel/state.ts": 650,
+    "src/revisionGraph/panel/state.ts": 647,
     "src/revisionGraph/webview/script/bootstrap.ts": 1723,
     "src/revisionGraph/webview/script/interactions.ts": 881,
     "src/revisionGraph/webview/script/layout.ts": 510,

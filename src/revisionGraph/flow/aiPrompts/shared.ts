@@ -1,8 +1,8 @@
-import { AI_PROMPT_WRITING_GUIDANCE, buildAiOutputLanguageInstruction } from '../../../aiPromptWritingGuidance';
+import { AI_PROMPT_WRITING_GUIDANCE } from '../../../aiPromptWritingGuidance';
 
 import type { FlowAiTextImprovementInput } from './types';
 
-export function buildFlowBranchDescriptionPrompt(input: FlowAiTextImprovementInput, outputLocale?: string): string {
+export function buildFlowBranchDescriptionPrompt(input: FlowAiTextImprovementInput): string {
   const branchLabel = input.surface;
   const focus = input.surface === 'bug'
     ? 'Clarify the observed problem, impact, and useful reproduction details that are already present.'
@@ -19,7 +19,8 @@ export function buildFlowBranchDescriptionPrompt(input: FlowAiTextImprovementInp
     'Preserve every supplied fact and identifier. Do not invent behavior, tests, tickets, dates, causes, risks, incidents, or release claims.',
     focus,
     'Do not recommend or perform Git operations.',
-    buildAiOutputLanguageInstruction(outputLocale),
+    'Write the improved description in the same language as the existing text. Infer the language from the text under Existing text.',
+    'If the existing text mixes languages, preserve the language of each passage.',
     ...AI_PROMPT_WRITING_GUIDANCE,
     'Return concise plain text. Preserve useful line breaks when they improve readability.',
     'Return only the improved field value without quotes, commentary, or code fences.',

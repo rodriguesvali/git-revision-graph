@@ -54,7 +54,8 @@ const REVISION_GRAPH_WEBVIEW_FLOW_KIND_PRESENTATIONS: Readonly<Record<string, Re
 };
 
 function getRevisionGraphWebviewFlowKindLabel(flowKind: string): string {
-  return REVISION_GRAPH_WEBVIEW_FLOW_KIND_PRESENTATIONS[flowKind]?.label ?? flowKind;
+  const presentation = REVISION_GRAPH_WEBVIEW_FLOW_KIND_PRESENTATIONS[flowKind];
+  return presentation ? graphText(presentation.label) : flowKind;
 }
 
 function renderRevisionGraphWebviewFlowKindIcon(flowKind: string): string {

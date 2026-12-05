@@ -86,7 +86,7 @@ test('Flow Governance state loading does not retain Pull Request target loader p
   assert.doesNotMatch(stateLoader, /_signal|_services|loadPullRequestTargets|loadBranchTargets/);
   assert.match(
     stateLoader,
-    /settings: FlowGovernanceSettings \| undefined\s*\)\s*:\s*Promise<FlowGovernanceViewState \| undefined>/
+    /settings: FlowGovernanceSettings \| undefined,\s*t\?: Translate\s*\)\s*:\s*Promise<FlowGovernanceViewState \| undefined>/
   );
 });
 

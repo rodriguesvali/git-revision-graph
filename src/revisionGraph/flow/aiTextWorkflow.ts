@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { translate } from '../../workbenchLocalization';
 
 import { toOperationError } from '../../errorDetail';
 import type { Repository } from '../../git';
@@ -54,7 +55,7 @@ export class RevisionGraphFlowAiTextWorkflow implements vscode.Disposable {
     const repository = this.host.getCurrentRepository();
     const improver = this.improver;
     if (!repository || !improver) {
-      this.postUnavailable(requestId, input, 'AI text improvement is not available for this form.');
+      this.postUnavailable(requestId, input, translate('AI text improvement is not available for this form.'));
       return;
     }
 
@@ -94,7 +95,7 @@ export class RevisionGraphFlowAiTextWorkflow implements vscode.Disposable {
         'unavailable'
       ));
       await showModalErrorMessage(
-        toOperationError('Could not improve the Flow Governance form text.', error),
+        toOperationError(translate('Could not improve the Flow Governance form text.'), error),
         { modal: true }
       );
     } finally {

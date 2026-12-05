@@ -1,6 +1,7 @@
 import { throwIfAborted } from '../../errors';
 import type { Repository } from '../../git';
 import { getCurrentBranch } from '../../gitState';
+import type { Translate } from '../../localization';
 import type { RevisionGraphViewReference } from '../../revisionGraphTypes';
 import type { RevisionGraphStateBackend } from '../backend';
 import type {
@@ -18,6 +19,7 @@ import type { RevisionGraphSnapshot } from '../source/graphSnapshot';
 
 export interface RevisionGraphReadyStateMetadataContext {
   readonly flowGovernanceSettings?: FlowGovernanceSettings;
+  readonly translate?: Translate;
   readonly branchDescriptions?: ReadonlyMap<string, string>;
 }
 
@@ -63,7 +65,8 @@ export async function loadRevisionGraphReadyStateMetadata(
     () => loadFlowGovernanceViewState(
       repository.rootUri.fsPath,
       branchRefNames,
-      context?.flowGovernanceSettings
+      context?.flowGovernanceSettings,
+      context?.translate
     ),
     (flowGovernance) =>
       `enabled=${flowGovernance?.enabled === true}; source=${flowGovernance?.configSource ?? 'disabled'}`

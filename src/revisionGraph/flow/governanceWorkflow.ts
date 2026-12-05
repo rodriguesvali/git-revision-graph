@@ -7,6 +7,7 @@ import {
   runGuardedRepositoryMutation
 } from '../../repositoryMutationCoordinator';
 import { showConcurrentRepositoryMutationWarning } from '../../repositoryMutationWarning';
+import { translate } from '../../workbenchLocalization';
 import type {
   RevisionGraphViewHostMessage,
   RevisionGraphViewState
@@ -108,11 +109,11 @@ export class RevisionGraphFlowGovernanceWorkflow {
 
   rejectForm(message: RevisionGraphMessage): void {
     if (message.type === 'preview-flow-form') {
-      this.host.postHostMessage(createFlowFormPreviewMessage(message, { status: 'unavailable', text: 'Preview unavailable. Reload the graph and review the selected branches.' }));
+      this.host.postHostMessage(createFlowFormPreviewMessage(message, { status: 'unavailable', text: translate('Preview unavailable. Reload the graph and review the selected branches.') }));
     }
     if (message.type === 'submit-flow-form') {
       this.host.postHostMessage(createFlowFormResultMessage(message, 'retry',
-        'The repository or available actions changed. Reload the graph and review the selected branch before trying again.'));
+        translate('The repository or available actions changed. Reload the graph and review the selected branch before trying again.')));
     }
   }
 
@@ -127,7 +128,7 @@ export class RevisionGraphFlowGovernanceWorkflow {
         const document = await vscode.workspace.openTextDocument(vscode.Uri.file(filePath));
         if (isCurrent()) await vscode.window.showTextDocument(document, { preview: false });
       }
-    });
+    }, translate);
   }
 
   updateOptions(options: FlowGovernanceOptionsUpdate): Promise<void> {
@@ -150,7 +151,7 @@ export class RevisionGraphFlowGovernanceWorkflow {
       this.resolveSettings(repository)
     );
     if (!flowConfig.ok || !flowConfig.config.enabled) {
-      await showFlowGovernanceUnavailableWarning(this.host.actionServices.ui, flowConfig);
+      await showFlowGovernanceUnavailableWarning(this.host.actionServices.ui, flowConfig, translate);
       return;
     }
 
@@ -189,7 +190,7 @@ export class RevisionGraphFlowGovernanceWorkflow {
       this.resolveSettings(repository)
     );
     if (!flowConfig.ok || !flowConfig.config.enabled) {
-      await showFlowGovernanceUnavailableWarning(this.host.actionServices.ui, flowConfig);
+      await showFlowGovernanceUnavailableWarning(this.host.actionServices.ui, flowConfig, translate);
       return;
     }
 
@@ -233,7 +234,7 @@ export class RevisionGraphFlowGovernanceWorkflow {
       this.resolveSettings(repository)
     );
     if (!flowConfig.ok || !flowConfig.config.enabled) {
-      await showFlowGovernanceUnavailableWarning(this.host.actionServices.ui, flowConfig);
+      await showFlowGovernanceUnavailableWarning(this.host.actionServices.ui, flowConfig, translate);
       return;
     }
 

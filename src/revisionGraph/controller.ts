@@ -233,7 +233,7 @@ export class RevisionGraphController implements vscode.Disposable {
       progress: this.actionProgress.progress
     };
     this.flowGovernanceWorkflow = new RevisionGraphFlowGovernanceWorkflow({
-      actionServices: this.actionServices,
+      actionServices: { ...this.actionServices, translate },
       mutationCoordinator: this.mutationCoordinator,
       getCurrentRepository: () => this.currentRepository,
       getCurrentState: () => this.currentState,
@@ -501,7 +501,7 @@ export class RevisionGraphController implements vscode.Disposable {
           reusableSnapshot,
           signal,
           trace,
-          { flowGovernanceSettings, bisect: this.bugBisect?.state(repositoryPath) }
+          { flowGovernanceSettings, translate, bisect: this.bugBisect?.state(repositoryPath) }
         )
       : await buildReadyRevisionGraphViewStateBundle(
           this.currentRepository,
@@ -510,7 +510,7 @@ export class RevisionGraphController implements vscode.Disposable {
           this.resolveLimitPolicy(),
           signal,
           trace,
-          { flowGovernanceSettings, bisect: this.bugBisect?.state(repositoryPath) }
+          { flowGovernanceSettings, translate, bisect: this.bugBisect?.state(repositoryPath) }
         );
 
     if (!this.isRenderRequestCurrent(renderRequest)) {

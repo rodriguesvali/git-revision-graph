@@ -1,4 +1,5 @@
 import { DEFAULT_FLOW_CONFIG } from './flowDefaults';
+import { translateEnglish, type Translate } from '../../localization';
 import {
   analyzeFlowPatternCanonicalPrefix,
   extractFlowPatternSuffix
@@ -12,7 +13,8 @@ export type FlowEqualizationBranchNameResult =
 
 export function resolveFlowEqualizationBranchName(
   targetBranch: string,
-  config: Pick<NormalizedFlowConfig, 'patterns'> = DEFAULT_FLOW_CONFIG
+  config: Pick<NormalizedFlowConfig, 'patterns'> = DEFAULT_FLOW_CONFIG,
+  t: Translate = translateEnglish
 ): FlowEqualizationBranchNameResult {
   const targetKind = (['release', 'feature'] as const).find((kind) =>
     extractFlowPatternSuffix(targetBranch, config.patterns[kind]) !== undefined
@@ -20,7 +22,7 @@ export function resolveFlowEqualizationBranchName(
   if (!targetKind) {
     return {
       ok: false,
-      message: 'The target branch does not have a deterministic release or feature prefix.'
+      message: t('The target branch does not have a deterministic release or feature prefix.')
     };
   }
 
@@ -33,7 +35,7 @@ export function resolveFlowEqualizationBranchName(
   if (!syncPrefix) {
     return {
       ok: false,
-      message: 'The configured sync pattern does not have a deterministic start-anchored prefix.'
+      message: t('The configured sync pattern does not have a deterministic start-anchored prefix.')
     };
   }
 
@@ -42,7 +44,7 @@ export function resolveFlowEqualizationBranchName(
   if (!compilation.ok || !compilation.regex.test(branchName)) {
     return {
       ok: false,
-      message: `The generated branch ${branchName} does not match the configured sync pattern.`
+      message: t('The generated branch {0} does not match the configured sync pattern.', branchName)
     };
   }
 

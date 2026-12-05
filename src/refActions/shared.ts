@@ -3,6 +3,7 @@ import { formatUpstreamLabel, getCurrentBranch, hasMergeConflicts, hasWorkspaceC
 import { hasGitErrorCode as matchesGitErrorCode } from '../errorDetail';
 import { formatShortCommitHash } from '../commitHash';
 import { createActionRefreshRequest } from '../revisionGraphRefresh';
+import { translateEnglish } from '../localization';
 import {
   HeadSyncState,
   RefActionKind,
@@ -12,7 +13,7 @@ import {
 
 export { isMissingUpstreamConfigurationError } from '../errorDetail';
 
-export type MutationReadinessServices = Pick<RefActionServices, 'ui'>;
+export type MutationReadinessServices = Pick<RefActionServices, 'ui' | 'translate'>;
 export type RefreshPreparationServices = Pick<RefActionServices, 'refreshController'>;
 export type RemotePickerServices = Pick<RefActionServices, 'ui' | 'referenceManager'>;
 
@@ -119,9 +120,10 @@ export async function ensureWorkspaceReadyForMutation(
   services: MutationReadinessServices,
   options: { readonly allowWorkspaceChanges?: boolean } = {}
 ): Promise<boolean> {
+  const t = services.translate ?? translateEnglish;
   if (hasMergeConflicts(repository)) {
     await services.ui.showWarningMessage(
-      `Resolve the current conflicts in Source Control before ${operationDescription}.`,
+      t('Resolve the current conflicts in Source Control before {0}.', operationDescription),
       { modal: true }
     );
     await services.ui.showSourceControl();
@@ -130,7 +132,7 @@ export async function ensureWorkspaceReadyForMutation(
 
   if (!options.allowWorkspaceChanges && hasWorkspaceChanges(repository)) {
     await services.ui.showWarningMessage(
-      `The workspace must be clean before ${operationDescription}. Review, stash, or commit the current changes first.`,
+      t('The workspace must be clean before {0}. Review, stash, or commit the current changes first.', operationDescription),
       { modal: true }
     );
     return false;

@@ -198,8 +198,8 @@
         return '  <span class="reference-tooltip-flow-badge flow-badge flow-kind-'
           + escapeHtml(flowKind)
           + '" role="img" aria-label="'
-          + escapeHtml(kindLabel)
-          + ' branch type">'
+          + escapeHtml(graphText('{0} branch type', kindLabel))
+          + '">'
           + renderRevisionGraphWebviewFlowKindIcon(flowKind)
           + '</span>';
       }
@@ -211,8 +211,8 @@
         + renderRevisionGraphWebviewFlowKindIcon(flowKind)
         + '</span>'
         + '<span class="reference-tooltip-unknown-label">'
-        + escapeHtml(kindLabel)
-        + ' branch</span>'
+        + escapeHtml(graphText('{0} branch', kindLabel))
+        + '</span>'
         + '</span>';
     }
 

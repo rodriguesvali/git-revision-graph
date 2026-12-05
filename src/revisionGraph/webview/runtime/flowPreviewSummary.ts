@@ -8,10 +8,10 @@ function createRevisionGraphFlowPreviewElement(id: string): HTMLElement {
   const root = document.createElement('section');
   root.id = id;
   root.className = 'flow-form-preview';
-  root.setAttribute('aria-label', 'Operation preview');
+  root.setAttribute('aria-label', graphText('Operation preview'));
   const label = document.createElement('div');
   label.className = 'flow-preview-label';
-  label.textContent = 'New branch';
+  label.textContent = graphText('New branch');
   const nameBox = document.createElement('code');
   nameBox.className = 'flow-preview-name';
   const name = document.createElement('span');
@@ -29,7 +29,7 @@ function createRevisionGraphFlowPreviewElement(id: string): HTMLElement {
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className = 'flow-preview-toggle';
-  toggle.textContent = 'Validation details and full name';
+  toggle.textContent = graphText('Validation details and full name');
   toggle.setAttribute('aria-expanded', 'false');
   toggle.setAttribute('aria-controls', id + 'Details');
   const details = document.createElement('div');
@@ -44,7 +44,7 @@ function createRevisionGraphFlowPreviewElement(id: string): HTMLElement {
   const retry = document.createElement('button');
   retry.type = 'button';
   retry.className = 'flow-preview-toggle';
-  retry.textContent = 'Retry preview';
+  retry.textContent = graphText('Retry preview');
   retry.hidden = true;
   root.append(label, nameBox, context, effects, status, toggle, details, retry);
   revisionGraphFlowPreviewParts.set(root, { name, context, effects, status, toggle, details, retry });
@@ -53,16 +53,16 @@ function createRevisionGraphFlowPreviewElement(id: string): HTMLElement {
 
 function setRevisionGraphFlowPreviewPending(root: HTMLElement, retain: boolean): void {
   const parts = revisionGraphFlowPreviewParts.get(root);
-  if (!parts) { if (!retain) root.textContent = 'Loading operation preview…'; return; }
+  if (!parts) { if (!retain) root.textContent = graphText('Loading operation preview…'); return; }
   if (!retain) {
-    parts.name.textContent = 'Preparing preview…';
+    parts.name.textContent = graphText('Preparing preview…');
     parts.context.textContent = '';
     parts.effects.textContent = '';
     parts.details.textContent = '';
     parts.details.hidden = true;
     parts.toggle.setAttribute('aria-expanded', 'false');
   }
-  parts.status.textContent = retain ? 'Checking updated name…' : 'Loading operation preview…';
+  parts.status.textContent = retain ? graphText('Checking updated name…') : graphText('Loading operation preview…');
   parts.status.dataset.state = 'neutral';
   parts.status.setAttribute('aria-busy', 'true');
 }
@@ -79,7 +79,7 @@ function renderRevisionGraphFlowPreview(root: HTMLElement, message: Pick<Revisio
     parts.status.dataset.state = summary.validationState;
     parts.details.textContent = `${summary.branchName}\n${summary.context}\n${summary.effects}\n\n${summary.validation}\n${summary.details}`;
   } else {
-    parts.name.textContent = 'Preview unavailable';
+    parts.name.textContent = graphText('Preview unavailable');
     parts.context.textContent = '';
     parts.effects.textContent = '';
     parts.status.textContent = message.text;

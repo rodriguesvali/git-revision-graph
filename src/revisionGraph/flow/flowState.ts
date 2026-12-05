@@ -1,4 +1,5 @@
 import { FLOW_BRANCH_KINDS } from './flowDefaults';
+import type { Translate } from '../../localization';
 import {
   FlowBranchInfo,
   FlowGovernanceOptionsUpdate,
@@ -9,7 +10,8 @@ import { collectFlowBranchDiagnostics, createFlowConfigDiagnostics } from './flo
 
 export function createFlowGovernanceViewState(
   resolution: FlowConfigResolution,
-  references: readonly FlowBranchInfo[]
+  references: readonly FlowBranchInfo[],
+  t?: Translate
 ): FlowGovernanceViewState {
   const config = resolution.config;
   const enabled = resolution.ok && config.enabled;
@@ -18,7 +20,7 @@ export function createFlowGovernanceViewState(
     enabled,
     configSource: resolution.source,
     diagnostics: [
-      ...createFlowConfigDiagnostics(resolution),
+      ...createFlowConfigDiagnostics(resolution, t),
       ...collectFlowBranchDiagnostics(references)
     ],
     branchKinds: FLOW_BRANCH_KINDS,
