@@ -1,7 +1,25 @@
 # Release Readiness
 
-Status: `1.8.0` development cycle open. Published baseline `1.7.9`.
-Last consolidated: 2026-12-05
+Status: `1.9.0` development cycle open. Latest verified publication in this record is `1.7.9`.
+Last consolidated: 2026-12-10
+
+## Development cycle — 1.9.0
+
+The maintainer opened the cycle on 2026-12-10 for branch publication review.
+The manifest and both root lockfile version fields target `1.9.0`. The changelog
+has an unreleased section. The
+[cycle artifact](../2.build/features/1.9.0-release-cycle-opening.md) records the
+proposed workflow and acceptance criteria.
+
+| Gate | Status | Evidence |
+| --- | --- | --- |
+| Package metadata | Updated | `package.json` and `package-lock.json` declare `1.9.0`. |
+| Build and tests | Passed on 2026-12-10 | `npm test` built the extension and webview and passed all 1,272 tests. The three version fields are the only changes in the package files. |
+| Feature implementation and smoke testing | Pending | Verify the selected remote branch and resulting upstream in the Extension Development Host. |
+| Packaging and Marketplace | Pending | Packaging and Marketplace publication require separate authorization. |
+
+Before publication, revert the cycle opening to restore the `1.8.0` version
+metadata and retain the existing `1.8.0` candidate records.
 
 ## Development cycle — 1.8.0
 
