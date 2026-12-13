@@ -333,6 +333,7 @@ expands them.
 
 ## Current Decisions
 
+- Advanced Pull executes a guarded Git CLI pull with an explicit remote and branch. Prune fetches the remote first.
 - Advance Push uses the graph's current repository and commit, a guarded ref action
   and an explicit branch refspec. The Git API handles branch-only pushes. A bounded
   atomic Git push handles all tags together with the branch. Only the branch may

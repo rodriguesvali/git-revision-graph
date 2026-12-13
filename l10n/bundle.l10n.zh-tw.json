@@ -487,5 +487,13 @@
   "OK": "確定",
   "none": "無",
   "Upstream: {0} → {1}": "上游：{0} → {1}",
-  "Upstream: {0}": "上游：{0}"
+  "Upstream: {0}": "上游：{0}",
+  "Advanced Pull...": "進階拉取...",
+  "Remote": "遠端",
+  "Remote Branch:": "遠端分支：",
+  "Tags": "標籤",
+  "Prune": "清理",
+  "All tags": "所有標籤",
+  "No tags": "不擷取標籤",
+  "Default: Git configuration": "預設：Git 設定"
 }

@@ -35,6 +35,7 @@ export interface RevisionGraphViewState {
   readonly currentHeadName: string | undefined;
   readonly currentHeadUpstreamName: string | undefined;
   readonly remoteNames?: readonly string[];
+  readonly remoteBranches?: readonly string[];
   readonly publishedLocalBranchNames: readonly string[];
   readonly isWorkspaceDirty: boolean;
   readonly hasUnsavedChanges?: boolean;

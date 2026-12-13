@@ -487,5 +487,13 @@
   "OK": "OK",
   "none": "žádný",
   "Upstream: {0} → {1}": "Upstream: {0} → {1}",
-  "Upstream: {0}": "Upstream: {0}"
+  "Upstream: {0}": "Upstream: {0}",
+  "Advanced Pull...": "Pokročilý pull...",
+  "Remote": "Vzdálený repozitář",
+  "Remote Branch:": "Vzdálená větev:",
+  "Tags": "Značky",
+  "Prune": "Prune",
+  "All tags": "Všechny značky",
+  "No tags": "Žádné značky",
+  "Default: Git configuration": "Výchozí: konfigurace Git"
 }

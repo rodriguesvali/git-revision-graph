@@ -4276,6 +4276,7 @@ function createWebviewRuntime(options: { deferFrames?: boolean; translations?: R
     'fetchAllButton',
     'pullButton',
     'pushButton',
+    'advancedPull', 'advancedPullForm', 'advancedPullClose', 'pullRemote', 'pullBranch', 'pullBranches', 'pullBranchToggle', 'pullTags', 'pullTagsState', 'pullPrune', 'pullCancel', 'pullMenuButton',
     'advancePush', 'advancePushForm', 'pushLocal', 'pushBranch', 'pushBranches', 'pushRemote',
     'pushKnown', 'pushUnknown', 'pushClear', 'pushTags', 'pushTrack', 'pushPreview', 'pushCancel', 'advancePushClose',
     'pushMenuButton',
@@ -4799,4 +4800,38 @@ test('Advance Push localizes the menu and the upstream preview', () => {
   assert.equal(menu.children[0].textContent, 'Push avançado...');
   menu.children[0].listeners.click[0]({ stopPropagation() {} });
   assert.equal(runtime.elements.get('pushPreview')!.textContent, 'Rastreamento: nenhum → origin/main');
+});
+
+test('Advanced Pull cycles tag selection and submits the selected remote branch', () => {
+  const runtime = createWebviewRuntime();
+  const get = (id: string) => runtime.elements.get(id)!;
+  runtime.context.handleHostMessage({ type: 'update-state', state: createReadyGraphState({ remoteNames: ['origin', 'lab'], remoteBranches: ['origin/base', 'origin/hidden', 'lab/topic'],
+    currentHeadUpstreamName: 'origin/base', publishedLocalBranchNames: [] }) });
+  get('pullMenuButton').listeners.click[0]();
+  assert.equal(get('advancedPull').open, true);
+  assert.equal(get('pullBranch').value, 'base');
+  get('pullBranchToggle').listeners.click[0]();
+  assert.deepEqual(get('pullBranches').children.map(item => item.textContent), ['base', 'hidden']);
+  assert.equal(get('pullBranch').getAttribute('aria-expanded'), 'true');
+  get('pullBranch').listeners.keydown[0]({ key: 'ArrowDown', preventDefault() {}, stopPropagation() {} });
+  assert.equal(get('pullBranch').getAttribute('aria-activedescendant'), 'pullBranchOption0');
+  assert.equal(get('pullTagsState').textContent, '(Default: Git configuration)');
+  get('pullTags').listeners.click[0]();
+  assert.equal(get('pullTagsState').textContent, '(All tags)');
+  get('pullTags').listeners.click[0]();
+  assert.equal(get('pullTagsState').textContent, '(No tags)');
+  get('pullTags').listeners.click[0]();
+  assert.equal(get('pullTagsState').textContent, '(Default: Git configuration)');
+  get('pullTags').listeners.click[0]();
+  get('pullBranches').children[1].listeners.click[0]();
+  assert.equal(get('pullBranch').value, 'hidden');
+  get('pullRemote').value = 'lab'; get('pullRemote').listeners.change[0]();
+  get('pullBranchToggle').listeners.click[0]();
+  assert.deepEqual(get('pullBranches').children.map(item => item.textContent), ['topic']);
+  get('pullBranch').value = 'feature/new'; get('pullPrune').checked = true;
+  get('pullBranch').listeners.input[0]();
+  assert.equal(get('pullBranches').hidden, true);
+  get('advancedPullForm').listeners.submit[0]({ preventDefault() {} });
+  assert.deepEqual(runtime.postedMessages.at(-1), { type: 'advanced-pull', localBranch: 'main', commitHash: 'head1',
+    remote: 'lab', remoteBranch: 'feature/new', tags: 'all', prune: true, origin: createReadyGraphState().messageOrigin });
 });

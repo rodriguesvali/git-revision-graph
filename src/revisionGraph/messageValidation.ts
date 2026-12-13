@@ -81,6 +81,14 @@ const REVISION_GRAPH_MESSAGE_VALIDATORS: RevisionGraphMessageValidatorMap = {
   'publish-branch': validatePublishBranchMessage,
   'sync-current-head': () => ({ type: 'sync-current-head' }),
   'pull-current-head': () => ({ type: 'pull-current-head' }),
+  'advanced-pull': message => {
+    const { localBranch, commitHash, remote, remoteBranch, tags, prune } = message;
+    return isBoundedNonEmptyString(localBranch) && isBoundedNonEmptyString(commitHash, 64)
+      && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(commitHash) && isBoundedNonEmptyString(remote)
+      && isBoundedNonEmptyString(remoteBranch) && (tags === 'default' || tags === 'all' || tags === 'none')
+      && typeof prune === 'boolean'
+      ? { type: 'advanced-pull', localBranch, commitHash, remote, remoteBranch, tags, prune } : undefined;
+  },
   'advance-push': validateAdvancePushMessage,
   'push-current-head': validatePushCurrentHeadMessage,
   'stash-save': () => ({ type: 'stash-save' }),

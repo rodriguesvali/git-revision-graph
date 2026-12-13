@@ -37,6 +37,7 @@ function applyRepositoryStatusUpdate(status: RevisionGraphWebviewRepositoryStatu
 
   if (status.currentHeadName !== currentState.currentHeadName
       || status.currentHeadUpstreamName !== currentState.currentHeadUpstreamName) {
+    advancedPullDialog.close();
     advancePushDialog.close();
     closePushModeMenu();
   }

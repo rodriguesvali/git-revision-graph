@@ -208,6 +208,9 @@ declare namespace RevisionGraphProtocol {
     }
     | { readonly type: 'sync-current-head' }
     | { readonly type: 'pull-current-head' }
+    | { readonly type: 'advanced-pull'; readonly localBranch: string; readonly commitHash: string;
+        readonly remote: string; readonly remoteBranch: string; readonly tags: 'default' | 'all' | 'none'; readonly prune: boolean }
+
     | {
       readonly type: 'advance-push';
       readonly localBranch: string;

@@ -3,6 +3,7 @@ const VIEWPORT_PADDING_RIGHT = 0;
 const VIEWPORT_PADDING_BOTTOM = 18;
 const VIEWPORT_PADDING_LEFT = 18;
     const vscode = acquireRevisionGraphWebviewApi(function getRenderedState() { return currentState; });
+    const advancedPullDialog = createAdvancedPullDialog(vscode.postMessage.bind(vscode));
     const advancePushDialog = createAdvancePushDialog(vscode.postMessage.bind(vscode));
     const bisectDialog = createBisectDialog(vscode.postMessage.bind(vscode));
     const bisectMarkerViewport = createRevisionGraphBisectMarkerViewport();
@@ -13,7 +14,7 @@ const VIEWPORT_PADDING_LEFT = 18;
       graphMinimap, minimapSvg, minimapEdgeLayer, minimapNodeLayer, minimapViewport,
       minimapZoomOutButton, minimapZoomResetButton, minimapZoomInButton,
       loadingOverlay, loadingMessage, reloadButton, reloadMenuButton, fetchAllButton,
-      pullButton, pushButton, pushMenuButton, syncButton, scopeSelect, layoutSelect, layoutAutomaticOption, viewOptionsButton,
+      pullButton, pullMenuButton, pushButton, pushMenuButton, syncButton, scopeSelect, layoutSelect, layoutAutomaticOption, viewOptionsButton,
       viewOptionsMenu, showTagsToggle, showRemoteBranchesToggle, showStashesToggle,
       showMinimapToggle, flowGovernanceOptions,
       flowGovernanceEnabledToggle, searchButton, searchButtonBadge, searchPanel,
@@ -185,6 +186,7 @@ const VIEWPORT_PADDING_LEFT = 18;
         vscode.postMessage(createRevisionGraphPullCurrentHeadMessage());
       });
     }
+    pullMenuButton.addEventListener('click', () => { if (!pullMenuButton.disabled) advancedPullDialog.show(currentState); });
     if (pushButton) {
       pushButton.addEventListener('click', () => {
         runRevisionGraphWebviewPrimaryPushAction(getCurrentHeadRemoteActionState(), toolbarBusy || pushButton.disabled, postPublishBranch, pushCurrentHead);
@@ -793,6 +795,7 @@ const VIEWPORT_PADDING_LEFT = 18;
     ) {
       closeContextMenu();
 
+      advancedPullDialog.close();
       advancePushDialog.close();
       closePushModeMenu();
       bisectDialog.setRepository(nextState.repositoryPath);

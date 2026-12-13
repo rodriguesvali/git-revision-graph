@@ -317,3 +317,21 @@ test('Advance Push binds a validated destination and the exact rendered local HE
   }
   assert.deepEqual(received, [request]);
 });
+
+test('Advanced Pull rejects stale branches, remotes, and malformed tag choices', async () => {
+  const dispatcher = new RevisionGraphMessageDispatcher();
+  const hash = 'a'.repeat(40);
+  const state = dispatcher.bindState({ ...createReadyRevisionGraphState(), remoteNames: ['lab'],
+    references: [{ id: 'head', name: 'main', kind: 'head', hash, title: 'main' }] });
+  const request = { type: 'advanced-pull', localBranch: 'main', commitHash: hash, remote: 'lab',
+    remoteBranch: 'main', tags: 'default', prune: false };
+  const received: RevisionGraphMessage[] = [];
+  for (const override of [{ origin: undefined }, { localBranch: 'other' }, { remote: 'url' }, { tags: 'bad' },
+    { commitHash: 'b'.repeat(40) }, { prune: 'true' }, { remoteBranch: '' }, {}]) {
+    await dispatcher.dispatch({ ...request, origin: state.messageOrigin, ...override }, {
+      currentState: state, currentRepositoryPath: state.repositoryPath,
+      async handleMessage(message) { received.push(message); }
+    });
+  }
+  assert.deepEqual(received, [request]);
+});

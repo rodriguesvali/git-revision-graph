@@ -487,5 +487,13 @@
   "OK": "Tamam",
   "none": "yok",
   "Upstream: {0} → {1}": "Upstream: {0} → {1}",
-  "Upstream: {0}": "Upstream: {0}"
+  "Upstream: {0}": "Upstream: {0}",
+  "Advanced Pull...": "Gelişmiş pull...",
+  "Remote": "Uzak",
+  "Remote Branch:": "Uzak dal:",
+  "Tags": "Etiketler",
+  "Prune": "Budama",
+  "All tags": "Tüm etiketler",
+  "No tags": "Etiket yok",
+  "Default: Git configuration": "Varsayılan: Git yapılandırması"
 }

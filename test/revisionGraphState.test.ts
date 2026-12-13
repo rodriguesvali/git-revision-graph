@@ -61,6 +61,10 @@ test('builds a serializable ready state for the persistent webview shell', async
       ]
     }
   ]);
+  repository.getRefs = async () => [
+    ...repository.state.refs,
+    createRef({ type: RefType.RemoteHead, remote: 'origin', name: 'hidden' })
+  ];
   const backend: RevisionGraphStateBackend = {
     async loadGraphSnapshot() {
       return {
@@ -92,6 +96,7 @@ test('builds a serializable ready state for the persistent webview shell', async
   assert.equal(state.viewMode, 'ready');
   assert.equal(state.currentHeadName, 'main');
   assert.equal(state.currentHeadUpstreamName, 'origin/main');
+  assert.deepEqual(state.remoteBranches, ['origin/hidden', 'origin/main']);
   assert.deepEqual(state.publishedLocalBranchNames, ['main']);
   assert.equal(state.scene.nodes.length, 1);
   assert.equal(state.automaticLayoutProfile, 'balanced');

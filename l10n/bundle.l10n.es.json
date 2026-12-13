@@ -487,5 +487,13 @@
   "OK": "Aceptar",
   "none": "ninguno",
   "Upstream: {0} → {1}": "Upstream: {0} → {1}",
-  "Upstream: {0}": "Upstream: {0}"
+  "Upstream: {0}": "Upstream: {0}",
+  "Advanced Pull...": "Pull avanzado...",
+  "Remote": "Remoto",
+  "Remote Branch:": "Rama remota:",
+  "Tags": "Etiquetas",
+  "Prune": "Prune",
+  "All tags": "Todas las etiquetas",
+  "No tags": "Sin etiquetas",
+  "Default: Git configuration": "Predeterminado: configuración de Git"
 }

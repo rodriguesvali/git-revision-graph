@@ -1,6 +1,7 @@
 import { englishLocalization, type Localization } from './localization';
 import { createWebviewLocalizer } from './webviewLocalization';
 import { escapeHtml } from './revisionGraph/webview/shared';
+import { renderAdvancedPullDialog } from './revisionGraph/webview/advancedPull';
 import { renderAdvancePushDialog } from './revisionGraph/webview/advancePush';
 import { renderRevisionGraphStyles } from './revisionGraph/webview/styles';
 import {
@@ -280,13 +281,15 @@ export function renderRevisionGraphShellHtml(assets: RevisionGraphWebviewAssets 
           title="${html('Sync current branch')}"
           aria-label="${html('Sync current branch')}"
         >${renderToolbarIcon('sync')}</button>
-        <button
+        <span class="toolbar-split-button" role="group" aria-label="${html('Pull actions')}"><button
           id="pullButton"
           class="toolbar-button icon-only"
           type="button"
           title="${html('Pull current branch')}"
           aria-label="${html('Pull current branch')}"
-        >${renderToolbarIcon('repo-pull')}</button>
+        >${renderToolbarIcon('repo-pull')}</button><button id="pullMenuButton" class="toolbar-button icon-only split-menu"
+          type="button" title="${html('Advanced Pull...')}" aria-label="${html('Advanced Pull...')}"
+        >${renderToolbarIcon('chevron-down')}</button></span>
         <span class="toolbar-split-button" role="group" aria-label="${html('Push actions')}">
           <button
             id="pushButton"
@@ -465,7 +468,7 @@ export function renderRevisionGraphShellHtml(assets: RevisionGraphWebviewAssets 
       <div class="loading-message" id="loadingMessage">${html('Opening revision graph...')}</div>
     </div>
   </div>
-  ${renderAdvancePushDialog(html)}
+  ${renderAdvancePushDialog(html)} ${renderAdvancedPullDialog(html)}
   <script nonce="${nonce}" src="${assets.runtimeUri}"></script>
 </body>
 </html>`;

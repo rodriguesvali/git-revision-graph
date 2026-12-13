@@ -222,6 +222,7 @@ export class RevisionGraphMessageHandler {
       'pull-current-head': async () => {
         await this.currentHeadWorkflow.pullCurrentHead();
       },
+      'advanced-pull': message => this.currentHeadWorkflow.advancedPull(message),
       'advance-push': message => this.currentHeadWorkflow.advancePush(message),
       'push-current-head': async (message) => {
         await this.currentHeadWorkflow.pushCurrentHead(message.mode);

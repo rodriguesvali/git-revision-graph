@@ -25,6 +25,7 @@ interface RevisionGraphWebviewDom {
   readonly reloadMenuButton: HTMLButtonElement;
   readonly fetchAllButton: HTMLButtonElement;
   readonly pullButton: HTMLButtonElement;
+  readonly pullMenuButton: HTMLButtonElement;
   readonly pushButton: HTMLButtonElement;
   readonly pushMenuButton: HTMLButtonElement;
   readonly syncButton: HTMLButtonElement;
@@ -87,6 +88,7 @@ function createRevisionGraphWebviewDom(): RevisionGraphWebviewDom {
     reloadMenuButton: requireRevisionGraphElement<HTMLButtonElement>('reloadMenuButton'),
     fetchAllButton: requireRevisionGraphElement<HTMLButtonElement>('fetchAllButton'),
     pullButton: requireRevisionGraphElement<HTMLButtonElement>('pullButton'),
+    pullMenuButton: requireRevisionGraphElement<HTMLButtonElement>('pullMenuButton'),
     pushButton: requireRevisionGraphElement<HTMLButtonElement>('pushButton'),
     pushMenuButton: requireRevisionGraphElement<HTMLButtonElement>('pushMenuButton'),
     syncButton: requireRevisionGraphElement<HTMLButtonElement>('syncButton'),

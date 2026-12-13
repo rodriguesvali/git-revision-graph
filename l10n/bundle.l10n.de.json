@@ -487,5 +487,13 @@
   "OK": "OK",
   "none": "keiner",
   "Upstream: {0} → {1}": "Upstream: {0} → {1}",
-  "Upstream: {0}": "Upstream: {0}"
+  "Upstream: {0}": "Upstream: {0}",
+  "Advanced Pull...": "Erweiterter Pull...",
+  "Remote": "Remote",
+  "Remote Branch:": "Remote-Branch:",
+  "Tags": "Tags",
+  "Prune": "Prune",
+  "All tags": "Alle Tags",
+  "No tags": "Keine Tags",
+  "Default: Git configuration": "Standard: Git-Konfiguration"
 }

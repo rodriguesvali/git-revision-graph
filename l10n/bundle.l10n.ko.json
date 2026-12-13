@@ -487,5 +487,13 @@
   "OK": "확인",
   "none": "없음",
   "Upstream: {0} → {1}": "업스트림: {0} → {1}",
-  "Upstream: {0}": "업스트림: {0}"
+  "Upstream: {0}": "업스트림: {0}",
+  "Advanced Pull...": "고급 풀...",
+  "Remote": "원격",
+  "Remote Branch:": "원격 브랜치:",
+  "Tags": "태그",
+  "Prune": "가지치기",
+  "All tags": "모든 태그",
+  "No tags": "태그 없음",
+  "Default: Git configuration": "기본값: Git 구성"
 }

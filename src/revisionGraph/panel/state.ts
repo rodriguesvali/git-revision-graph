@@ -121,13 +121,16 @@ export async function buildReadyRevisionGraphViewStateBundleFromSnapshot(
   trace?: RevisionGraphLoadTraceSink,
   context?: RevisionGraphViewStateBuildContext
 ): Promise<ReadyRevisionGraphViewStateBundle> {
+  const refs = await loadRepositoryRefs(repository, signal, context, trace);
+  const sharedContext: RevisionGraphViewStateBuildContext = { ...context,
+    repositoryRefs: refs.refs, repositoryRefsSource: refs.source };
   const overlayedSnapshot = await buildGraphSnapshotWithRepositoryOverlay(
     repository,
     snapshot,
     projectionOptions,
     signal,
     trace,
-    context
+    sharedContext
   );
   const state = await buildReadyRevisionGraphViewStateFromOverlayedSnapshot(
     repository,
@@ -136,7 +139,7 @@ export async function buildReadyRevisionGraphViewStateBundleFromSnapshot(
     overlayedSnapshot,
     signal,
     trace,
-    context
+    sharedContext
   );
 
   return {
@@ -380,6 +383,7 @@ async function buildReadyRevisionGraphViewStateFromParts(
     trace,
     context
   );
+  const remoteRefs = (await loadRepositoryRefs(repository, signal, context, trace)).refs;
   const describedReferences = applyBranchDescriptions(references, branchDescriptions);
   const baseCanvasWidth = Math.max(
     880,
@@ -396,7 +400,7 @@ async function buildReadyRevisionGraphViewStateFromParts(
     repositoryPath: repository.rootUri.fsPath,
     currentHeadName: getCurrentBranch(repository)?.name,
     currentHeadUpstreamName: getCurrentBranchUpstreamLabel(repository),
-    remoteNames: repository.state.remotes.map(remote => remote.name).sort(),
+    remoteNames: repository.state.remotes.map(remote => remote.name).sort(), remoteBranches: remoteRefs.filter(ref => ref.type === RefType.RemoteHead && ref.remote && ref.name).map(ref => ref.name!.startsWith(ref.remote! + '/') ? ref.name! : ref.remote! + '/' + ref.name!).sort(),
     publishedLocalBranchNames: getPublishedLocalBranchNames(repository),
     isWorkspaceDirty: hasWorkspaceChanges(repository),
     hasMergeConflicts: hasMergeConflicts(repository),

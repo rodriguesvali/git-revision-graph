@@ -6,11 +6,11 @@
   "files": {
     "src/compareResultsWebview.ts": 590,
     "src/revisionGraph/controller.ts": 736,
-    "src/revisionGraph/panel/state.ts": 647,
-    "src/revisionGraph/webview/script/bootstrap.ts": 1716,
-    "src/revisionGraph/webview/script/interactions.ts": 881,
+    "src/revisionGraph/panel/state.ts": 651,
+    "src/revisionGraph/webview/script/bootstrap.ts": 1719,
+    "src/revisionGraph/webview/script/interactions.ts": 883,
     "src/revisionGraph/webview/script/layout.ts": 510,
-    "src/revisionGraph/webview/styles.ts": 979,
+    "src/revisionGraph/webview/styles.ts": 980,
     "src/showLog/webviewStyles.ts": 814,
     "src/showLogView.ts": 742,
     "src/showLogWebview.ts": 1161
@@ -22,9 +22,9 @@
     "src/revisionGraph/layout/d3DagSugiyamaLayout.ts::estimateMaxLayerNodeCount#1": 16,
     "src/revisionGraph/webview/runtime/hostState.ts::isRevisionGraphWebviewHostState#1": 28,
     "src/revisionGraph/webview/runtime/relationshipHighlightsUi.ts::syncRevisionGraphWebviewRelationshipHighlightsUi#1": 18,
-    "src/revisionGraph/webview/script/bootstrap.ts::<callback>#34": 22,
     "src/revisionGraph/webview/script/bootstrap.ts::applyState#1": 18,
     "src/revisionGraph/webview/shared.ts::buildDynamicVerticalGapByRow#1": 25,
-    "src/showLog/messageValidation.ts::validateShowLogWebviewMessage#1": 25
+    "src/showLog/messageValidation.ts::validateShowLogWebviewMessage#1": 25,
+    "src/revisionGraph/webview/script/bootstrap.ts::<callback>#35": 22
   }
 }

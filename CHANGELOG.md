@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## 1.9.0 — Unreleased
 
+- Added **Advanced Pull...** with remote, branch, tag and prune options.
+
 - Added **Advance Push...** to the graph's Push menu. Choose the remote and branch,
   preview upstream tracking, include all tags, or confirm a force push.
 

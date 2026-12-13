@@ -207,6 +207,13 @@ mutation coordination, and actionable failure messages. Conflicts remain in VS C
 where the normal resolution workflow is already available.
 Overwriting the checked-out branch from a remote requires a clean workspace before and after confirmation.
 
+### Advanced Pull...
+
+Use the arrow beside Pull to choose a configured remote and an existing or
+new remote branch name. Tags cycles through the Git configuration, all tags,
+and no automatic tags. Select Prune to remove stale remote-tracking references
+before the pull. Fetching and pruning may succeed even when the later merge fails.
+
 ### Advance Push...
 
 Open the arrow beside **Push** or **Publish Branch to Remote** and select

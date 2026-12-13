@@ -487,5 +487,13 @@
   "OK": "OK",
   "none": "nincs",
   "Upstream: {0} → {1}": "Upstream: {0} → {1}",
-  "Upstream: {0}": "Upstream: {0}"
+  "Upstream: {0}": "Upstream: {0}",
+  "Advanced Pull...": "Speciális pull...",
+  "Remote": "Távoli",
+  "Remote Branch:": "Távoli ág:",
+  "Tags": "Címkék",
+  "Prune": "Prune",
+  "All tags": "Minden címke",
+  "No tags": "Nincsenek címkék",
+  "Default: Git configuration": "Alapértelmezett: Git-beállítás"
 }

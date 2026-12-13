@@ -56,6 +56,7 @@ events. The Git API version remains `getAPI(1)`.
   structural connectors in loaded history. View does not offer a merge-visibility
   switch; merge/abort workflows and Show Log remain available.
 - The graph supports range focus and descendant focus over the currently loaded snapshot. Descendant focus is remembered per repository in the workspace across panel and window reloads, until cleared or replaced by a scope/range choice.
+- The graph toolbar offers Advanced Pull with a remote, an editable branch, three tag modes and Prune.
 - The graph's Push menu offers Advance Push for the current local branch, including
   branches without an upstream. Users can review the configured remote, edit the
   destination branch, include all tags, and choose whether to update tracking.

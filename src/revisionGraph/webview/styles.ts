@@ -8,6 +8,7 @@ import {
 import { renderRevisionGraphFlowFormStyles } from './flowFormStyles';
 import { renderRevisionGraphComparisonGuidanceStyles } from './comparisonGuidanceStyles';
 import { renderRevisionGraphContextMenuStyles } from './contextMenuStyles';
+import { renderAdvancedPullStyles } from './advancedPull';
 import { renderAdvancePushStyles } from './advancePush';
 import { renderBisectStyles } from './bisectStyles';
 import { renderRevisionGraphSearchStyles } from './searchStyles';
@@ -17,7 +18,7 @@ const DEFAULT_CANVAS_HEIGHT = 480;
 
 export function renderRevisionGraphStyles(): string {
   return `<style>
-    ${renderAdvancePushStyles()} ${renderBisectStyles()} ${renderRevisionGraphComparisonGuidanceStyles()}
+    ${renderAdvancedPullStyles()} ${renderAdvancePushStyles()} ${renderBisectStyles()} ${renderRevisionGraphComparisonGuidanceStyles()}
     :root {
       color-scheme: light dark;
       --bg: var(--vscode-editor-background);

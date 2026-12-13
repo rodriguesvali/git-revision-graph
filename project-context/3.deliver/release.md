@@ -18,6 +18,8 @@ proposed workflow and acceptance criteria.
 | Feature implementation and smoke testing | Local checks passed | [Advance Push...](../2.build/features/advance-push.md) verified on VS Code 1.100.0 with two local remotes. Manual multi-root Advance Push and authenticated server smoke remain open. |
 | Packaging and Marketplace | Pending | Packaging and Marketplace publication require separate authorization. |
 
+Advanced Pull adds a toolbar dialog and a guarded remote fetch and pull. Multi-root, authentication and conflict smoke checks remain open.
+
 Advance Push adds a graph menu item and modal to the existing webview bundle.
 No manifest, dependency, or Marketplace contribution changes are needed.
 To withdraw the feature, revert its UI, message, Git workflow and documentation

@@ -487,5 +487,13 @@
   "OK": "OK",
   "none": "なし",
   "Upstream: {0} → {1}": "上流: {0} → {1}",
-  "Upstream: {0}": "上流: {0}"
+  "Upstream: {0}": "上流: {0}",
+  "Advanced Pull...": "高度なプル...",
+  "Remote": "リモート",
+  "Remote Branch:": "リモートブランチ:",
+  "Tags": "タグ",
+  "Prune": "不要な参照を削除",
+  "All tags": "すべてのタグ",
+  "No tags": "タグなし",
+  "Default: Git configuration": "既定: Git 設定"
 }

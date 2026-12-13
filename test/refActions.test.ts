@@ -3152,3 +3152,31 @@ test('Advance Push with tags changes tracking only on success, even when only a 
   assert.equal(harness.refreshCalls, 1);
   assert.equal(harness.canceledPrepareRequests.length, 3);
 });
+
+test('Advanced Pull fetches the specified branch and applies tag and prune options', async t => {
+  const { advancedPull } = await import('../src/refActions/advancedPull');
+  const fixture = await createSharedGitFixture();
+  t.after(() => fixture.dispose());
+  const root = fixture.repositoryPath;
+  const git = (...args: string[]) => execGit(root, args).then(output => output.trim());
+  await git('branch', '-M', 'main');
+  await git('init', '--bare', 'remote.git');
+  await git('remote', 'add', 'origin', './remote.git');
+  await git('push', 'origin', 'main:base');
+  await git('tag', 'v1');
+  await git('push', 'origin', 'v1');
+  await git('tag', '-d', 'v1');
+  await git('update-ref', 'refs/remotes/origin/stale', fixture.initialCommit);
+  const repo = createRepository({ root, head: { ...createHead('main'), commit: fixture.renameCommit },
+    remotes: [{ name: 'origin', isReadOnly: false }] });
+  const request: RevisionGraphProtocol.MessageOf<'advanced-pull'> = { type: 'advanced-pull',
+    localBranch: 'main', commitHash: fixture.renameCommit, remote: 'origin', remoteBranch: 'base', tags: 'all', prune: true };
+  const harness = createServices();
+  assert.equal(await advancedPull(repo, harness.services, request), true);
+  assert.equal(await git('rev-parse', 'refs/tags/v1'), fixture.renameCommit);
+  assert.equal((await git('for-each-ref', '--format=%(refname)', 'refs/remotes/origin/stale')), '');
+  assert.equal(harness.refreshCalls, 1);
+  assert.equal(await advancedPull(repo, harness.services, { ...request, remoteBranch: '--upload-pack=bad' }), false);
+  assert.equal(await advancedPull(repo, harness.services, { ...request, commitHash: 'b'.repeat(40) }), false);
+  assert.equal(harness.refreshCalls, 1);
+});
