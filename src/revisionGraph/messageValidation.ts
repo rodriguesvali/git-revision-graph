@@ -81,6 +81,7 @@ const REVISION_GRAPH_MESSAGE_VALIDATORS: RevisionGraphMessageValidatorMap = {
   'publish-branch': validatePublishBranchMessage,
   'sync-current-head': () => ({ type: 'sync-current-head' }),
   'pull-current-head': () => ({ type: 'pull-current-head' }),
+  'advance-push': validateAdvancePushMessage,
   'push-current-head': validatePushCurrentHeadMessage,
   'stash-save': () => ({ type: 'stash-save' }),
   'stash-apply': validateStashApplyMessage,
@@ -351,6 +352,17 @@ function validatePublishBranchMessage(
     && isBoundedString(message.label)
     && isRevisionGraphPublishBranchRefKind(message.refKind)
     ? { type: 'publish-branch', refName: message.refName, label: message.label, refKind: message.refKind }
+    : undefined;
+}
+
+function validateAdvancePushMessage(message: RawRevisionGraphMessage): RevisionGraphProtocol.MessageOf<'advance-push'> | undefined {
+  const { localBranch, commitHash, remote, remoteBranch, includeTags, setUpstream } = message;
+  const push = validatePushCurrentHeadMessage(message);
+  return push && isBoundedNonEmptyString(localBranch) && isBoundedNonEmptyString(remote)
+    && isBoundedNonEmptyString(remoteBranch) && isBoundedNonEmptyString(commitHash, 64)
+    && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(commitHash)
+    && typeof includeTags === 'boolean' && typeof setUpstream === 'boolean'
+    ? { type: 'advance-push', localBranch, commitHash, remote, remoteBranch, mode: push.mode, includeTags, setUpstream }
     : undefined;
 }
 

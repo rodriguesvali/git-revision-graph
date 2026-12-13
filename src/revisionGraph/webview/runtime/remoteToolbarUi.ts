@@ -10,7 +10,8 @@ function syncRevisionGraphWebviewRemoteToolbarUi(
   toolbarBusy: boolean,
   canUseCurrentHeadRemote: boolean,
   upstreamLabel: string,
-  canPublishCurrentHead = false
+  canPublishCurrentHead = false,
+  canAdvancePush = false
 ): void {
   syncRevisionGraphWebviewRemoteToolbarButton(
     controls.pullButton,
@@ -24,12 +25,12 @@ function syncRevisionGraphWebviewRemoteToolbarUi(
   );
   syncRevisionGraphWebviewRemoteToolbarButton(
     controls.pushMenuButton,
-    toolbarBusy || !canUseCurrentHeadRemote,
-    graphText('More push options for {0}', upstreamLabel)
+    toolbarBusy || !(canUseCurrentHeadRemote || canAdvancePush),
+    canUseCurrentHeadRemote ? graphText('More push options for {0}', upstreamLabel) : graphText('More push options')
   );
   controls.pushButton?.setAttribute('data-push-action', canPublishCurrentHead ? 'publish' : 'push');
   if (controls.pushMenuButton) {
-    controls.pushMenuButton.hidden = canPublishCurrentHead;
+    controls.pushMenuButton.hidden = canPublishCurrentHead && !canAdvancePush;
   }
   syncRevisionGraphWebviewRemoteToolbarButton(
     controls.syncButton,
@@ -56,11 +57,13 @@ function getRevisionGraphWebviewRemoteActionState(
   references: readonly RevisionGraphWebviewHostReference[],
   headName: string | null,
   upstreamName: string | null,
-  publishedNames: ReadonlySet<string>
+  publishedNames: ReadonlySet<string>,
+  remoteNames?: readonly string[]
 ) {
   const head = ready ? references.find((ref) => ref.kind === 'head' && ref.name === headName) : undefined;
   const published = !!headName && publishedNames.has(headName);
   return {
+    canAdvancePush: !!head && !!remoteNames?.length,
     canUseCurrentHeadRemote: !!head && !!upstreamName && published,
     publishTarget: head && !published ? { ...head, kind: 'head' as const, revision: head.name, label: head.name } : undefined,
     upstreamLabel: upstreamName || graphText('upstream')

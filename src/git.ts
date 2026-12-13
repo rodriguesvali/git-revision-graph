@@ -111,6 +111,7 @@ export interface Repository {
   setBranchUpstream(name: string, upstream: string): Promise<void>;
   merge(ref: string): Promise<void>;
   fetch(options?: FetchOptions): Promise<void>;
+  status(): Promise<void>;
   pull(unshallow?: boolean): Promise<void>;
   push(remoteName?: string, branchName?: string, setUpstream?: boolean, force?: ForcePushMode): Promise<void>;
 }

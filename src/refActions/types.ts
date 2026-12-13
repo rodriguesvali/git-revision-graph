@@ -148,6 +148,7 @@ export interface RefActionServices {
   readonly referenceManager: ReferenceManager;
   readonly ancestryInspector: AncestryInspector;
   readonly formatPath: (fsPath: string) => string;
+  readonly mutationSignal?: AbortSignal;
   readonly progress?: RefActionProgress;
 }
 

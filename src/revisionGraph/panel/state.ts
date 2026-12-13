@@ -13,8 +13,7 @@ import {
   RevisionGraphRef
 } from '../../revisionGraphData';
 import type {
-  RevisionGraphEdge,
-  RevisionGraphNodeLayout,
+  RevisionGraphEdge, RevisionGraphNodeLayout,
   RevisionGraphScene
 } from '../model/sceneTypes';
 import { findCommitHashesByRef } from '../model/commitGraphQueries';
@@ -397,6 +396,7 @@ async function buildReadyRevisionGraphViewStateFromParts(
     repositoryPath: repository.rootUri.fsPath,
     currentHeadName: getCurrentBranch(repository)?.name,
     currentHeadUpstreamName: getCurrentBranchUpstreamLabel(repository),
+    remoteNames: repository.state.remotes.map(remote => remote.name).sort(),
     publishedLocalBranchNames: getPublishedLocalBranchNames(repository),
     isWorkspaceDirty: hasWorkspaceChanges(repository),
     hasMergeConflicts: hasMergeConflicts(repository),

@@ -56,6 +56,10 @@ events. The Git API version remains `getAPI(1)`.
   structural connectors in loaded history. View does not offer a merge-visibility
   switch; merge/abort workflows and Show Log remain available.
 - The graph supports range focus and descendant focus over the currently loaded snapshot. Descendant focus is remembered per repository in the workspace across panel and window reloads, until cleared or replaced by a scope/range choice.
+- The graph's Push menu offers Advance Push for the current local branch, including
+  branches without an upstream. Users can review the configured remote, edit the
+  destination branch, include all tags, and choose whether to update tracking.
+  Force is optional, mutually exclusive and confirmed separately.
 - Users can compare refs, compare with worktree, open unified diffs, inspect logs, checkout, create branches and tags, publish branches, push/delete tags, pull/push/sync the current branch, merge refs, abort conflicted merges, stash/apply/pop/drop, reset the current branch, restore worktree files, and delete local or supported remote refs.
 - The extension preserves native VS Code ergonomics for picks, confirmations, diff editors, Source Control handoff, notifications, and theming.
 - Flow Governance can start Feature and Bug branches from a classified package

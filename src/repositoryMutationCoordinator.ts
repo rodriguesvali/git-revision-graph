@@ -110,6 +110,7 @@ export function createMutationGuardedRefActionServices(
 ): RefActionServices {
   return {
     ...services,
+    mutationSignal: lease.signal,
     ui: createGuardedObject(services.ui, lease),
     refreshController: createGuardedObject(services.refreshController, lease),
     referenceManager: createGuardedObject(services.referenceManager, lease),

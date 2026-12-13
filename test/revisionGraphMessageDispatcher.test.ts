@@ -298,3 +298,22 @@ test('graph file opening rejects old render/repository origins and unknown commi
   await dispatcher.dispatch({ type: 'open-file-at-revision', commitHash, origin: state.messageOrigin }, context);
   assert.deepEqual(calls, ['open-file-at-revision']);
 });
+
+test('Advance Push binds a validated destination and the exact rendered local HEAD to the repository', async () => {
+  const dispatcher = new RevisionGraphMessageDispatcher();
+  const hash = 'a'.repeat(40);
+  const state = dispatcher.bindState({ ...createReadyRevisionGraphState(), remoteNames: ['lab'],
+    currentHeadUpstreamName: undefined, publishedLocalBranchNames: [],
+    references: [{ id: 'head', name: 'main', kind: 'head', hash, title: 'main' }] });
+  const request = { type: 'advance-push', localBranch: 'main', commitHash: hash, remote: 'lab',
+    remoteBranch: 'review/main', mode: 'normal', includeTags: false, setUpstream: true };
+  const received: RevisionGraphMessage[] = [];
+  for (const override of [{ origin: undefined }, { localBranch: 'other' }, { remote: 'url' }, { includeTags: 1 },
+    { commitHash: 'b'.repeat(40) }, { mode: 'all' }, { setUpstream: 'true' }, { remoteBranch: '' }, {}]) {
+    await dispatcher.dispatch({ ...request, origin: state.messageOrigin, ...override }, {
+      currentState: state, currentRepositoryPath: state.repositoryPath,
+      async handleMessage(message) { received.push(message); }
+    });
+  }
+  assert.deepEqual(received, [request]);
+});

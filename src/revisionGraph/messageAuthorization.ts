@@ -75,6 +75,10 @@ const REVISION_GRAPH_MESSAGE_AUTHORIZATION_POLICIES: RevisionGraphMessageAuthori
   'publish-branch': { repositoryScoped: true, isAllowed: authorizePublishBranch },
   'sync-current-head': { repositoryScoped: true, isAllowed: allowRevisionGraphMessage },
   'pull-current-head': { repositoryScoped: true, isAllowed: authorizeTrackedCurrentHead },
+  'advance-push': { repositoryScoped: true, isAllowed: (message, state) =>
+    state.viewMode === 'ready' && message.localBranch === state.currentHeadName
+    && state.remoteNames?.includes(message.remote) === true
+    && hasKnownReferenceAtCommit(state, message.localBranch, 'head', message.commitHash) },
   'push-current-head': { repositoryScoped: true, isAllowed: authorizeTrackedCurrentHead },
   'stash-save': { repositoryScoped: true, isAllowed: authorizeStashSave },
   'stash-apply': { repositoryScoped: true, isAllowed: authorizeKnownStash },

@@ -333,6 +333,10 @@ expands them.
 
 ## Current Decisions
 
+- Advance Push uses the graph's current repository and commit, a guarded ref action
+  and an explicit branch refspec. The Git API handles branch-only pushes. A bounded
+  atomic Git push handles all tags together with the branch. Only the branch may
+  be forced. For that path, set upstream through the Git API after success.
 - The Source Control-launched editor graph is the single primary graph workspace.
 - Compare Results and Show Log remain on-demand editor panels, not persistent Activity Bar views.
 - Focus Range and Focus Descendants are mutually exclusive projection modes over the loaded snapshot.

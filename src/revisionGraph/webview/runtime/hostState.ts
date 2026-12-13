@@ -94,5 +94,7 @@ function isValidRevisionGraphMessageOrigin(value: unknown, repositoryPath: unkno
 }
 
 function isRevisionGraphWebviewRepositoryState(value: Record<string, unknown>): boolean {
-  return isOptionalString(value.repositoryPath) && isValidRevisionGraphMessageOrigin(value.messageOrigin, value.repositoryPath);
+  return isOptionalString(value.repositoryPath)
+    && (value.remoteNames === undefined || isStringArray(value.remoteNames))
+    && isValidRevisionGraphMessageOrigin(value.messageOrigin, value.repositoryPath);
 }

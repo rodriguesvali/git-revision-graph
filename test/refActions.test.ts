@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { advancePush } from '../src/refActions/advancePush';
+import { createSharedGitFixture } from './gitFixture';
+import { execGit } from '../src/gitExec';
 import { ForcePushMode, RefType, Status } from '../src/git';
 import {
   normalizeRefreshRequest,
@@ -3065,4 +3068,87 @@ test('comparison resolves same-named branch and tag in their own namespaces', as
     { refName: 'release', label: 'branch', kind: 'branch' },
     { refName: 'release', label: 'tag', kind: 'tag' }, services);
   assert.deepEqual(lookedUp, ['refs/heads/release', 'refs/tags/release']);
+});
+
+const advanceRequest: RevisionGraphProtocol.MessageOf<'advance-push'> = {
+  type: 'advance-push', localBranch: 'main', commitHash: 'a'.repeat(40), remote: 'lab',
+  remoteBranch: 'review/main', mode: 'normal', includeTags: false, setUpstream: true
+};
+
+function createAdvanceRepository() {
+  return createRepository({
+    root: '/repo', remotes: [{ name: 'lab', isReadOnly: false }],
+    head: { ...createHead('main', 0, 0, { remote: 'origin', name: 'base' }), commit: advanceRequest.commitHash }
+  });
+}
+
+test('Advance Push sends the exact branch refspec and reports the upstream read after push', async () => {
+  for (const mode of ['normal', 'force-with-lease', 'force'] as const) {
+    const repo = createAdvanceRepository();
+    const harness = createServices();
+    const force = getForcePushMode(mode);
+    assert.ok(await advancePush(repo, harness.services, { ...advanceRequest, mode, setUpstream: false }));
+    assert.deepEqual(repo.calls.push, [{ remoteName: 'lab', branchName: 'refs/heads/main:refs/heads/review/main',
+      setUpstream: false, ...(force !== undefined ? { force } : {}) }]);
+    assert.equal(harness.confirmRequests.length, mode === 'normal' ? 0 : 1);
+    assert.match(harness.infoMessages[0], /lab\/review\/main.*origin\/base/);
+    assert.equal(harness.refreshCalls, 1);
+  }
+  const repo = createAdvanceRepository();
+  const harness = createServices();
+  assert.ok(await advancePush(repo, harness.services, advanceRequest));
+  assert.equal(repo.calls.push[0].setUpstream, true);
+  assert.match(harness.warningMessages[0], /Expected upstream lab\/review\/main, found origin\/base/);
+});
+
+test('Advance Push rejects invalid targets, conflicts, canceled force and stale HEAD after confirmation', async () => {
+  const repo = createAdvanceRepository();
+  const harness = createServices();
+  for (const change of [{ remote: 'url' }, { localBranch: 'other' }, { commitHash: 'b'.repeat(40) },
+    { remoteBranch: 'a:b' }, { remoteBranch: '--tags' }, { remoteBranch: '' }, { remoteBranch: 'HEAD' }]) {
+    assert.equal(await advancePush(repo, harness.services, { ...advanceRequest, ...change }), false);
+  }
+  const forced = { ...advanceRequest, mode: 'force' as const };
+  assert.equal(await advancePush(repo, createServices({ async confirm() { return false; } }).services, forced), false);
+  repo.state.mergeChanges.push(createChange({ uriPath: '/repo/file' }));
+  assert.equal(await advancePush(repo, harness.services, advanceRequest), false);
+  assert.equal(harness.sourceControlOpens, 1);
+  repo.state.mergeChanges.pop();
+  assert.equal(await advancePush(repo, createServices({ async confirm() {
+    Object.assign(repo.state.HEAD!, { commit: 'c'.repeat(40) });
+    return true;
+  } }).services, forced), false);
+  assert.deepEqual(repo.calls.push, []);
+  assert.equal(harness.refreshCalls, 0);
+});
+
+test('Advance Push with tags changes tracking only on success, even when only a tag is rejected', async t => {
+  const fixture = await createSharedGitFixture();
+  t.after(() => fixture.dispose());
+  const root = fixture.repositoryPath;
+  const git = (...args: string[]) => execGit(root, args).then(output => output.trim());
+  await git('branch', '-M', 'main');
+  await git('init', '--bare', 'lab.git');
+  await git('remote', 'add', 'lab', './lab.git');
+  await git('push', '-u', 'lab', 'main:base');
+  await git('tag', 'v1');
+  const repo = createRepository({ root, head: { ...createHead('main'), commit: fixture.renameCommit },
+    remotes: [{ name: 'lab', isReadOnly: false }] });
+  repo.setBranchUpstream = async (name, upstream) => { await git('branch', '--set-upstream-to', upstream, name); };
+  const upstream = () => git('rev-parse', '--abbrev-ref', '@{upstream}');
+  repo.getBranch = async () => createHead('main', 0, 0, { remote: 'lab', name: (await upstream()).slice(4) });
+  const request = { ...advanceRequest, commitHash: fixture.renameCommit, includeTags: true };
+  const harness = createServices();
+  assert.equal(await advancePush(repo, harness.services, request), true);
+  assert.equal(await upstream(), 'lab/review/main');
+  assert.equal(await git('--git-dir=lab.git', 'rev-parse', 'refs/tags/v1'), fixture.renameCommit);
+  assert.match(harness.infoMessages[0], /Upstream: lab\/review\/main/);
+  await git('tag', '-f', 'v1', fixture.initialCommit);
+  for (const mode of ['normal', 'force-with-lease', 'force'] as const) {
+    assert.equal(await advancePush(repo, harness.services, { ...request, remoteBranch: 'base', mode }), false);
+    assert.equal(await upstream(), 'lab/review/main');
+    assert.equal(await git('--git-dir=lab.git', 'rev-parse', 'refs/tags/v1'), fixture.renameCommit);
+  }
+  assert.equal(harness.refreshCalls, 1);
+  assert.equal(harness.canceledPrepareRequests.length, 3);
 });

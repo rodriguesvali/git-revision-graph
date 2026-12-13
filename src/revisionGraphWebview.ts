@@ -1,6 +1,7 @@
 import { englishLocalization, type Localization } from './localization';
 import { createWebviewLocalizer } from './webviewLocalization';
 import { escapeHtml } from './revisionGraph/webview/shared';
+import { renderAdvancePushDialog } from './revisionGraph/webview/advancePush';
 import { renderRevisionGraphStyles } from './revisionGraph/webview/styles';
 import {
   createWebviewContentSecurityPolicy,
@@ -464,6 +465,7 @@ export function renderRevisionGraphShellHtml(assets: RevisionGraphWebviewAssets 
       <div class="loading-message" id="loadingMessage">${html('Opening revision graph...')}</div>
     </div>
   </div>
+  ${renderAdvancePushDialog(html)}
   <script nonce="${nonce}" src="${assets.runtimeUri}"></script>
 </body>
 </html>`;

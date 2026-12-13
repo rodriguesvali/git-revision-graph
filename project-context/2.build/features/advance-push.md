@@ -1,0 +1,57 @@
+# Advance Push... · 1.9.0
+
+The maintainer clarified that the screenshot describes **Push**. Keep the
+one-click toolbar actions and add a single modal in the graph's Push menu.
+Jev assessed the grouped modal as a likely layout match (0.85) and was
+uncertain about the shortcut (0.77). The existing split button and the
+maintainer's clarification determine placement.
+
+- Show Ref (attached local HEAD, editable destination branch), Destination
+  (configured remote names only), and Options, with OK and Cancel.
+- Start with the local name as destination, tracking on, tags off and normal
+  push. Show current and proposed tracking, including mismatched upstreams.
+  Allow clearing either mutually exclusive force choice. Require an explicit
+  host confirmation before rewriting the destination branch.
+- Reject stale or malformed submissions and conflicts. Use the selected
+  repository's mutation coordinator. Review the effective upstream after
+  success. Cancel and rejection must preserve tracking.
+- No additional contributed command, URL entry, all-branch publishing, Pull
+  change, dependency, or deployment.
+
+## Integration and verification · 2026-12-13
+
+- The graph state and repository signature include configured remote names.
+  The split menu and dialog live under `revisionGraph/webview`. The shared
+  protocol, validation and authorization check the rendered HEAD, origin and
+  selected remote before `currentHeadWorkflow` runs the guarded action in
+  `refActions/advancePush.ts`. The host refreshes Git status before writing.
+- The installed VS Code 1.100.0 Git extension confirmed the API signatures
+  missing from Context7's VS Code result. Branch-only pushes use
+  `Repository.push` with an explicit refspec. [Git push](https://git-scm.com/docs/git-push)
+  supports sending all tags with an explicit branch, with force scoped to that
+  branch. Context7 supplied current Git docs. Verified locally with Git 2.56.0.
+- A disposable bare remote reproduced an upstream change on a rejected atomic
+  push with `-u` when the branch was up to date and a tag conflicted. The tag
+  path now calls `setBranchUpstream` only after successful atomic publication.
+  Rejection leaves tracking intact. A separate Git probe confirmed that a stale
+  lease blocked an unseen update and an explicitly forced branch update succeeded.
+- Tests in `refActions`, `revisionGraphMessageDispatcher` and
+  `revisionGraphWebview` cover branch mapping, invalid or stale submissions,
+  force cancellation and mode selection, conflicts, tag rejection, repository
+  changes and the upstream preview.
+- Codex exercised the graph in VS Code 1.100.0 on Linux under Xvfb with two
+  disposable local remotes. Verified light and dark themes, exclusive radios,
+  cancellation, a mismatched upstream, a different remote branch name,
+  tracking enabled and disabled, successful tag publication and tag rejection.
+  Verified the native force-with-lease warning in a separate development window.
+  VS Code suppresses native dialogs in its automated test mode. Verified
+  rejection by checking refs, the upstream and the host log.
+- Before shipping, repeat in a multi-root workspace and check authentication
+  against a test server. Servers without atomic push support will reject
+  Include Tags. The extension does not retry a partial push.
+
+Build, quality, unit and platform checks are recorded in
+[release readiness](../../3.deliver/release.md#development-cycle--190).
+The Extension Host runner passed the empty, repository and safety scenarios
+using the installed baseline under Xvfb. The safety scenario exercises
+cross-repository protection separately from the new dialog.

@@ -4218,6 +4218,9 @@ function createWebviewRuntime(options: { deferFrames?: boolean; translations?: R
       }
     }
 
+    open = false;
+    showModal(): void { this.open = true; }
+    close(): void { this.open = false; }
     select(): void {}
 
     closest(): null {
@@ -4273,6 +4276,8 @@ function createWebviewRuntime(options: { deferFrames?: boolean; translations?: R
     'fetchAllButton',
     'pullButton',
     'pushButton',
+    'advancePush', 'advancePushForm', 'pushLocal', 'pushBranch', 'pushBranches', 'pushRemote',
+    'pushKnown', 'pushUnknown', 'pushClear', 'pushTags', 'pushTrack', 'pushPreview', 'pushCancel', 'advancePushClose',
     'pushMenuButton',
     'syncButton',
     'scopeSelect',
@@ -4720,4 +4725,61 @@ test('single graph targets expose historical file opening in the inspection menu
     assert.ok(plan.items.some((item: { action: string; label: string; section: string }) =>
       item.action === 'open-file-at-revision' && item.label === 'Open File at Revision…' && item.section === 'Inspect'));
   }
+});
+
+test('Advance Push reviews one branch and configured remotes, resets options and discards stale dialogs', () => {
+  const runtime = createWebviewRuntime();
+  const get = (id: string) => runtime.elements.get(id)!;
+  const update = (repositoryPath: string) => runtime.context.handleHostMessage({ type: 'update-state',
+    state: createReadyGraphState({ repositoryPath, remoteNames: ['lab', 'origin'],
+      currentHeadUpstreamName: 'origin/base', publishedLocalBranchNames: [] }) });
+  const open = () => {
+    get('pushMenuButton').listeners.click[0]({ stopPropagation() {} });
+    const menu = runtime.createdElements.find(item => item.className.includes('push-mode-menu'))!;
+    assert.deepEqual(menu.children.map(item => item.textContent), ['Advance Push...']);
+    menu.children[0].listeners.click[0]({ stopPropagation() {} });
+    assert.equal(get('advancePush').open, true);
+  };
+  update('/workspace/repo');
+  open();
+  assert.equal(get('pushLocal').value, 'main');
+  assert.equal(get('pushBranch').value, 'main');
+  assert.deepEqual(get('pushRemote').children.map(item => item.value), ['lab', 'origin']);
+  assert.equal(get('pushRemote').value, 'origin');
+  assert.equal(get('pushPreview').textContent, 'Upstream: origin/base → origin/main');
+  assert.equal(get('pushTrack').checked, true);
+  get('pushUnknown').checked = get('pushTags').checked = true;
+  const count = runtime.postedMessages.length;
+  get('pushCancel').listeners.click[0]();
+  assert.equal(runtime.postedMessages.length, count);
+  open();
+  assert.equal(get('pushUnknown').checked || get('pushTags').checked || get('pushKnown').checked, false);
+  get('pushBranch').value = 'review/main';
+  get('pushRemote').value = 'lab';
+  get('pushTrack').checked = false;
+  get('pushKnown').checked = get('pushTags').checked = true;
+  get('advancePushForm').listeners.submit[0]({ preventDefault() {} });
+  assert.deepEqual(runtime.postedMessages.at(-1), { type: 'advance-push', localBranch: 'main', commitHash: 'head1',
+    remote: 'lab', remoteBranch: 'review/main', mode: 'force-with-lease', includeTags: true,
+    setUpstream: false, origin: createReadyGraphState().messageOrigin });
+  open();
+  update('/other');
+  assert.equal(get('advancePush').open, false);
+
+  const untracked = createReadyGraphState({ remoteNames: ['lab'], currentHeadUpstreamName: undefined, publishedLocalBranchNames: [] });
+  runtime.context.handleHostMessage({ type: 'update-state', state: untracked });
+  open();
+  runtime.context.handleHostMessage({ type: 'update-repository-status', status: { ...untracked, isWorkspaceDirty: true } });
+  assert.equal(get('advancePush').open, true);
+  get('pushUnknown').checked = true;
+  get('pushClear').listeners.click[0]();
+  get('advancePushForm').listeners.submit[0]({ preventDefault() {} });
+  assert.equal(runtime.postedMessages.at(-1).mode, 'normal');
+  assert.equal(runtime.postedMessages.at(-1).remote, 'lab');
+
+  runtime.context.handleHostMessage({ type: 'update-state', state: createReadyGraphState({ remoteNames: ['origin'] }) });
+  get('pushMenuButton').listeners.click[0]({ stopPropagation() {} });
+  const menu = runtime.createdElements.find(item => item.className.includes('push-mode-menu'))!;
+  assert.deepEqual(menu.children.map(item => item.textContent),
+    ['Advance Push...', 'Push with Force With Lease', 'Push with Force']);
 });

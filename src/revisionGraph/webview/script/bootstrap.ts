@@ -3,6 +3,7 @@ const VIEWPORT_PADDING_RIGHT = 0;
 const VIEWPORT_PADDING_BOTTOM = 18;
 const VIEWPORT_PADDING_LEFT = 18;
     const vscode = acquireRevisionGraphWebviewApi(function getRenderedState() { return currentState; });
+    const advancePushDialog = createAdvancePushDialog(vscode.postMessage.bind(vscode));
     const bisectDialog = createBisectDialog(vscode.postMessage.bind(vscode));
     const bisectMarkerViewport = createRevisionGraphBisectMarkerViewport();
     const zoomLevels = REVISION_GRAPH_WEBVIEW_ZOOM_LEVELS;
@@ -599,25 +600,15 @@ const VIEWPORT_PADDING_LEFT = 18;
         menu.className = 'reload-cache-menu push-mode-menu';
         menu.hidden = true;
         menu.setAttribute('role', 'menu');
-        const pushModes: ReadonlyArray<{ readonly label: string; readonly mode: 'force-with-lease' | 'force' }> = [
-          { label: 'Push with Force With Lease', mode: 'force-with-lease' },
-          { label: 'Push with Force', mode: 'force' }
-        ];
-        pushModes.forEach((pushMode) => {
-          const modeButton = document.createElement('button');
-          modeButton.type = 'button';
-          modeButton.className = 'reload-cache-menu-button';
-          modeButton.textContent = pushMode.label;
-          modeButton.setAttribute('role', 'menuitem');
-          modeButton.addEventListener('click', (event) => {
-            event.stopPropagation();
-            pushCurrentHead(pushMode.mode);
-          });
-          menu.appendChild(modeButton);
-        });
         document.body.appendChild(menu);
       }
 
+      const action = getCurrentHeadRemoteActionState();
+      populatePushModeMenu(pushModeMenu, action.canUseCurrentHeadRemote, action.canAdvancePush, () => {
+        closePushModeMenu();
+        pushMenuButton.focus();
+        advancePushDialog.show(currentState);
+      }, pushCurrentHead);
       pushModeMenu.hidden = false;
       pushMenuButton.setAttribute('aria-expanded', 'true');
       const buttonRect = pushMenuButton.getBoundingClientRect();
@@ -802,6 +793,8 @@ const VIEWPORT_PADDING_LEFT = 18;
     ) {
       closeContextMenu();
 
+      advancePushDialog.close();
+      closePushModeMenu();
       bisectDialog.setRepository(nextState.repositoryPath);
       const previousRepositoryPath = currentState && currentState.repositoryPath ? currentState.repositoryPath : null;
       const selectionSnapshot = options.preserveSelection ? captureSelectionSnapshot() : [];

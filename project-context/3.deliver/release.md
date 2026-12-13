@@ -1,7 +1,7 @@
 # Release Readiness
 
 Status: `1.9.0` development cycle open. Latest verified publication in this record is `1.7.9`.
-Last consolidated: 2026-12-10
+Last consolidated: 2026-12-13
 
 ## Development cycle — 1.9.0
 
@@ -14,9 +14,14 @@ proposed workflow and acceptance criteria.
 | Gate | Status | Evidence |
 | --- | --- | --- |
 | Package metadata | Updated | `package.json` and `package-lock.json` declare `1.9.0`. |
-| Build and tests | Passed on 2026-12-10 | `npm test` built the extension and webview and passed all 1,272 tests. The three version fields are the only changes in the package files. |
-| Feature implementation and smoke testing | Pending | Verify the selected remote branch and resulting upstream in the Extension Development Host. |
+| Build and tests | Passed on 2026-12-13 | Build, quality checks, 1,277 tests, 58 platform checks and the empty, repository and safety Extension Host scenarios passed on VS Code 1.100.0. |
+| Feature implementation and smoke testing | Local checks passed | [Advance Push...](../2.build/features/advance-push.md) verified on VS Code 1.100.0 with two local remotes. Manual multi-root Advance Push and authenticated server smoke remain open. |
 | Packaging and Marketplace | Pending | Packaging and Marketplace publication require separate authorization. |
+
+Advance Push adds a graph menu item and modal to the existing webview bundle.
+No manifest, dependency, or Marketplace contribution changes are needed.
+To withdraw the feature, revert its UI, message, Git workflow and documentation
+changes together. Preserve existing user remotes and branch tracking.
 
 Before publication, revert the cycle opening to restore the `1.8.0` version
 metadata and retain the existing `1.8.0` candidate records.

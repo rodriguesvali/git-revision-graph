@@ -194,7 +194,7 @@ The graph keeps everyday Git actions close to their revision context:
 | --- | --- |
 | Navigation | All refs, current branch, `origin/HEAD`, and local-branch scopes; search by ref, hash, subject, or author; Focus Range; Focus Descendants remembered per repository across window reloads; relationship highlighting; minimap; zoom; Center HEAD; persisted view options. |
 | Branches and tags | Checkout local or remote branches, create a branch or tag from a visible revision, publish a local branch with upstream tracking, push or remove remote tags, and delete supported local or remote refs. |
-| Remote synchronization | Fetch with optional Prune and Tags flags, Pull, Push, confirmed force-push modes, and Sync for the tracked current branch. The toolbar offers Publish Branch to Remote when the current branch has no matching upstream, then switches to Push after publication. Remote work uses nonblocking progress so the graph remains interactive. |
+| Remote synchronization | Fetch with optional Prune and Tags flags, Pull, Push, **Advance Push...**, confirmed force-push modes, and Sync for the tracked current branch. The toolbar offers Publish Branch to Remote when the current branch has no matching upstream, then switches to Push after publication. Remote work uses nonblocking progress so the graph remains interactive. |
 | History and recovery | Merge into the current branch, abort a conflicted merge, reset to a revision, stash workspace changes, apply/pop/drop visible stashes, and restore selected worktree files. |
 | Hosted remotes | Open exact commits on supported GitHub, Azure DevOps, GitLab.com, and AWS CodeCommit remotes. |
 | Repository support | Automatic repository-state refresh, actionable empty states, and explicit selection for multi-repository workspaces. |
@@ -206,6 +206,23 @@ Workspace-changing actions use confirmations, clean-worktree and conflict checks
 mutation coordination, and actionable failure messages. Conflicts remain in VS Code Source Control,
 where the normal resolution workflow is already available.
 Overwriting the checked-out branch from a remote requires a clean workspace before and after confirmation.
+
+### Advance Push...
+
+Open the arrow beside **Push** or **Publish Branch to Remote** and select
+**Advance Push...**. The **Local** field shows the checked-out branch. Edit
+**Remote** to change the destination branch and select a configured remote
+under **Destination**. An existing upstream is optional.
+
+- A normal push starts with neither force option selected. **known changes**
+  uses `--force-with-lease`. **unknown changes** allows overwriting the
+  branch even if someone else updated it. Both require confirmation.
+  Choose **Clear** to return to normal.
+- **Include Tags** sends all local tags together with the branch. The server
+  must support atomic pushes. Force applies only to the branch.
+- **Set upstream/track remote branch** starts checked. Review the proposed
+  change or uncheck it to keep existing tracking. The extension checks the
+  resulting upstream after a successful push.
 
 ## Optional Flow Governance
 

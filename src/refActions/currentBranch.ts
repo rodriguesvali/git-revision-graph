@@ -342,7 +342,7 @@ function isForcePushMode(mode: CurrentBranchPushMode): boolean {
   return mode === 'force-with-lease' || mode === 'force';
 }
 
-function buildForcePushConfirmationMessage(
+export function buildForcePushConfirmationMessage(
   currentBranch: string,
   upstreamLabel: string,
   mode: CurrentBranchPushMode

@@ -728,7 +728,7 @@
     function getCurrentHeadRemoteActionState() {
       return getRevisionGraphWebviewRemoteActionState(
         currentState?.viewMode === 'ready', references, currentHeadName,
-        currentHeadUpstreamName, publishedLocalBranchNames
+        currentHeadUpstreamName, publishedLocalBranchNames, currentState?.remoteNames
       );
     }
 
@@ -825,11 +825,11 @@
         toolbarBusy,
         remoteActionState.canUseCurrentHeadRemote,
         remoteActionState.upstreamLabel,
-        !!remoteActionState.publishTarget
+        !!remoteActionState.publishTarget,
+        remoteActionState.canAdvancePush
       );
-      if (toolbarBusy || !remoteActionState.canUseCurrentHeadRemote) {
-        closePushModeMenu();
-      }
+      if (toolbarBusy || pushMenuButton.disabled) closePushModeMenu();
+      if (toolbarBusy || !remoteActionState.canAdvancePush) advancePushDialog.close();
       syncRevisionGraphWebviewViewOptionsToolbarUi(
         { showTagsToggle, showRemoteBranchesToggle, showStashesToggle, showMinimapToggle, flowGovernanceEnabledToggle, rangeFilterClearButton, descendantFilterClearButton },
         toolbarBusy,

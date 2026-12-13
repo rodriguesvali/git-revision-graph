@@ -11,6 +11,7 @@ import { RevisionGraphViewState } from '../../revisionGraphTypes';
 
 export function buildRevisionGraphRepositoryStateSignature(repository: Repository): string {
   return JSON.stringify({
+    remoteNames: repository.state.remotes.map(remote => remote.name).sort(),
     head: serializeRefForStateSignature(repository.state.HEAD),
     refs: repository.state.refs
       .map(serializeRefForStateSignature)

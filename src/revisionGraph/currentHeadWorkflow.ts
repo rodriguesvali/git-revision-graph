@@ -1,3 +1,4 @@
+import { advancePush } from '../refActions/advancePush';
 import { Repository } from '../git';
 import {
   pullCurrentBranchFromUpstream,
@@ -57,6 +58,10 @@ export class RevisionGraphCurrentHeadWorkflow {
     await this.runCurrentHeadAction((repository, services) =>
       this.pullCurrentBranchFromUpstream(repository, services)
     );
+  }
+
+  async advancePush(message: RevisionGraphProtocol.MessageOf<'advance-push'>): Promise<void> {
+    await this.runCurrentHeadAction((repository, services) => advancePush(repository, services, message));
   }
 
   async pushCurrentHead(mode: 'normal' | 'force-with-lease' | 'force' = 'normal'): Promise<void> {

@@ -36,6 +36,7 @@ interface RevisionGraphWebviewHostState extends Record<string, unknown> {
   readonly repositoryPath?: string;
   readonly currentHeadName?: string;
   readonly currentHeadUpstreamName?: string;
+  readonly remoteNames?: readonly string[];
   readonly publishedLocalBranchNames: readonly string[];
   readonly isWorkspaceDirty: boolean;
   readonly hasUnsavedChanges?: boolean;

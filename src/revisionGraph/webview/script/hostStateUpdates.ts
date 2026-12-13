@@ -35,6 +35,11 @@ function applyRepositoryStatusUpdate(status: RevisionGraphWebviewRepositoryStatu
     return;
   }
 
+  if (status.currentHeadName !== currentState.currentHeadName
+      || status.currentHeadUpstreamName !== currentState.currentHeadUpstreamName) {
+    advancePushDialog.close();
+    closePushModeMenu();
+  }
   currentState = {
     ...currentState,
     currentHeadName: status.currentHeadName,

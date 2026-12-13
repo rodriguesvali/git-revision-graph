@@ -2,13 +2,13 @@ import {
   NODE_MIN_WIDTH,
   STRUCTURAL_NODE_MIN_WIDTH,
   VIEWPORT_PADDING_BOTTOM,
-  VIEWPORT_PADDING_LEFT,
-  VIEWPORT_PADDING_RIGHT,
+  VIEWPORT_PADDING_LEFT, VIEWPORT_PADDING_RIGHT,
   VIEWPORT_PADDING_TOP
 } from './shared';
 import { renderRevisionGraphFlowFormStyles } from './flowFormStyles';
 import { renderRevisionGraphComparisonGuidanceStyles } from './comparisonGuidanceStyles';
 import { renderRevisionGraphContextMenuStyles } from './contextMenuStyles';
+import { renderAdvancePushStyles } from './advancePush';
 import { renderBisectStyles } from './bisectStyles';
 import { renderRevisionGraphSearchStyles } from './searchStyles';
 import { renderRevisionGraphToolbarIconStyles } from './toolbarIconStyles';
@@ -17,7 +17,7 @@ const DEFAULT_CANVAS_HEIGHT = 480;
 
 export function renderRevisionGraphStyles(): string {
   return `<style>
-    ${renderBisectStyles()} ${renderRevisionGraphComparisonGuidanceStyles()}
+    ${renderAdvancePushStyles()} ${renderBisectStyles()} ${renderRevisionGraphComparisonGuidanceStyles()}
     :root {
       color-scheme: light dark;
       --bg: var(--vscode-editor-background);

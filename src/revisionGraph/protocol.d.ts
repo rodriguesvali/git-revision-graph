@@ -208,6 +208,16 @@ declare namespace RevisionGraphProtocol {
     }
     | { readonly type: 'sync-current-head' }
     | { readonly type: 'pull-current-head' }
+    | {
+      readonly type: 'advance-push';
+      readonly localBranch: string;
+      readonly commitHash: string;
+      readonly remote: string;
+      readonly remoteBranch: string;
+      readonly mode: 'normal' | 'force-with-lease' | 'force';
+      readonly includeTags: boolean;
+      readonly setUpstream: boolean;
+    }
     | { readonly type: 'push-current-head'; readonly mode: 'normal' | 'force-with-lease' | 'force' }
     | { readonly type: 'stash-save' }
     | { readonly type: 'stash-apply'; readonly refName: string }

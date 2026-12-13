@@ -207,6 +207,7 @@ export function createRepository(options: {
     async fetch(options?: FetchOptions): Promise<void> {
       calls.fetch.push(options);
     },
+    async status(): Promise<void> {},
     async pull(): Promise<void> {
       calls.pull.push(true);
     },
