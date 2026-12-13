@@ -470,5 +470,22 @@
   "{0} was updated from {1}.": "{0}, {1}'den güncellendi.",
   "{0}: Branch: {1}": "{0}: Dal: {1}",
   "{0}: Detached HEAD": "{0}: Ayrık HEAD",
-  "{0}: Detached HEAD (Tag: {1})": "{0}: Ayrık HEAD (etiket: {1})"
+  "{0}: Detached HEAD (Tag: {1})": "{0}: Ayrık HEAD (etiket: {1})",
+  "Advance Push...": "Gelişmiş push...",
+  "Close": "Kapat",
+  "Ref": "Referans",
+  "Local:": "Yerel:",
+  "Remote:": "Uzak:",
+  "Destination": "Hedef",
+  "Options": "Seçenekler",
+  "Force: May discard": "Zorla: değişiklikleri silebilir",
+  "known changes": "bilinen değişiklikler",
+  "unknown changes": "bilinmeyen değişiklikler",
+  "Clear": "Temizle",
+  "Include Tags": "Etiketleri dahil et",
+  "Set upstream/track remote branch": "Upstream ayarla/uzak dalı izle",
+  "OK": "Tamam",
+  "none": "yok",
+  "Upstream: {0} → {1}": "Upstream: {0} → {1}",
+  "Upstream: {0}": "Upstream: {0}"
 }

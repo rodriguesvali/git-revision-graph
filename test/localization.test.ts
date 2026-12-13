@@ -80,6 +80,22 @@ test('all translated locales render graph, comparison, history, and governance t
   }
 });
 
+test('Advance Push dialog and its dynamic labels are available in every supported locale', () => {
+  const keys = ['Advance Push...', 'Close', 'Ref', 'Local:', 'Remote:', 'Destination', 'Options',
+    'Force: May discard', 'known changes', 'unknown changes', 'Clear', 'Include Tags',
+    'Set upstream/track remote branch', 'OK', 'Cancel', 'none', 'Upstream: {0} → {1}', 'Upstream: {0}'];
+  for (const locale of translatedLocales) {
+    const messages = readCatalog(`l10n/bundle.l10n.${locale}.json`);
+    for (const key of keys) assert.ok(messages[key]?.trim(), `${locale}: ${key}`);
+    const graph = renderRevisionGraphShellHtml(undefined, {
+      language: locale, bundle: messages,
+      translate: (message, ...args) => translateEnglish(messages[message] ?? message, ...args)
+    });
+    assert.ok(graph.includes(`<h2 id="advancePushTitle">${escapeHtml(messages['Advance Push...'])}</h2>`), locale);
+    assert.ok(graph.includes(escapeHtml(messages['Set upstream/track remote branch'])), locale);
+  }
+});
+
 test('the three webviews use the chosen language for visible controls and accessible names', () => {
   const messages = readCatalog('l10n/bundle.l10n.pt-br.json');
   const localization = {

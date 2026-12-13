@@ -55,3 +55,9 @@ Build, quality, unit and platform checks are recorded in
 The Extension Host runner passed the empty, repository and safety scenarios
 using the installed baseline under Xvfb. The safety scenario exercises
 cross-repository protection separately from the new dialog.
+
+## Dialog localization
+
+The dialog, its Push menu entry and its upstream preview use the existing
+webview localization catalogs for all 14 supported translated locales.
+Catalog and webview tests cover the visible labels and dynamic preview.

@@ -470,5 +470,22 @@
   "{0} was updated from {1}.": "{0}는 {1}에서 업데이트되었습니다.",
   "{0}: Branch: {1}": "{0}: 브랜치: {1}",
   "{0}: Detached HEAD": "{0}: 분리된 HEAD",
-  "{0}: Detached HEAD (Tag: {1})": "{0}: 분리된 HEAD(태그: {1})"
+  "{0}: Detached HEAD (Tag: {1})": "{0}: 분리된 HEAD(태그: {1})",
+  "Advance Push...": "고급 푸시...",
+  "Close": "닫기",
+  "Ref": "참조",
+  "Local:": "로컬:",
+  "Remote:": "원격:",
+  "Destination": "대상",
+  "Options": "옵션",
+  "Force: May discard": "강제: 변경 사항을 버릴 수 있음",
+  "known changes": "알려진 변경 사항",
+  "unknown changes": "알 수 없는 변경 사항",
+  "Clear": "지우기",
+  "Include Tags": "태그 포함",
+  "Set upstream/track remote branch": "업스트림 설정/원격 브랜치 추적",
+  "OK": "확인",
+  "none": "없음",
+  "Upstream: {0} → {1}": "업스트림: {0} → {1}",
+  "Upstream: {0}": "업스트림: {0}"
 }

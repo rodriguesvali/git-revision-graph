@@ -470,5 +470,22 @@
   "{0} was updated from {1}.": "A {0} {1}-ről frissítve lett.",
   "{0}: Branch: {1}": "{0}: Elágazás: {1}",
   "{0}: Detached HEAD": "{0}: Leválasztott HEAD",
-  "{0}: Detached HEAD (Tag: {1})": "{0}: Leválasztott HEAD (címke: {1})"
+  "{0}: Detached HEAD (Tag: {1})": "{0}: Leválasztott HEAD (címke: {1})",
+  "Advance Push...": "Speciális push...",
+  "Close": "Bezárás",
+  "Ref": "Referencia",
+  "Local:": "Helyi:",
+  "Remote:": "Távoli:",
+  "Destination": "Cél",
+  "Options": "Beállítások",
+  "Force: May discard": "Kényszerítés: eldobhatja",
+  "known changes": "ismert módosítások",
+  "unknown changes": "ismeretlen módosítások",
+  "Clear": "Törlés",
+  "Include Tags": "Címkék felvétele",
+  "Set upstream/track remote branch": "Upstream beállítása/távoli ág követése",
+  "OK": "OK",
+  "none": "nincs",
+  "Upstream: {0} → {1}": "Upstream: {0} → {1}",
+  "Upstream: {0}": "Upstream: {0}"
 }

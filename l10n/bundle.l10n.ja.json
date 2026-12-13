@@ -470,5 +470,22 @@
   "{0} was updated from {1}.": "{0} は {1} から更新されました。",
   "{0}: Branch: {1}": "{0}: ブランチ: {1}",
   "{0}: Detached HEAD": "{0}: HEAD が切り離されています",
-  "{0}: Detached HEAD (Tag: {1})": "{0}: HEAD が切り離されています (タグ: {1})"
+  "{0}: Detached HEAD (Tag: {1})": "{0}: HEAD が切り離されています (タグ: {1})",
+  "Advance Push...": "高度なプッシュ...",
+  "Close": "閉じる",
+  "Ref": "参照",
+  "Local:": "ローカル:",
+  "Remote:": "リモート:",
+  "Destination": "送信先",
+  "Options": "オプション",
+  "Force: May discard": "強制: 破棄される可能性",
+  "known changes": "既知の変更",
+  "unknown changes": "不明な変更",
+  "Clear": "クリア",
+  "Include Tags": "タグを含める",
+  "Set upstream/track remote branch": "上流を設定/リモートブランチを追跡",
+  "OK": "OK",
+  "none": "なし",
+  "Upstream: {0} → {1}": "上流: {0} → {1}",
+  "Upstream: {0}": "上流: {0}"
 }

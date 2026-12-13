@@ -470,5 +470,22 @@
   "{0} was updated from {1}.": "{0} è stato aggiornato da {1}.",
   "{0}: Branch: {1}": "{0}: Filiale: {1}",
   "{0}: Detached HEAD": "{0}: HEAD scollegato",
-  "{0}: Detached HEAD (Tag: {1})": "{0}: HEAD scollegato (tag: {1})"
+  "{0}: Detached HEAD (Tag: {1})": "{0}: HEAD scollegato (tag: {1})",
+  "Advance Push...": "Push avanzato...",
+  "Close": "Chiudi",
+  "Ref": "Riferimento",
+  "Local:": "Locale:",
+  "Remote:": "Remoto:",
+  "Destination": "Destinazione",
+  "Options": "Opzioni",
+  "Force: May discard": "Forza: può scartare",
+  "known changes": "modifiche note",
+  "unknown changes": "modifiche sconosciute",
+  "Clear": "Cancella",
+  "Include Tags": "Includi tag",
+  "Set upstream/track remote branch": "Imposta upstream/traccia branch remoto",
+  "OK": "OK",
+  "none": "nessuno",
+  "Upstream: {0} → {1}": "Upstream: {0} → {1}",
+  "Upstream: {0}": "Upstream: {0}"
 }

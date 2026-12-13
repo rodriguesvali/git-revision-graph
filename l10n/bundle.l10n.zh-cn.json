@@ -470,5 +470,22 @@
   "{0} was updated from {1}.": "{0} 是从 {1} 更新而来的。",
   "{0}: Branch: {1}": "{0}： 支线：{1}",
   "{0}: Detached HEAD": "{0}：分离的 HEAD",
-  "{0}: Detached HEAD (Tag: {1})": "{0}：分离的 HEAD（标签：{1}）"
+  "{0}: Detached HEAD (Tag: {1})": "{0}：分离的 HEAD（标签：{1}）",
+  "Advance Push...": "高级推送...",
+  "Close": "关闭",
+  "Ref": "引用",
+  "Local:": "本地：",
+  "Remote:": "远程：",
+  "Destination": "目标",
+  "Options": "选项",
+  "Force: May discard": "强制：可能丢弃",
+  "known changes": "已知更改",
+  "unknown changes": "未知更改",
+  "Clear": "清除",
+  "Include Tags": "包含标签",
+  "Set upstream/track remote branch": "设置上游/跟踪远程分支",
+  "OK": "确定",
+  "none": "无",
+  "Upstream: {0} → {1}": "上游：{0} → {1}",
+  "Upstream: {0}": "上游：{0}"
 }

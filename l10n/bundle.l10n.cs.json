@@ -470,5 +470,22 @@
   "{0} was updated from {1}.": "{0} byl aktualizován z {1}.",
   "{0}: Branch: {1}": "{0}: Větev: {1}",
   "{0}: Detached HEAD": "{0}: Odpojený HEAD",
-  "{0}: Detached HEAD (Tag: {1})": "{0}: Odpojený HEAD (značka: {1})"
+  "{0}: Detached HEAD (Tag: {1})": "{0}: Odpojený HEAD (značka: {1})",
+  "Advance Push...": "Pokročilý push...",
+  "Close": "Zavřít",
+  "Ref": "Reference",
+  "Local:": "Místní:",
+  "Remote:": "Vzdálená:",
+  "Destination": "Cíl",
+  "Options": "Možnosti",
+  "Force: May discard": "Vynutit: může zahodit",
+  "known changes": "známé změny",
+  "unknown changes": "neznámé změny",
+  "Clear": "Vymazat",
+  "Include Tags": "Zahrnout značky",
+  "Set upstream/track remote branch": "Nastavit upstream/sledovat vzdálenou větev",
+  "OK": "OK",
+  "none": "žádný",
+  "Upstream: {0} → {1}": "Upstream: {0} → {1}",
+  "Upstream: {0}": "Upstream: {0}"
 }

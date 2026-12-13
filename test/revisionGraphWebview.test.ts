@@ -4783,3 +4783,20 @@ test('Advance Push reviews one branch and configured remotes, resets options and
   assert.deepEqual(menu.children.map(item => item.textContent),
     ['Advance Push...', 'Push with Force With Lease', 'Push with Force']);
 });
+
+test('Advance Push localizes the menu and the upstream preview', () => {
+  const runtime = createWebviewRuntime({ translations: {
+    'Advance Push...': 'Push avançado...',
+    'none': 'nenhum',
+    'Upstream: {0} → {1}': 'Rastreamento: {0} → {1}',
+    'Upstream: {0}': 'Rastreamento: {0}'
+  } });
+  runtime.context.handleHostMessage({ type: 'update-state', state: createReadyGraphState({
+    remoteNames: ['origin'], currentHeadUpstreamName: undefined, publishedLocalBranchNames: []
+  }) });
+  runtime.elements.get('pushMenuButton')!.listeners.click[0]({ stopPropagation() {} });
+  const menu = runtime.createdElements.find(item => item.className.includes('push-mode-menu'))!;
+  assert.equal(menu.children[0].textContent, 'Push avançado...');
+  menu.children[0].listeners.click[0]({ stopPropagation() {} });
+  assert.equal(runtime.elements.get('pushPreview')!.textContent, 'Rastreamento: nenhum → origin/main');
+});
