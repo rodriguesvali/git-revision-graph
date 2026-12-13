@@ -3,7 +3,8 @@ function createAdvancePushDialog(post: (message: RevisionGraphProtocol.MessageOf
   const form = requireRevisionGraphElement<HTMLFormElement>('advancePushForm');
   const local = requireRevisionGraphElement<HTMLInputElement>('pushLocal');
   const branch = requireRevisionGraphElement<HTMLInputElement>('pushBranch');
-  const branches = requireRevisionGraphElement<HTMLDataListElement>('pushBranches');
+  const branches = requireRevisionGraphElement<HTMLDivElement>('pushBranches');
+  const toggle = requireRevisionGraphElement<HTMLButtonElement>('pushBranchToggle');
   const remote = requireRevisionGraphElement<HTMLSelectElement>('pushRemote');
   const known = requireRevisionGraphElement<HTMLInputElement>('pushKnown');
   const unknown = requireRevisionGraphElement<HTMLInputElement>('pushUnknown');
@@ -13,7 +14,8 @@ function createAdvancePushDialog(post: (message: RevisionGraphProtocol.MessageOf
   const preview = requireRevisionGraphElement<HTMLOutputElement>('pushPreview');
   let source: RevisionGraphWebviewHostReference | undefined;
   let upstream: string | undefined;
-  let references: readonly RevisionGraphWebviewHostReference[] = [];
+  let references: readonly string[] = [];
+  const combobox = createRemoteBranchCombobox(branch, branches, toggle, updatePreview);
 
   function option(name: string): HTMLOptionElement {
     const element = document.createElement('option');
@@ -32,10 +34,7 @@ function createAdvancePushDialog(post: (message: RevisionGraphProtocol.MessageOf
   }
 
   function updateBranches(): void {
-    const prefix = remote.value + '/';
-    branches.replaceChildren(...references
-      .filter(ref => ref.kind === 'remote' && ref.name.startsWith(prefix) && ref.name !== prefix + 'HEAD')
-      .map(ref => option(ref.name.slice(prefix.length))));
+    combobox.setOptions(remote.value, references);
     updatePreview();
   }
 
@@ -43,7 +42,7 @@ function createAdvancePushDialog(post: (message: RevisionGraphProtocol.MessageOf
     if (!state?.remoteNames?.length || state.loading || dialog.open) return;
     source = state.references.find(ref => ref.kind === 'head' && ref.name === state.currentHeadName);
     if (!source) return;
-    references = state.references;
+    references = state.remoteBranches ?? state.references.filter(ref => ref.kind === 'remote').map(ref => ref.name);
     upstream = state.currentHeadUpstreamName;
     remote.replaceChildren(...state.remoteNames.map(option));
     remote.value = state.remoteNames.find(name => upstream?.startsWith(name + '/'))
@@ -58,6 +57,7 @@ function createAdvancePushDialog(post: (message: RevisionGraphProtocol.MessageOf
   }
 
   function close(): void {
+    combobox.close();
     source = undefined;
     references = [];
     if (dialog.open) dialog.close();

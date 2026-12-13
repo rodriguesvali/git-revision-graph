@@ -8,10 +8,12 @@ export function renderAdvancePushDialog(html: (text: string) => string): string 
       <fieldset>
         <legend>${html('Ref')}</legend>
         <label class="push-field">${html('Local:')}<input id="pushLocal" readonly /></label>
-        <label class="push-field">${html('Remote:')}
-          <input id="pushBranch" list="pushBranches" required pattern="\\S+" maxlength="8192" spellcheck="false" autocomplete="off" autofocus />
-        </label>
-        <datalist id="pushBranches"></datalist>
+        <div class="push-field remote-branch-field"><label for="pushBranch">${html('Remote:')}</label>
+          <div class="remote-branch-control"><input id="pushBranch" required pattern="\\S+" maxlength="8192" spellcheck="false" autocomplete="off" autofocus
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pushBranches" />
+            <button type="button" id="pushBranchToggle" class="remote-branch-toggle" tabindex="-1" aria-label="${html('Remote:')}" aria-expanded="false" aria-controls="pushBranches">▾</button>
+            <div id="pushBranches" class="remote-branch-list" role="listbox" hidden></div></div>
+        </div>
       </fieldset>
       <fieldset>
         <legend>${html('Destination')}</legend>
@@ -79,6 +81,18 @@ export function renderAdvancePushStyles(): string {
       color: var(--vscode-input-foreground, var(--text));
       border: 1px solid var(--vscode-input-border, var(--border));
     }
+    .remote-branch-field { display: grid; align-items: center; gap: 7px; margin-top: 8px; }
+    .remote-branch-control { display: flex; min-width: 0; position: relative; }
+    #advancePush .remote-branch-control input { flex: 1; min-width: 0; padding-right: 32px; }
+    .remote-branch-control .remote-branch-toggle { position: absolute; right: 0; top: 0; height: 27px; width: 28px;
+      padding: 0; border: 0; background: transparent; color: var(--vscode-input-foreground, var(--text)); }
+    .remote-branch-list { position: absolute; top: 100%; left: 0; right: 0; z-index: 2;
+      max-height: 180px; overflow-y: auto; background: var(--vscode-dropdown-background, var(--panel));
+      color: var(--vscode-dropdown-foreground, var(--text)); border: 1px solid var(--vscode-focusBorder); }
+    .remote-branch-list[hidden] { display: none; }
+    .remote-branch-option { padding: 4px 8px; cursor: pointer; overflow-wrap: anywhere; }
+    .remote-branch-option[aria-selected="true"] { background: var(--vscode-list-activeSelectionBackground);
+      color: var(--vscode-list-activeSelectionForeground); }
     #advancePush .push-field input[readonly] { background: var(--panel-strong); }
     #advancePush .push-force { flex-wrap: wrap; gap: 6px 16px; min-height: 22px; }
     #advancePush .push-force label { margin: 0; }

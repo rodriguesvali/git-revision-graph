@@ -4277,7 +4277,7 @@ function createWebviewRuntime(options: { deferFrames?: boolean; translations?: R
     'pullButton',
     'pushButton',
     'advancedPull', 'advancedPullForm', 'advancedPullClose', 'pullRemote', 'pullBranch', 'pullBranches', 'pullBranchToggle', 'pullTags', 'pullTagsState', 'pullPrune', 'pullCancel', 'pullMenuButton',
-    'advancePush', 'advancePushForm', 'pushLocal', 'pushBranch', 'pushBranches', 'pushRemote',
+    'advancePush', 'advancePushForm', 'pushLocal', 'pushBranch', 'pushBranches', 'pushBranchToggle', 'pushRemote',
     'pushKnown', 'pushUnknown', 'pushClear', 'pushTags', 'pushTrack', 'pushPreview', 'pushCancel', 'advancePushClose',
     'pushMenuButton',
     'syncButton',
@@ -4814,7 +4814,7 @@ test('Advanced Pull cycles tag selection and submits the selected remote branch'
   assert.deepEqual(get('pullBranches').children.map(item => item.textContent), ['base', 'hidden']);
   assert.equal(get('pullBranch').getAttribute('aria-expanded'), 'true');
   get('pullBranch').listeners.keydown[0]({ key: 'ArrowDown', preventDefault() {}, stopPropagation() {} });
-  assert.equal(get('pullBranch').getAttribute('aria-activedescendant'), 'pullBranchOption0');
+  assert.equal(get('pullBranch').getAttribute('aria-activedescendant'), 'pullBranchesOption0');
   assert.equal(get('pullTagsState').textContent, '(Default: Git configuration)');
   get('pullTags').listeners.click[0]();
   assert.equal(get('pullTagsState').textContent, '(All tags)');
@@ -4834,4 +4834,38 @@ test('Advanced Pull cycles tag selection and submits the selected remote branch'
   get('advancedPullForm').listeners.submit[0]({ preventDefault() {} });
   assert.deepEqual(runtime.postedMessages.at(-1), { type: 'advanced-pull', localBranch: 'main', commitHash: 'head1',
     remote: 'lab', remoteBranch: 'feature/new', tags: 'all', prune: true, origin: createReadyGraphState().messageOrigin });
+});
+
+test('Advance Push and Advanced Pull share remote branch choices and editable keyboard navigation', () => {
+  const runtime = createWebviewRuntime();
+  const get = (id: string) => runtime.elements.get(id)!;
+  runtime.context.handleHostMessage({ type: 'update-state', state: createReadyGraphState({
+    remoteNames: ['origin', 'lab'], remoteBranches: ['origin/main', 'origin/review', 'lab/other', 'lab/HEAD'],
+    currentHeadUpstreamName: 'origin/main', publishedLocalBranchNames: ['main']
+  }) });
+  get('pullMenuButton').listeners.click[0]();
+  get('pullBranchToggle').listeners.click[0]();
+  const pullOptions = get('pullBranches').children.map(item => item.textContent);
+  get('pullCancel').listeners.click[0]();
+  get('pushMenuButton').listeners.click[0]({ stopPropagation() {} });
+  const menu = runtime.createdElements.find(item => item.className.includes('push-mode-menu'))!;
+  menu.children[0].listeners.click[0]({ stopPropagation() {} });
+  get('pushBranchToggle').listeners.click[0]();
+  assert.deepEqual(get('pushBranches').children.map(item => item.textContent), pullOptions);
+  assert.deepEqual(pullOptions, ['main', 'review']);
+  get('pushBranch').value = 'rev';
+  get('pushBranch').listeners.input[0]();
+  assert.deepEqual(get('pushBranches').children.map(item => item.textContent), ['review']);
+  const event = (key: string) => ({ key, preventDefault() {}, stopPropagation() {} });
+  get('pushBranch').listeners.keydown[0](event('ArrowDown'));
+  get('pushBranch').listeners.keydown[0](event('Enter'));
+  assert.equal(get('pushBranch').value, 'review');
+  assert.equal(get('pushPreview').textContent, 'Upstream: origin/main → origin/review');
+  get('pushRemote').value = 'lab'; get('pushRemote').listeners.change[0]();
+  get('pushBranchToggle').listeners.click[0]();
+  assert.deepEqual(get('pushBranches').children.map(item => item.textContent), ['other']);
+  get('pushBranch').value = 'custom/name'; get('pushBranch').listeners.input[0]();
+  assert.equal(get('pushBranches').hidden, true);
+  get('advancePushForm').listeners.submit[0]({ preventDefault() {} });
+  assert.equal(runtime.postedMessages.at(-1).remoteBranch, 'custom/name');
 });
