@@ -289,6 +289,7 @@ export function renderRevisionGraphShellHtml(assets: RevisionGraphWebviewAssets 
           aria-label="${html('Pull current branch')}"
         >${renderToolbarIcon('repo-pull')}</button><button id="pullMenuButton" class="toolbar-button icon-only split-menu"
           type="button" title="${html('Advanced Pull...')}" aria-label="${html('Advanced Pull...')}"
+          aria-haspopup="menu" aria-expanded="false" aria-controls="pullModeMenu"
         >${renderToolbarIcon('chevron-down')}</button></span>
         <span class="toolbar-split-button" role="group" aria-label="${html('Push actions')}">
           <button

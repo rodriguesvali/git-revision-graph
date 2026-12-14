@@ -829,7 +829,7 @@
         remoteActionState.canAdvancePush
       );
       pullMenuButton.disabled = toolbarBusy || !remoteActionState.canAdvancePush;
-      if (pullMenuButton.disabled) advancedPullDialog.close();
+      if (pullMenuButton.disabled) { pullModeMenu.close(); advancedPullDialog.close(); }
       if (toolbarBusy || pushMenuButton.disabled) closePushModeMenu();
       if (toolbarBusy || !remoteActionState.canAdvancePush) advancePushDialog.close();
       syncRevisionGraphWebviewViewOptionsToolbarUi(

@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## 1.9.0 — Unreleased
 
+- Aligned the Pull and Push dropdown menus so their advanced dialogs open from named menu items.
+
 - Consolidated force push options in **Advance Push...**.
 
 - Added **Advanced Pull...** with remote, branch, tag and prune options.

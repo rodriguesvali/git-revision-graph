@@ -50,3 +50,42 @@ function createAdvancedPullDialog(post: (message: RevisionGraphProtocol.MessageO
   });
   return { show, close };
 }
+
+function createAdvancedPullMenu(button: HTMLButtonElement, closeOtherMenus: () => void, showDialog: () => void) {
+  let menu: HTMLDivElement | undefined;
+  function close(): void {
+    if (menu) menu.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+  }
+  function toggle(): void {
+    if (button.disabled) return;
+    if (menu && !menu.hidden) { close(); return; }
+    closeOtherMenus();
+    if (!menu) {
+      menu = document.createElement('div');
+      menu.id = 'pullModeMenu';
+      menu.className = 'reload-cache-menu pull-mode-menu';
+      menu.setAttribute('role', 'menu');
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'reload-cache-menu-button';
+      item.textContent = graphText('Advanced Pull...');
+      item.setAttribute('role', 'menuitem');
+      item.addEventListener('click', event => { event.stopPropagation(); close(); button.focus(); showDialog(); });
+      menu.appendChild(item);
+      document.body.appendChild(menu);
+    }
+    menu.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    const buttonRect = button.getBoundingClientRect();
+    const menuRect = menu.getBoundingClientRect();
+    const viewportWidth = window.innerWidth || document.documentElement.clientWidth || 0;
+    const leftLimit = Math.max(8, viewportWidth - menuRect.width - 8);
+    menu.style.left = Math.min(Math.max(8, buttonRect.left), leftLimit) + 'px';
+    menu.style.top = Math.max(8, buttonRect.bottom + 6) + 'px';
+    menu.querySelector('button')?.focus();
+  }
+  return { toggle, close, closeUnlessContains: (target: Node | null) => {
+    if (menu && !menu.hidden && !menu.contains(target) && !button.contains(target)) close();
+  } };
+}

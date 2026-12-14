@@ -154,6 +154,9 @@ const VIEWPORT_PADDING_LEFT = 18;
     let virtualEdgeIndex = createEmptyRevisionGraphWebviewVirtualIndex<RevisionGraphWebviewLegacyEdge>();
     let reloadCacheMenu: HTMLDivElement | null = null;
     let pushModeMenu: HTMLDivElement | null = null;
+    const pullModeMenu = createAdvancedPullMenu(pullMenuButton, () => {
+      closeReloadCacheMenu(); closePushModeMenu();
+    }, () => advancedPullDialog.show(currentState));
     window.addEventListener('message', (event) => {
       if (isRevisionGraphWebviewHostMessage(event.data)) {
         handleHostMessage(event.data);
@@ -186,7 +189,10 @@ const VIEWPORT_PADDING_LEFT = 18;
         vscode.postMessage(createRevisionGraphPullCurrentHeadMessage());
       });
     }
-    pullMenuButton.addEventListener('click', () => { if (!pullMenuButton.disabled) advancedPullDialog.show(currentState); });
+    pullMenuButton.addEventListener('click', (event) => {
+      event.stopPropagation();
+      pullModeMenu.toggle();
+    });
     if (pushButton) {
       pushButton.addEventListener('click', () => {
         runRevisionGraphWebviewPrimaryPushAction(getCurrentHeadRemoteActionState(), toolbarBusy || pushButton.disabled, postPublishBranch, pushCurrentHead);
@@ -456,6 +462,7 @@ const VIEWPORT_PADDING_LEFT = 18;
       ) {
         closeReloadCacheMenu();
       }
+      pullModeMenu.closeUnlessContains(target);
       if (
         pushModeMenu &&
         !pushModeMenu.hidden &&
@@ -468,6 +475,7 @@ const VIEWPORT_PADDING_LEFT = 18;
     });
     window.addEventListener('blur', closeReloadCacheMenu);
     window.addEventListener('blur', closePushModeMenu);
+    window.addEventListener('blur', pullModeMenu.close);
     window.addEventListener('keydown', (event) => {
       const isSearchInputFocused = document.activeElement === searchInput;
       if (handleRevisionGraphSearchKeyboardEvent(event, {
@@ -502,6 +510,7 @@ const VIEWPORT_PADDING_LEFT = 18;
         closeViewOptionsMenu();
         closeReloadCacheMenu();
         closePushModeMenu();
+        pullModeMenu.close();
         if (endNodeDrag(false)) {
           applyNodeLayout(false);
         }
@@ -542,6 +551,7 @@ const VIEWPORT_PADDING_LEFT = 18;
         return;
       }
       closePushModeMenu();
+      pullModeMenu.close();
       if (!reloadCacheMenu) {
         reloadCacheMenu = document.createElement('div');
         reloadCacheMenu.id = 'reloadCacheMenu';
@@ -595,6 +605,7 @@ const VIEWPORT_PADDING_LEFT = 18;
         return;
       }
       closeReloadCacheMenu();
+      pullModeMenu.close();
       if (!pushModeMenu) {
         const menu = document.createElement('div');
         pushModeMenu = menu;
@@ -795,6 +806,7 @@ const VIEWPORT_PADDING_LEFT = 18;
       closeContextMenu();
 
       advancedPullDialog.close();
+      pullModeMenu.close();
       advancePushDialog.close();
       closePushModeMenu();
       bisectDialog.setRepository(nextState.repositoryPath);

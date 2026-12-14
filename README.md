@@ -209,7 +209,7 @@ Overwriting the checked-out branch from a remote requires a clean workspace befo
 
 ### Advanced Pull...
 
-Use the arrow beside Pull to choose a configured remote and an existing or
+Use the arrow beside Pull and select **Advanced Pull...** to choose a configured remote and an existing or
 new remote branch name. Tags cycles through the Git configuration, all tags,
 and no automatic tags. Select Prune to remove stale remote-tracking references
 before the pull. Fetching and pruning may succeed even when the later merge fails.

@@ -1,5 +1,11 @@
 # Advanced Pull
 
+The Pull split-button arrow opens a menu containing **Advanced Pull...**,
+matching Push. Selecting the menu item opens the dialog; the main button
+continues to run the normal Pull. Menus close on dismissal, state changes or
+when the action becomes unavailable. Verify both split buttons and menu
+dismissal in the Extension Development Host.
+
 The graph toolbar offers Advanced Pull beside the existing Pull action. The
 selected repository and checked-out branch remain the operation's target.
 The dialog lists configured remotes and known remote branches, and accepts a

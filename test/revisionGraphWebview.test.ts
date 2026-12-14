@@ -4807,7 +4807,13 @@ test('Advanced Pull cycles tag selection and submits the selected remote branch'
   const get = (id: string) => runtime.elements.get(id)!;
   runtime.context.handleHostMessage({ type: 'update-state', state: createReadyGraphState({ remoteNames: ['origin', 'lab'], remoteBranches: ['origin/base', 'origin/hidden', 'lab/topic'],
     currentHeadUpstreamName: 'origin/base', publishedLocalBranchNames: [] }) });
-  get('pullMenuButton').listeners.click[0]();
+  get('pullMenuButton').listeners.click[0]({ stopPropagation() {} });
+  const pullMenu = runtime.createdElements.find(item => item.className.includes('pull-mode-menu'))!;
+  assert.deepEqual(pullMenu.children.map(item => item.textContent), ['Advanced Pull...']);
+  assert.equal(get('advancedPull').open, false);
+  assert.equal(get('pullMenuButton').getAttribute('aria-expanded'), 'true');
+  pullMenu.children[0].listeners.click[0]({ stopPropagation() {} });
+  assert.equal(get('pullMenuButton').getAttribute('aria-expanded'), 'false');
   assert.equal(get('advancedPull').open, true);
   assert.equal(get('pullBranch').value, 'base');
   get('pullBranchToggle').listeners.click[0]();
@@ -4843,7 +4849,9 @@ test('Advance Push and Advanced Pull share remote branch choices and editable ke
     remoteNames: ['origin', 'lab'], remoteBranches: ['origin/main', 'origin/review', 'lab/other', 'lab/HEAD'],
     currentHeadUpstreamName: 'origin/main', publishedLocalBranchNames: ['main']
   }) });
-  get('pullMenuButton').listeners.click[0]();
+  get('pullMenuButton').listeners.click[0]({ stopPropagation() {} });
+  runtime.createdElements.find(item => item.className.includes('pull-mode-menu'))!
+    .children[0].listeners.click[0]({ stopPropagation() {} });
   get('pullBranchToggle').listeners.click[0]();
   const pullOptions = get('pullBranches').children.map(item => item.textContent);
   get('pullCancel').listeners.click[0]();

@@ -20,6 +20,9 @@ proposed workflow and acceptance criteria.
 
 Advanced Pull adds a toolbar dialog and a guarded remote fetch and pull. Multi-root, authentication and conflict smoke checks remain open.
 
+The Pull and Push arrows both expose named advanced actions in menus. Manual
+Extension Development Host verification of menu selection and dismissal remains open.
+
 Force push options are consolidated within Advance Push.
 
 Advance Push adds a graph menu item and modal to the existing webview bundle.
