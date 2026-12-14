@@ -335,3 +335,17 @@ test('Advanced Pull rejects stale branches, remotes, and malformed tag choices',
   }
   assert.deepEqual(received, [request]);
 });
+
+test('Fetch validates options and only allows configured remotes for the rendered repository', async () => {
+  const dispatcher = new RevisionGraphMessageDispatcher();
+  const state = dispatcher.bindState({ ...createReadyRevisionGraphState(), currentHeadName: undefined, remoteNames: ['lab'] });
+  const request = { type: 'fetch-selected', remote: 'lab', remoteBranch: undefined, tags: 'default', prune: true };
+  const received: RevisionGraphMessage[] = [];
+  for (const override of [{ origin: undefined }, { remote: 'other' }, { tags: 'bad' }, { prune: 'true' }, { remoteBranch: '' }, {}]) {
+    await dispatcher.dispatch({ ...request, origin: state.messageOrigin, ...override }, {
+      currentState: state, currentRepositoryPath: state.repositoryPath,
+      async handleMessage(message) { received.push(message); }
+    });
+  }
+  assert.deepEqual(received, [request]);
+});

@@ -3,7 +3,7 @@ const VIEWPORT_PADDING_RIGHT = 0;
 const VIEWPORT_PADDING_BOTTOM = 18;
 const VIEWPORT_PADDING_LEFT = 18;
     const vscode = acquireRevisionGraphWebviewApi(function getRenderedState() { return currentState; });
-    const advancedPullDialog = createAdvancedPullDialog(vscode.postMessage.bind(vscode));
+    const advancedPullDialog = createAdvancedPullDialog(vscode.postMessage.bind(vscode)); const fetchDialog = createFetchDialog(vscode.postMessage.bind(vscode));
     const advancePushDialog = createAdvancePushDialog(vscode.postMessage.bind(vscode));
     const bisectDialog = createBisectDialog(vscode.postMessage.bind(vscode));
     const bisectMarkerViewport = createRevisionGraphBisectMarkerViewport();
@@ -181,7 +181,7 @@ const VIEWPORT_PADDING_LEFT = 18;
     }
     if (fetchAllButton) {
       fetchAllButton.addEventListener('click', () => {
-        vscode.postMessage(createRevisionGraphFetchCurrentRepositoryMessage());
+        if (currentState?.remoteNames?.length) fetchDialog.show(currentState); else vscode.postMessage(createRevisionGraphFetchCurrentRepositoryMessage());
       });
     }
     if (pullButton) {
@@ -805,7 +805,7 @@ const VIEWPORT_PADDING_LEFT = 18;
     ) {
       closeContextMenu();
 
-      advancedPullDialog.close();
+      advancedPullDialog.close(); fetchDialog.close();
       pullModeMenu.close();
       advancePushDialog.close();
       closePushModeMenu();

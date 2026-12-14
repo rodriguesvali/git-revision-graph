@@ -483,6 +483,8 @@
   "Upstream: {0}": "上流: {0}",
   "Advanced Pull...": "高度なプル...",
   "Remote": "リモート",
+  "Fetch...": "フェッチ...",
+  "All branches": "すべてのブランチ",
   "Remote Branch:": "リモートブランチ:",
   "Tags": "タグ",
   "Prune": "不要な参照を削除",

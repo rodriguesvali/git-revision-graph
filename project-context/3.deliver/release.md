@@ -20,6 +20,10 @@ proposed workflow and acceptance criteria.
 
 Advanced Pull adds a toolbar dialog and a guarded remote fetch and pull. Multi-root, authentication and conflict smoke checks remain open.
 
+Fetch uses a separate dialog with configured remote, all or one branch, tags
+and prune. Manual Extension Development Host verification remains open for
+detached HEAD, multiple remotes, authentication and graph refresh.
+
 The Pull and Push arrows both expose named advanced actions in menus. Manual
 Extension Development Host verification of menu selection and dismissal remains open.
 

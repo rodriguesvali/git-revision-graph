@@ -84,7 +84,7 @@ test('Advance Push dialog and its dynamic labels are available in every supporte
   const keys = ['Advance Push...', 'Close', 'Ref', 'Local:', 'Remote:', 'Destination', 'Options',
     'Force: May discard', 'known changes', 'unknown changes', 'Clear', 'Include Tags',
     'Set upstream/track remote branch', 'OK', 'Cancel', 'none', 'Upstream: {0} → {1}', 'Upstream: {0}',
-    'Local branch {0} tracks {1}. The branch names differ; review the destination before pushing.'];
+    'Local branch {0} tracks {1}. The branch names differ; review the destination before pushing.', 'Fetch...', 'All branches'];
   for (const locale of translatedLocales) {
     const messages = readCatalog(`l10n/bundle.l10n.${locale}.json`);
     for (const key of keys) assert.ok(messages[key]?.trim(), `${locale}: ${key}`);

@@ -31,6 +31,7 @@ const REVISION_GRAPH_MESSAGE_AUTHORIZATION_POLICIES: RevisionGraphMessageAuthori
   refresh: { repositoryScoped: false, isAllowed: allowRevisionGraphMessage },
   'refresh-with-empty-cache': { repositoryScoped: false, isAllowed: allowRevisionGraphMessage },
   'fetch-current-repository': { repositoryScoped: true, isAllowed: allowRevisionGraphMessage },
+  'fetch-selected': { repositoryScoped: true, isAllowed: (message, state) => state.viewMode === 'ready' && state.remoteNames?.includes(message.remote) === true },
   'choose-repository': { repositoryScoped: false, isAllowed: allowRevisionGraphMessage },
   'abort-merge': { repositoryScoped: true, isAllowed: authorizeAbortMerge },
   'set-projection-options': { repositoryScoped: false, isAllowed: allowRevisionGraphMessage },

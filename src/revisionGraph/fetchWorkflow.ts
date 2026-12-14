@@ -6,6 +6,7 @@ import { Repository } from '../git';
 import { RefActionProgress, RefActionUi } from '../refActions/types';
 import { RevisionGraphRefreshRequestLike } from '../revisionGraphRefresh';
 import { isAbortError } from '../errors';
+import { validateGitBranchName } from '../refActions/branchValidation';
 import {
   buildRevisionGraphFetchArgs,
   buildRevisionGraphFetchOptions,
@@ -32,7 +33,8 @@ export interface RevisionGraphFetchWorkflowHost {
 
 export async function runRevisionGraphFetchWorkflow(
   repository: Repository | undefined,
-  host: RevisionGraphFetchWorkflowHost
+  host: RevisionGraphFetchWorkflowHost,
+  request?: RevisionGraphProtocol.MessageOf<'fetch-selected'>
 ): Promise<void> {
   if (!repository) {
     host.ui.showInformationMessage('Choose a repository before fetching from the revision graph.');
@@ -40,7 +42,12 @@ export async function runRevisionGraphFetchWorkflow(
     return;
   }
 
-  const selectedOptions = await pickFetchOptions();
+  if (request && (!repository.state.remotes.some(remote => remote.name === request.remote)
+    || request.remote.startsWith('-') || (request.remoteBranch && (request.remoteBranch === 'HEAD' || validateGitBranchName(request.remoteBranch))))) {
+    await host.ui.showErrorMessage('Choose a configured remote and a valid remote branch.');
+    return;
+  }
+  const selectedOptions = request ? [ ...(request.prune ? ['prune' as const] : []), ...(request.tags === 'all' ? ['tags' as const] : []) ] : await pickFetchOptions();
   if (!selectedOptions) {
     host.postCurrentState();
     return;
@@ -53,7 +60,13 @@ export async function runRevisionGraphFetchWorkflow(
 
   try {
     await host.progress.run('Fetching remotes...', 'subtle', async () => {
-      if (shouldUseGitCliForRevisionGraphFetch(selectedOptions)) {
+      if (request && request.tags !== 'default') {
+        const args = ['fetch', request.prune ? '--prune' : '--no-prune', request.tags === 'all' ? '--tags' : '--no-tags', '--', request.remote];
+        if (request.remoteBranch) args.push(`refs/heads/${request.remoteBranch}`);
+        await execGitWithResult(repository.rootUri.fsPath, args, { maxOutputBytes: FETCH_WITH_TAGS_MAX_OUTPUT_BYTES, timeoutMs: FETCH_WITH_TAGS_TIMEOUT_MS, signal: host.signal });
+      } else if (request) {
+        await repository.fetch({ remote: request.remote, ref: request.remoteBranch ? `refs/heads/${request.remoteBranch}` : undefined, prune: request.prune });
+      } else if (shouldUseGitCliForRevisionGraphFetch(selectedOptions)) {
         await execGitWithResult(
           repository.rootUri.fsPath,
           buildRevisionGraphFetchArgs(selectedOptions),

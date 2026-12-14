@@ -59,6 +59,21 @@ test('Fetch cancels its prepared refresh and restores state when Git fails', asy
   ]);
 });
 
+test('Fetch uses the selected remote and optional branch without needing a local HEAD', async (t) => {
+  installVscodeQuickPickMock(t, undefined);
+  const { runRevisionGraphFetchWorkflow } = loadFetchWorkflow();
+  const repository = createRepository({ root: '/workspace/repo', remotes: [{ name: 'origin', isReadOnly: false }] });
+  const host = createHost([], { intent: 'full-rebuild' }, []);
+  await runRevisionGraphFetchWorkflow(repository, host, { type: 'fetch-selected', remote: 'origin', tags: 'default', prune: true });
+  await runRevisionGraphFetchWorkflow(repository, host, { type: 'fetch-selected', remote: 'origin', remoteBranch: 'feature/topic', tags: 'default', prune: false });
+  assert.deepEqual(repository.calls.fetch, [
+    { remote: 'origin', ref: undefined, prune: true },
+    { remote: 'origin', ref: 'refs/heads/feature/topic', prune: false }
+  ]);
+  await runRevisionGraphFetchWorkflow(repository, host, { type: 'fetch-selected', remote: 'other', tags: 'default', prune: true });
+  assert.equal(repository.calls.fetch.length, 2);
+});
+
 function createHost(
   events: string[],
   request: RevisionGraphRefreshRequest,

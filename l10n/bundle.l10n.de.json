@@ -483,6 +483,8 @@
   "Upstream: {0}": "Upstream: {0}",
   "Advanced Pull...": "Erweiterter Pull...",
   "Remote": "Remote",
+  "Fetch...": "Abrufen…",
+  "All branches": "Alle Branches",
   "Remote Branch:": "Remote-Branch:",
   "Tags": "Tags",
   "Prune": "Prune",

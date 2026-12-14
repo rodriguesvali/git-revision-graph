@@ -214,6 +214,13 @@ new remote branch name. Tags cycles through the Git configuration, all tags,
 and no automatic tags. Select Prune to remove stale remote-tracking references
 before the pull. Fetching and pruning may succeed even when the later merge fails.
 
+### Fetch...
+
+The Fetch button opens a dialog to choose a configured remote, all branches or
+one remote branch, tag behavior and pruning. All branches and prune are selected
+initially; tags follow the Git configuration. Fetch updates remote references
+without merging them into the current branch, including when HEAD is detached.
+
 ### Advance Push...
 
 Open the arrow beside **Push** or **Publish Branch to Remote** and select

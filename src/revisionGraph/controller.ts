@@ -278,7 +278,7 @@ export class RevisionGraphController implements vscode.Disposable {
         void this.descendantFocusPersistence.save(this.currentRepository?.rootUri.fsPath, options.descendantFocus);
       },
       refresh: (request) => this.refresh(request),
-      runFetchCurrentRepository: () => this.runFetchCurrentRepository(),
+      runFetchCurrentRepository: request => this.runFetchCurrentRepository(request),
       postHostMessage: (message) => this.postHostMessage(message),
       postCurrentState: () => this.postCurrentState(),
       previewFlowForm: (message) => this.flowGovernanceWorkflow.previewForm(message),
@@ -563,7 +563,7 @@ export class RevisionGraphController implements vscode.Disposable {
     return resolveConfiguredGraphLimitPolicy(this.limitPolicy);
   }
 
-  private async runFetchCurrentRepository(): Promise<void> {
+  private async runFetchCurrentRepository(request?: RevisionGraphProtocol.MessageOf<'fetch-selected'>): Promise<void> {
     const repository = this.currentRepository;
     if (!repository) {
       await runRevisionGraphFetchWorkflow(undefined, this.createFetchWorkflowHost());
@@ -573,7 +573,7 @@ export class RevisionGraphController implements vscode.Disposable {
     const outcome = await this.mutationCoordinator.run(repository.rootUri.fsPath, (lease) =>
       runRevisionGraphFetchWorkflow(
         createMutationGuardedRepository(repository, lease),
-        this.createFetchWorkflowHost(() => lease.assertCurrent(), lease.signal)
+        this.createFetchWorkflowHost(() => lease.assertCurrent(), lease.signal), request
       )
     );
     if (outcome.status === 'rejected') {

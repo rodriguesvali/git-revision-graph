@@ -531,7 +531,7 @@ test('reloads the graph from the webview toolbar', () => {
   assert.match(html, /reloadMenuButton\.setAttribute\('aria-expanded', 'false'\);/);
   assert.match(html, /const buttonRect = reloadMenuButton\.getBoundingClientRect\(\);/);
   assert.match(html, /\.reload-cache-menu/);
-  assert.match(html, /fetchAllButton\.addEventListener\('click', \(\) => \{\s*vscode\.postMessage\(createRevisionGraphFetchCurrentRepositoryMessage\(\)\);/s);
+  assert.match(html, /fetchAllButton\.addEventListener\('click', \(\) => \{\s*if \(currentState\?\.remoteNames\?\.length\)\s*fetchDialog\.show\(currentState\);/s);
   assert.doesNotMatch(html, /postMessageWithLoading\(\{ type: 'fetch-current-repository' \}/);
   assert.match(
     html,
@@ -4303,6 +4303,7 @@ function createWebviewRuntime(options: { deferFrames?: boolean; translations?: R
     'reloadButton',
     'reloadMenuButton',
     'fetchAllButton',
+    'fetchDialog', 'fetchForm', 'fetchClose', 'fetchRemote', 'fetchAllBranches', 'fetchBranch', 'fetchBranches', 'fetchBranchToggle', 'fetchTags', 'fetchTagsState', 'fetchPrune', 'fetchCancel',
     'pullButton',
     'pushButton',
     'advancedPull', 'advancedPullForm', 'advancedPullClose', 'pullRemote', 'pullBranch', 'pullBranches', 'pullBranchToggle', 'pullTags', 'pullTagsState', 'pullPrune', 'pullCancel', 'pullMenuButton',
@@ -4858,6 +4859,36 @@ test('primary Push reviews a mismatched upstream without sending a push', () => 
   get('pushBranch').value = 'base';
   get('advancePushForm').listeners.submit[0]({ preventDefault() {} });
   assert.equal(runtime.postedMessages.at(-1).remoteBranch, 'base');
+});
+
+test('Fetch selects all branches by default and supports a specific branch without a local HEAD', () => {
+  const runtime = createWebviewRuntime();
+  const get = (id: string) => runtime.elements.get(id)!;
+  const state = createReadyGraphState({ currentHeadName: undefined, currentHeadUpstreamName: undefined,
+    references: [], remoteNames: ['origin', 'lab'], remoteBranches: ['origin/main', 'origin/topic', 'lab/other'] });
+  runtime.context.handleHostMessage({ type: 'update-state', state });
+  const count = runtime.postedMessages.length;
+  get('fetchAllButton').listeners.click[0]();
+  assert.equal(get('fetchDialog').open, true);
+  assert.equal(get('fetchAllBranches').checked, true);
+  assert.equal(get('fetchBranch').disabled, true);
+  assert.equal(get('fetchPrune').checked, true);
+  get('fetchCancel').listeners.click[0]();
+  assert.equal(runtime.postedMessages.length, count);
+  get('fetchAllButton').listeners.click[0]();
+  get('fetchForm').listeners.submit[0]({ preventDefault() {} });
+  assert.deepEqual(runtime.postedMessages.at(-1), { type: 'fetch-selected', remote: 'origin', remoteBranch: undefined,
+    tags: 'default', prune: true, origin: state.messageOrigin });
+  get('fetchAllButton').listeners.click[0]();
+  get('fetchAllBranches').checked = false; get('fetchAllBranches').listeners.change[0]();
+  get('fetchBranchToggle').listeners.click[0]();
+  assert.deepEqual(get('fetchBranches').children.map(item => item.textContent), ['main', 'topic']);
+  get('fetchBranches').children[1].listeners.click[0]();
+  get('fetchTags').listeners.click[0]();
+  get('fetchPrune').checked = false;
+  get('fetchForm').listeners.submit[0]({ preventDefault() {} });
+  assert.deepEqual(runtime.postedMessages.at(-1), { type: 'fetch-selected', remote: 'origin', remoteBranch: 'topic',
+    tags: 'all', prune: false, origin: state.messageOrigin });
 });
 
 test('Advanced Pull cycles tag selection and submits the selected remote branch', () => {

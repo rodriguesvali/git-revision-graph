@@ -483,6 +483,8 @@
   "Upstream: {0}": "업스트림: {0}",
   "Advanced Pull...": "고급 풀...",
   "Remote": "원격",
+  "Fetch...": "가져오기...",
+  "All branches": "모든 브랜치",
   "Remote Branch:": "원격 브랜치:",
   "Tags": "태그",
   "Prune": "가지치기",

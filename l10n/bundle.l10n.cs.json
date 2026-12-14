@@ -483,6 +483,8 @@
   "Upstream: {0}": "Upstream: {0}",
   "Advanced Pull...": "Pokročilý pull...",
   "Remote": "Vzdálený repozitář",
+  "Fetch...": "Načíst…",
+  "All branches": "Všechny větve",
   "Remote Branch:": "Vzdálená větev:",
   "Tags": "Značky",
   "Prune": "Prune",

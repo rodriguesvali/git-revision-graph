@@ -39,7 +39,7 @@ export interface RevisionGraphMessageHandlerHost
     commitHash: string
   ): Promise<RevisionGraphCommitShortStat | undefined>;
   openCommitOnRemote(repository: Repository, commitHash: string): Promise<void>;
-  runFetchCurrentRepository(): Promise<void>;
+  runFetchCurrentRepository(request?: RevisionGraphProtocol.MessageOf<'fetch-selected'>): Promise<void>;
   postCurrentState(): void;
   previewFlowForm(message: RevisionGraphProtocol.MessageOf<'preview-flow-form'>): Promise<void>;
   submitFlowForm(message: RevisionGraphProtocol.MessageOf<'submit-flow-form'>): Promise<void>;
@@ -116,6 +116,7 @@ export class RevisionGraphMessageHandler {
       'fetch-current-repository': async () => {
         await this.host.runFetchCurrentRepository();
       },
+      'fetch-selected': async message => { await this.host.runFetchCurrentRepository(message); },
       'choose-repository': async () => {
         await this.viewStateWorkflow.chooseRepository();
       },

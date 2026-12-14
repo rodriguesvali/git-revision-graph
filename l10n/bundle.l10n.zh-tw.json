@@ -483,6 +483,8 @@
   "Upstream: {0}": "上游：{0}",
   "Advanced Pull...": "進階拉取...",
   "Remote": "遠端",
+  "Fetch...": "擷取...",
+  "All branches": "所有分支",
   "Remote Branch:": "遠端分支：",
   "Tags": "標籤",
   "Prune": "清理",

@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## 1.9.0 — Unreleased
 
+- Added a Fetch dialog with remote, branch, tag and prune choices.
+
 - Open **Advance Push...** when publishing a branch without an upstream to a configured remote.
 
 - Review mismatched upstream branch names in **Advance Push...** before pushing.

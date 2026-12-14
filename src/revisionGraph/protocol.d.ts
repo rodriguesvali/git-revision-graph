@@ -135,6 +135,7 @@ declare namespace RevisionGraphProtocol {
     | { readonly type: 'refresh' }
     | { readonly type: 'refresh-with-empty-cache' }
     | { readonly type: 'fetch-current-repository' }
+    | { readonly type: 'fetch-selected'; readonly remote: string; readonly remoteBranch?: string; readonly tags: 'default' | 'all' | 'none'; readonly prune: boolean }
     | { readonly type: 'choose-repository' }
     | { readonly type: 'abort-merge' }
     | { readonly type: 'set-projection-options'; readonly options: ProjectionOptionsUpdate }

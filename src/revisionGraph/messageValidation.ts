@@ -51,6 +51,12 @@ const REVISION_GRAPH_MESSAGE_VALIDATORS: RevisionGraphMessageValidatorMap = {
   refresh: () => ({ type: 'refresh' }),
   'refresh-with-empty-cache': () => ({ type: 'refresh-with-empty-cache' }),
   'fetch-current-repository': () => ({ type: 'fetch-current-repository' }),
+  'fetch-selected': message => {
+    const { remote, remoteBranch, tags, prune } = message;
+    return isBoundedNonEmptyString(remote) && (remoteBranch === undefined || isBoundedNonEmptyString(remoteBranch))
+      && (tags === 'default' || tags === 'all' || tags === 'none') && typeof prune === 'boolean'
+      ? { type: 'fetch-selected', remote, remoteBranch, tags, prune } : undefined;
+  },
   'choose-repository': () => ({ type: 'choose-repository' }),
   'abort-merge': () => ({ type: 'abort-merge' }),
   'set-projection-options': validateSetProjectionOptionsMessage,

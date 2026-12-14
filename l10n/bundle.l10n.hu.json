@@ -483,6 +483,8 @@
   "Upstream: {0}": "Upstream: {0}",
   "Advanced Pull...": "Speciális pull...",
   "Remote": "Távoli",
+  "Fetch...": "Lekérés…",
+  "All branches": "Minden ág",
   "Remote Branch:": "Távoli ág:",
   "Tags": "Címkék",
   "Prune": "Prune",

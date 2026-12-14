@@ -2,6 +2,7 @@ import { englishLocalization, type Localization } from './localization';
 import { createWebviewLocalizer } from './webviewLocalization';
 import { escapeHtml } from './revisionGraph/webview/shared';
 import { renderAdvancedPullDialog } from './revisionGraph/webview/advancedPull';
+import { renderFetchDialog } from './revisionGraph/webview/fetchDialog';
 import { renderAdvancePushDialog } from './revisionGraph/webview/advancePush';
 import { renderRevisionGraphStyles } from './revisionGraph/webview/styles';
 import {
@@ -314,8 +315,8 @@ export function renderRevisionGraphShellHtml(assets: RevisionGraphWebviewAssets 
           id="fetchAllButton"
           class="toolbar-button icon-only"
           type="button"
-          title="${html('Fetch all remotes')}"
-          aria-label="${html('Fetch all remotes')}"
+          title="${html('Fetch...')}"
+          aria-label="${html('Fetch...')}"
         >${renderToolbarIcon('cloud-download')}</button>
         <span class="toolbar-split-button" role="group" aria-label="${html('Reload actions')}">
           <button
@@ -469,7 +470,7 @@ export function renderRevisionGraphShellHtml(assets: RevisionGraphWebviewAssets 
       <div class="loading-message" id="loadingMessage">${html('Opening revision graph...')}</div>
     </div>
   </div>
-  ${renderAdvancePushDialog(html)} ${renderAdvancedPullDialog(html)}
+  ${renderAdvancePushDialog(html)} ${renderAdvancedPullDialog(html)} ${renderFetchDialog(html)}
   <script nonce="${nonce}" src="${assets.runtimeUri}"></script>
 </body>
 </html>`;

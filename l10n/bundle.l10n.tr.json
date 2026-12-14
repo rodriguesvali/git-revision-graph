@@ -483,6 +483,8 @@
   "Upstream: {0}": "Upstream: {0}",
   "Advanced Pull...": "Gelişmiş pull...",
   "Remote": "Uzak",
+  "Fetch...": "Getir…",
+  "All branches": "Tüm dallar",
   "Remote Branch:": "Uzak dal:",
   "Tags": "Etiketler",
   "Prune": "Budama",
