@@ -479,6 +479,7 @@
   "OK": "Aceptar",
   "none": "ninguno",
   "Upstream: {0} → {1}": "Upstream: {0} → {1}",
+  "Local branch {0} tracks {1}. The branch names differ; review the destination before pushing.": "La rama local {0} rastrea {1}. Los nombres de las ramas son diferentes; revisa el destino antes de enviar.",
   "Upstream: {0}": "Upstream: {0}",
   "Advanced Pull...": "Pull avanzado...",
   "Remote": "Remoto",

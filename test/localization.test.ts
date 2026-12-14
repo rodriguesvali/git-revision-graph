@@ -83,7 +83,8 @@ test('all translated locales render graph, comparison, history, and governance t
 test('Advance Push dialog and its dynamic labels are available in every supported locale', () => {
   const keys = ['Advance Push...', 'Close', 'Ref', 'Local:', 'Remote:', 'Destination', 'Options',
     'Force: May discard', 'known changes', 'unknown changes', 'Clear', 'Include Tags',
-    'Set upstream/track remote branch', 'OK', 'Cancel', 'none', 'Upstream: {0} → {1}', 'Upstream: {0}'];
+    'Set upstream/track remote branch', 'OK', 'Cancel', 'none', 'Upstream: {0} → {1}', 'Upstream: {0}',
+    'Local branch {0} tracks {1}. The branch names differ; review the destination before pushing.'];
   for (const locale of translatedLocales) {
     const messages = readCatalog(`l10n/bundle.l10n.${locale}.json`);
     for (const key of keys) assert.ok(messages[key]?.trim(), `${locale}: ${key}`);

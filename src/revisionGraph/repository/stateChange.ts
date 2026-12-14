@@ -31,6 +31,7 @@ export function applyRepositoryStatusToRevisionGraphViewState(
     ...state,
     currentHeadName: getCurrentBranch(repository)?.name,
     currentHeadUpstreamName: getCurrentBranchUpstreamLabel(repository),
+    currentHeadUpstreamRemote: getCurrentBranch(repository)?.upstream?.remote,
     publishedLocalBranchNames: getPublishedLocalBranchNames(repository),
     isWorkspaceDirty: hasWorkspaceChanges(repository),
     hasMergeConflicts: hasMergeConflicts(repository),
@@ -70,6 +71,7 @@ function areRevisionGraphRepositoryStatusFieldsEqual(
 ): boolean {
   return left.currentHeadName === right.currentHeadName
     && left.currentHeadUpstreamName === right.currentHeadUpstreamName
+    && left.currentHeadUpstreamRemote === right.currentHeadUpstreamRemote
     && areStringArraysEqual(left.publishedLocalBranchNames, right.publishedLocalBranchNames)
     && left.isWorkspaceDirty === right.isWorkspaceDirty
     && left.hasMergeConflicts === right.hasMergeConflicts

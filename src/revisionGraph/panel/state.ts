@@ -399,7 +399,7 @@ async function buildReadyRevisionGraphViewStateFromParts(
     hasRepositories: true,
     repositoryPath: repository.rootUri.fsPath,
     currentHeadName: getCurrentBranch(repository)?.name,
-    currentHeadUpstreamName: getCurrentBranchUpstreamLabel(repository),
+    currentHeadUpstreamName: getCurrentBranchUpstreamLabel(repository), currentHeadUpstreamRemote: getCurrentBranch(repository)?.upstream?.remote,
     remoteNames: repository.state.remotes.map(remote => remote.name).sort(), remoteBranches: remoteRefs.filter(ref => ref.type === RefType.RemoteHead && ref.remote && ref.name).map(ref => ref.name!.startsWith(ref.remote! + '/') ? ref.name! : ref.remote! + '/' + ref.name!).sort(),
     publishedLocalBranchNames: getPublishedLocalBranchNames(repository),
     isWorkspaceDirty: hasWorkspaceChanges(repository),

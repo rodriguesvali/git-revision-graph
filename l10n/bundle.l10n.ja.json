@@ -479,6 +479,7 @@
   "OK": "OK",
   "none": "なし",
   "Upstream: {0} → {1}": "上流: {0} → {1}",
+  "Local branch {0} tracks {1}. The branch names differ; review the destination before pushing.": "ローカルブランチ {0} は {1} を追跡しています。ブランチ名が異なります。プッシュ前に送信先を確認してください。",
   "Upstream: {0}": "上流: {0}",
   "Advanced Pull...": "高度なプル...",
   "Remote": "リモート",

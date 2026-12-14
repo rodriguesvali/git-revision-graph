@@ -221,6 +221,10 @@ Open the arrow beside **Push** or **Publish Branch to Remote** and select
 **Remote** to change the destination branch and select a configured remote
 under **Destination**. An existing upstream is optional.
 
+When the current branch tracks a remote branch with a different name, the
+primary **Push** button opens this dialog with a warning. The destination starts
+with the local branch name and the preview shows the proposed tracking change.
+
 - A normal push starts with neither force option selected. **known changes**
   uses `--force-with-lease`. **unknown changes** allows overwriting the
   branch even if someone else updated it. Both require confirmation.

@@ -25,6 +25,9 @@ Extension Development Host verification of menu selection and dismissal remains 
 
 Force push options are consolidated within Advance Push.
 
+Primary Push opens Advance Push for review when the local and tracked remote
+branch names differ. Manual Extension Development Host verification is pending.
+
 Advance Push adds a graph menu item and modal to the existing webview bundle.
 No manifest, dependency, or Marketplace contribution changes are needed.
 To withdraw the feature, revert its UI, message, Git workflow and documentation

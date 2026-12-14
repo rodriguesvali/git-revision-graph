@@ -11,7 +11,8 @@ function syncRevisionGraphWebviewRemoteToolbarUi(
   canUseCurrentHeadRemote: boolean,
   upstreamLabel: string,
   canPublishCurrentHead = false,
-  canAdvancePush = false
+  canAdvancePush = false,
+  reviewUpstream = false
 ): void {
   syncRevisionGraphWebviewRemoteToolbarButton(
     controls.pullButton,
@@ -20,7 +21,7 @@ function syncRevisionGraphWebviewRemoteToolbarUi(
   );
   syncRevisionGraphWebviewRemoteToolbarButton(
     controls.pushButton,
-    toolbarBusy || !(canUseCurrentHeadRemote || canPublishCurrentHead),
+    toolbarBusy || !(canUseCurrentHeadRemote || canPublishCurrentHead || reviewUpstream),
     canPublishCurrentHead ? graphText('Publish Branch to Remote') : graphText('Push to {0}', upstreamLabel)
   );
   syncRevisionGraphWebviewRemoteToolbarButton(
@@ -58,14 +59,18 @@ function getRevisionGraphWebviewRemoteActionState(
   headName: string | null,
   upstreamName: string | null,
   publishedNames: ReadonlySet<string>,
-  remoteNames?: readonly string[]
+  remoteNames?: readonly string[],
+  upstreamRemote?: string
 ) {
   const head = ready ? references.find((ref) => ref.kind === 'head' && ref.name === headName) : undefined;
   const published = !!headName && publishedNames.has(headName);
+  const reviewUpstream = !!head && !published && !!upstreamName && !!upstreamRemote
+    && !!remoteNames?.includes(upstreamRemote);
   return {
     canAdvancePush: !!head && !!remoteNames?.length,
     canUseCurrentHeadRemote: !!head && !!upstreamName && published,
-    publishTarget: head && !published ? { ...head, kind: 'head' as const, revision: head.name, label: head.name } : undefined,
+    reviewUpstream,
+    publishTarget: head && !published && !reviewUpstream ? { ...head, kind: 'head' as const, revision: head.name, label: head.name } : undefined,
     upstreamLabel: upstreamName || graphText('upstream')
   };
 }
@@ -74,12 +79,15 @@ function runRevisionGraphWebviewPrimaryPushAction(
   action: ReturnType<typeof getRevisionGraphWebviewRemoteActionState>,
   disabled: boolean,
   publish: (target: RevisionGraphWebviewTarget) => void,
-  push: (mode: 'normal') => void
+  push: (mode: 'normal') => void,
+  review: () => void
 ): void {
   if (disabled) {
     return;
   }
-  if (action.publishTarget) {
+  if (action.reviewUpstream) {
+    review();
+  } else if (action.publishTarget) {
     publish(action.publishTarget);
   } else if (action.canUseCurrentHeadRemote) {
     push('normal');

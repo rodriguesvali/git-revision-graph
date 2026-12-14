@@ -479,6 +479,7 @@
   "OK": "OK",
   "none": "žádný",
   "Upstream: {0} → {1}": "Upstream: {0} → {1}",
+  "Local branch {0} tracks {1}. The branch names differ; review the destination before pushing.": "Místní větev {0} sleduje {1}. Názvy větví se liší; před odesláním zkontrolujte cíl.",
   "Upstream: {0}": "Upstream: {0}",
   "Advanced Pull...": "Pokročilý pull...",
   "Remote": "Vzdálený repozitář",

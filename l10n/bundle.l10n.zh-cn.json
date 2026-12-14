@@ -479,6 +479,7 @@
   "OK": "确定",
   "none": "无",
   "Upstream: {0} → {1}": "上游：{0} → {1}",
+  "Local branch {0} tracks {1}. The branch names differ; review the destination before pushing.": "本地分支 {0} 跟踪 {1}。分支名称不同；请在推送前检查目标。",
   "Upstream: {0}": "上游：{0}",
   "Advanced Pull...": "高级拉取...",
   "Remote": "远程",

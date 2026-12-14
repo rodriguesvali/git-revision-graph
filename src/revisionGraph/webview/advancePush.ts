@@ -5,6 +5,7 @@ export function renderAdvancePushDialog(html: (text: string) => string): string 
         <h2 id="advancePushTitle">${html('Advance Push...')}</h2>
         <button type="button" id="advancePushClose" aria-label="${html('Close')}">×</button>
       </header>
+      <p id="pushUpstreamWarning" class="push-upstream-warning" role="alert" hidden></p>
       <fieldset>
         <legend>${html('Ref')}</legend>
         <label class="push-field">${html('Local:')}<input id="pushLocal" readonly /></label>
@@ -67,6 +68,8 @@ export function renderAdvancePushStyles(): string {
       border-bottom: 1px solid var(--border);
     }
     #advancePush h2 { font-size: 1em; font-weight: 600; margin: 0; }
+    #advancePush .push-upstream-warning { color: var(--vscode-editorWarning-foreground, var(--text)); margin: 10px 0; overflow-wrap: anywhere; }
+    #advancePush .push-upstream-warning[hidden] { display: none; }
     #advancePush fieldset {
       min-width: 0; margin: 0 0 12px; padding: 10px 12px 12px;
       border: 1px solid color-mix(in srgb, currentColor 24%, transparent);

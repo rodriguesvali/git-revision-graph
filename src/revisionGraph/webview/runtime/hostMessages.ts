@@ -36,6 +36,7 @@ function isRevisionGraphWebviewRepositoryStatusUpdate(
     && typeof value.sceneLayoutKey === 'string'
     && isOptionalString(value.currentHeadName)
     && isOptionalString(value.currentHeadUpstreamName)
+    && isOptionalString(value.currentHeadUpstreamRemote)
     && isStringArray(value.publishedLocalBranchNames)
     && isPatchWorkspaceState(value)
     && typeof value.hasMergeConflicts === 'boolean'

@@ -36,7 +36,8 @@ function applyRepositoryStatusUpdate(status: RevisionGraphWebviewRepositoryStatu
   }
 
   if (status.currentHeadName !== currentState.currentHeadName
-      || status.currentHeadUpstreamName !== currentState.currentHeadUpstreamName) {
+      || status.currentHeadUpstreamName !== currentState.currentHeadUpstreamName
+      || status.currentHeadUpstreamRemote !== currentState.currentHeadUpstreamRemote) {
     advancedPullDialog.close();
     advancePushDialog.close();
     closePushModeMenu();
@@ -45,6 +46,7 @@ function applyRepositoryStatusUpdate(status: RevisionGraphWebviewRepositoryStatu
     ...currentState,
     currentHeadName: status.currentHeadName,
     currentHeadUpstreamName: status.currentHeadUpstreamName,
+    currentHeadUpstreamRemote: status.currentHeadUpstreamRemote,
     publishedLocalBranchNames: status.publishedLocalBranchNames,
     isWorkspaceDirty: status.isWorkspaceDirty,
     hasUnsavedChanges: status.hasUnsavedChanges,

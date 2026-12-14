@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import { RefType } from '../src/git';
-import { getPublishedLocalBranchNames } from '../src/gitState';
+import { getPublishedLocalBranchNames, isBranchTrackingMatchingUpstream } from '../src/gitState';
+
 import { getReferenceDescription } from '../src/refPresentation';
 import { DefaultRevisionGraphBackend } from '../src/revisionGraph/backend';
 import { buildCommitGraph } from '../src/revisionGraph/model/commitGraph';
@@ -13,6 +14,12 @@ import { createBranch, createRepository } from './fakes';
 import { createSharedGitFixture } from './gitFixture';
 
 const TAG = 'v22.3.0-next.2';
+
+test('tracking comparison preserves all components of a local branch name', () => {
+  assert.equal(isBranchTrackingMatchingUpstream('feature/topic', { remote: 'origin', name: 'origin/feature/topic' }), true);
+  assert.equal(isBranchTrackingMatchingUpstream('origin/topic', { remote: 'origin', name: 'origin/topic' }), false);
+  assert.equal(isBranchTrackingMatchingUpstream('origin/topic', { remote: 'origin', name: 'origin/origin/topic' }), true);
+});
 
 test('tag-detached HEAD never becomes refs/heads/<tag> in real merge metadata fallback', async () => {
   const fixture = await createSharedGitFixture();

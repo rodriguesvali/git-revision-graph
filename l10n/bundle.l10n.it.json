@@ -479,6 +479,7 @@
   "OK": "OK",
   "none": "nessuno",
   "Upstream: {0} → {1}": "Upstream: {0} → {1}",
+  "Local branch {0} tracks {1}. The branch names differ; review the destination before pushing.": "Il branch locale {0} traccia {1}. I nomi dei branch sono diversi; controlla la destinazione prima del push.",
   "Upstream: {0}": "Upstream: {0}",
   "Advanced Pull...": "Pull avanzato...",
   "Remote": "Remoto",

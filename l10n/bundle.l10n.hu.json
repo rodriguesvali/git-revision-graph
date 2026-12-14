@@ -479,6 +479,7 @@
   "OK": "OK",
   "none": "nincs",
   "Upstream: {0} → {1}": "Upstream: {0} → {1}",
+  "Local branch {0} tracks {1}. The branch names differ; review the destination before pushing.": "A helyi {0} ág a(z) {1} ágat követi. Az ágak neve eltér; küldés előtt ellenőrizze a célt.",
   "Upstream: {0}": "Upstream: {0}",
   "Advanced Pull...": "Speciális pull...",
   "Remote": "Távoli",

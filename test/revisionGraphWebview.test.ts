@@ -4278,7 +4278,7 @@ function createWebviewRuntime(options: { deferFrames?: boolean; translations?: R
     'pushButton',
     'advancedPull', 'advancedPullForm', 'advancedPullClose', 'pullRemote', 'pullBranch', 'pullBranches', 'pullBranchToggle', 'pullTags', 'pullTagsState', 'pullPrune', 'pullCancel', 'pullMenuButton',
     'advancePush', 'advancePushForm', 'pushLocal', 'pushBranch', 'pushBranches', 'pushBranchToggle', 'pushRemote',
-    'pushKnown', 'pushUnknown', 'pushClear', 'pushTags', 'pushTrack', 'pushPreview', 'pushCancel', 'advancePushClose',
+    'pushKnown', 'pushUnknown', 'pushClear', 'pushTags', 'pushTrack', 'pushPreview', 'pushUpstreamWarning', 'pushCancel', 'advancePushClose',
     'pushMenuButton',
     'syncButton',
     'scopeSelect',
@@ -4800,6 +4800,35 @@ test('Advance Push localizes the menu and the upstream preview', () => {
   assert.equal(menu.children[0].textContent, 'Push avançado...');
   menu.children[0].listeners.click[0]({ stopPropagation() {} });
   assert.equal(runtime.elements.get('pushPreview')!.textContent, 'Rastreamento: nenhum → origin/main');
+});
+
+test('primary Push reviews a mismatched upstream without sending a push', () => {
+  const runtime = createWebviewRuntime();
+  const get = (id: string) => runtime.elements.get(id)!;
+  const update = (overrides: Record<string, unknown>) => runtime.context.handleHostMessage({
+    type: 'update-state', state: createReadyGraphState(overrides)
+  });
+  update({ currentHeadUpstreamName: 'team/origin/base', currentHeadUpstreamRemote: 'team/origin',
+    publishedLocalBranchNames: [], remoteNames: ['team', 'team/origin'] });
+  assert.equal(get('pushButton').getAttribute('data-push-action'), 'push');
+  const count = runtime.postedMessages.length;
+  get('pushButton').listeners.click[0]();
+  assert.equal(runtime.postedMessages.length, count);
+  assert.equal(get('advancePush').open, true);
+  assert.equal(get('pushUpstreamWarning').hidden, false);
+  assert.match(get('pushUpstreamWarning').textContent, /main.*team\/origin\/base/);
+  assert.equal(get('pushRemote').value, 'team/origin');
+  assert.equal(get('pushBranch').value, 'main');
+  assert.equal(get('pushPreview').textContent, 'Upstream: team/origin/base → team/origin/main');
+  get('pushCancel').listeners.click[0]();
+  assert.equal(runtime.postedMessages.length, count);
+  get('pushMenuButton').listeners.click[0]({ stopPropagation() {} });
+  runtime.createdElements.find(item => item.className.includes('push-mode-menu'))!
+    .children[0].listeners.click[0]({ stopPropagation() {} });
+  assert.equal(get('pushUpstreamWarning').hidden, true);
+  get('pushBranch').value = 'base';
+  get('advancePushForm').listeners.submit[0]({ preventDefault() {} });
+  assert.equal(runtime.postedMessages.at(-1).remoteBranch, 'base');
 });
 
 test('Advanced Pull cycles tag selection and submits the selected remote branch', () => {

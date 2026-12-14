@@ -34,6 +34,7 @@ export interface RevisionGraphViewState {
   readonly repositoryPath: string | undefined;
   readonly currentHeadName: string | undefined;
   readonly currentHeadUpstreamName: string | undefined;
+  readonly currentHeadUpstreamRemote?: string;
   readonly remoteNames?: readonly string[];
   readonly remoteBranches?: readonly string[];
   readonly publishedLocalBranchNames: readonly string[];
@@ -76,6 +77,7 @@ export interface RevisionGraphRepositoryStatusUpdate {
   readonly sceneLayoutKey: string;
   readonly currentHeadName: string | undefined;
   readonly currentHeadUpstreamName: string | undefined;
+  readonly currentHeadUpstreamRemote?: string;
   readonly publishedLocalBranchNames: readonly string[];
   readonly isWorkspaceDirty: boolean;
   readonly hasUnsavedChanges?: boolean;

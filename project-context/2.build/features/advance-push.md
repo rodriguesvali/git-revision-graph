@@ -79,3 +79,18 @@ with Advance Push.
 The obsolete push-mode picker and its dedicated translations were removed.
 Normal Push retains its cancellation detection. Both force modes remain in the
 advanced workflow and continue to require confirmation.
+
+## Review mismatched tracking
+
+When the checked-out branch tracks a configured remote branch with a different
+name, the primary Push opens Advance Push with a warning instead of sending a
+push. The upstream remote remains selected, the destination branch defaults to
+the local name, and the tracking preview shows the proposed change. Users can
+choose the original remote branch or cancel. Matching names, including branch
+names with slashes, keep the normal Push; a branch without an upstream keeps
+the Publish Branch action. The Git API's upstream remote identifies the remote
+even when remote names share a prefix. Tracking changes only after success.
+
+Manual Extension Development Host verification remains open: exercise matching
+and mismatched names, cancellation, the original destination, a remote name with
+slashes, and a successful push to a disposable remote.

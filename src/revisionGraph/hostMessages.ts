@@ -40,6 +40,7 @@ export function createRevisionGraphRepositoryStatusUpdateMessage(
     sceneLayoutKey: state.sceneLayoutKey,
     currentHeadName: state.currentHeadName,
     currentHeadUpstreamName: state.currentHeadUpstreamName,
+    ...(state.currentHeadUpstreamRemote === undefined ? {} : { currentHeadUpstreamRemote: state.currentHeadUpstreamRemote }),
     publishedLocalBranchNames: state.publishedLocalBranchNames,
     isWorkspaceDirty: state.isWorkspaceDirty,
     hasMergeConflicts: state.hasMergeConflicts,

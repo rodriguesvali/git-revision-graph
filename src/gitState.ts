@@ -22,7 +22,7 @@ export function isBranchTrackingMatchingUpstream(
   branchName: string,
   upstream: UpstreamRef
 ): boolean {
-  return formatUpstreamLabel(upstream.remote, upstream.name) === formatUpstreamLabel(upstream.remote, branchName);
+  return formatUpstreamLabel(upstream.remote, upstream.name) === `${upstream.remote}/${branchName}`;
 }
 
 export function isPublishedLocalBranch(branch: Branch): boolean {

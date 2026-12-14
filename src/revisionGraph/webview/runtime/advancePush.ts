@@ -12,6 +12,7 @@ function createAdvancePushDialog(post: (message: RevisionGraphProtocol.MessageOf
   const tags = requireRevisionGraphElement<HTMLInputElement>('pushTags');
   const track = requireRevisionGraphElement<HTMLInputElement>('pushTrack');
   const preview = requireRevisionGraphElement<HTMLOutputElement>('pushPreview');
+  const warning = requireRevisionGraphElement<HTMLParagraphElement>('pushUpstreamWarning');
   let source: RevisionGraphWebviewHostReference | undefined;
   let upstream: string | undefined;
   let references: readonly string[] = [];
@@ -38,18 +39,23 @@ function createAdvancePushDialog(post: (message: RevisionGraphProtocol.MessageOf
     updatePreview();
   }
 
-  function show(state: RevisionGraphWebviewHostState | null): void {
+  function show(state: RevisionGraphWebviewHostState | null, reviewUpstream = false): void {
     if (!state?.remoteNames?.length || state.loading || dialog.open) return;
     source = state.references.find(ref => ref.kind === 'head' && ref.name === state.currentHeadName);
     if (!source) return;
     references = state.remoteBranches ?? state.references.filter(ref => ref.kind === 'remote').map(ref => ref.name);
     upstream = state.currentHeadUpstreamName;
     remote.replaceChildren(...state.remoteNames.map(option));
-    remote.value = state.remoteNames.find(name => upstream?.startsWith(name + '/'))
+    remote.value = state.remoteNames.find(name => name === state.currentHeadUpstreamRemote)
+      ?? state.remoteNames.find(name => upstream?.startsWith(name + '/'))
       ?? (state.remoteNames.includes('origin') ? 'origin' : state.remoteNames[0]);
     local.value = branch.value = source.name;
     known.checked = unknown.checked = tags.checked = false;
     track.checked = true;
+    warning.hidden = !reviewUpstream;
+    warning.textContent = reviewUpstream
+      ? graphText('Local branch {0} tracks {1}. The branch names differ; review the destination before pushing.', source.name, upstream ?? '')
+      : '';
     updateBranches();
     dialog.showModal();
     branch.focus();

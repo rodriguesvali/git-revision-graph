@@ -728,7 +728,7 @@
     function getCurrentHeadRemoteActionState() {
       return getRevisionGraphWebviewRemoteActionState(
         currentState?.viewMode === 'ready', references, currentHeadName,
-        currentHeadUpstreamName, publishedLocalBranchNames, currentState?.remoteNames
+        currentHeadUpstreamName, publishedLocalBranchNames, currentState?.remoteNames, currentState?.currentHeadUpstreamRemote
       );
     }
 
@@ -826,7 +826,7 @@
         remoteActionState.canUseCurrentHeadRemote,
         remoteActionState.upstreamLabel,
         !!remoteActionState.publishTarget,
-        remoteActionState.canAdvancePush
+        remoteActionState.canAdvancePush, remoteActionState.reviewUpstream
       );
       pullMenuButton.disabled = toolbarBusy || !remoteActionState.canAdvancePush;
       if (pullMenuButton.disabled) { pullModeMenu.close(); advancedPullDialog.close(); }

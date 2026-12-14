@@ -479,6 +479,7 @@
   "OK": "ОК",
   "none": "нет",
   "Upstream: {0} → {1}": "Отслеживание: {0} → {1}",
+  "Local branch {0} tracks {1}. The branch names differ; review the destination before pushing.": "Локальная ветка {0} отслеживает {1}. Имена веток различаются; проверьте назначение перед отправкой.",
   "Upstream: {0}": "Отслеживание: {0}",
   "Advanced Pull...": "Расширенный pull...",
   "Remote": "Удалённый",

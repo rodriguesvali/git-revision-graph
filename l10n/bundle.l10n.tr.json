@@ -479,6 +479,7 @@
   "OK": "Tamam",
   "none": "yok",
   "Upstream: {0} → {1}": "Upstream: {0} → {1}",
+  "Local branch {0} tracks {1}. The branch names differ; review the destination before pushing.": "Yerel {0} dalı {1} dalını izliyor. Dal adları farklı; göndermeden önce hedefi kontrol edin.",
   "Upstream: {0}": "Upstream: {0}",
   "Advanced Pull...": "Gelişmiş pull...",
   "Remote": "Uzak",

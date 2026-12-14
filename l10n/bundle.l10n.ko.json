@@ -479,6 +479,7 @@
   "OK": "확인",
   "none": "없음",
   "Upstream: {0} → {1}": "업스트림: {0} → {1}",
+  "Local branch {0} tracks {1}. The branch names differ; review the destination before pushing.": "로컬 브랜치 {0}이(가) {1}을(를) 추적합니다. 브랜치 이름이 다릅니다. 푸시하기 전에 대상을 확인하세요.",
   "Upstream: {0}": "업스트림: {0}",
   "Advanced Pull...": "고급 풀...",
   "Remote": "원격",
