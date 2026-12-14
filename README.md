@@ -194,7 +194,7 @@ The graph keeps everyday Git actions close to their revision context:
 | --- | --- |
 | Navigation | All refs, current branch, `origin/HEAD`, and local-branch scopes; search by ref, hash, subject, or author; Focus Range; Focus Descendants remembered per repository across window reloads; relationship highlighting; minimap; zoom; Center HEAD; persisted view options. |
 | Branches and tags | Checkout local or remote branches, create a branch or tag from a visible revision, publish a local branch with upstream tracking, push or remove remote tags, and delete supported local or remote refs. |
-| Remote synchronization | Fetch with optional Prune and Tags flags, Pull, Push, **Advance Push...** with confirmed force-push options, and Sync for the tracked current branch. The toolbar offers Publish Branch to Remote when the current branch has no matching upstream, then switches to Push after publication. Remote work uses nonblocking progress so the graph remains interactive. |
+| Remote synchronization | Fetch with optional Prune and Tags flags, Pull, Push, **Advance Push...** with confirmed force-push options, and Sync for the tracked current branch. When a local branch has no upstream, Publish Branch to Remote opens Advance Push if a remote is configured. Remote work uses nonblocking progress so the graph remains interactive. |
 | History and recovery | Merge into the current branch, abort a conflicted merge, reset to a revision, stash workspace changes, apply/pop/drop visible stashes, and restore selected worktree files. |
 | Hosted remotes | Open exact commits on supported GitHub, Azure DevOps, GitLab.com, and AWS CodeCommit remotes. |
 | Repository support | Automatic repository-state refresh, actionable empty states, and explicit selection for multi-repository workspaces. |
@@ -224,6 +224,9 @@ under **Destination**. An existing upstream is optional.
 When the current branch tracks a remote branch with a different name, the
 primary **Push** button opens this dialog with a warning. The destination starts
 with the local branch name and the preview shows the proposed tracking change.
+For a branch without an upstream, **Publish Branch to Remote** also opens this
+dialog when a remote is configured. If no remote exists, the existing publish
+workflow explains that a remote must be configured first.
 
 - A normal push starts with neither force option selected. **known changes**
   uses `--force-with-lease`. **unknown changes** allows overwriting the

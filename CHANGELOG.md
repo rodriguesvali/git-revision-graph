@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## 1.9.0 — Unreleased
 
+- Open **Advance Push...** when publishing a branch without an upstream to a configured remote.
+
 - Review mismatched upstream branch names in **Advance Push...** before pushing.
 
 - Aligned the Pull and Push dropdown menus so their advanced dialogs open from named menu items.

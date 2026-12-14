@@ -3896,6 +3896,35 @@ test('toolbar publishes the current branch and switches back to push after publi
   }
 });
 
+test('primary publish opens Advance Push for a branch without upstream when a remote exists', () => {
+  const runtime = createWebviewRuntime();
+  const get = (id: string) => runtime.elements.get(id)!;
+  runtime.context.handleHostMessage({ type: 'update-state', state: createReadyGraphState({
+    currentHeadName: 'main_copy', currentHeadUpstreamName: undefined, currentHeadUpstreamRemote: undefined,
+    publishedLocalBranchNames: [], remoteNames: ['lab', 'origin'],
+    references: [{ id: 'head', kind: 'head', name: 'main_copy', hash: 'head1' }]
+  }) });
+  const count = runtime.postedMessages.length;
+  get('pushButton').listeners.click[0]();
+  assert.equal(runtime.postedMessages.length, count);
+  assert.equal(get('advancePush').open, true);
+  assert.equal(get('pushLocal').value, 'main_copy');
+  assert.equal(get('pushBranch').value, 'main_copy');
+  assert.equal(get('pushRemote').value, 'origin');
+  assert.equal(get('pushTrack').checked, true);
+  assert.equal(get('pushUpstreamWarning').hidden, true);
+  assert.equal(get('pushPreview').textContent, 'Upstream: none → origin/main_copy');
+  get('pushCancel').listeners.click[0]();
+  assert.equal(runtime.postedMessages.length, count);
+  get('pushButton').listeners.click[0]();
+  get('advancePushForm').listeners.submit[0]({ preventDefault() {} });
+  assert.deepEqual(runtime.postedMessages.at(-1), {
+    type: 'advance-push', localBranch: 'main_copy', commitHash: 'head1', remote: 'origin',
+    remoteBranch: 'main_copy', mode: 'normal', includeTags: false, setUpstream: true,
+    origin: createReadyGraphState().messageOrigin
+  });
+});
+
 test('busy toolbar disables publication without exposing force push', () => {
   const runtime = createWebviewRuntime();
   const pushButton = runtime.elements.get('pushButton')!;

@@ -87,10 +87,17 @@ name, the primary Push opens Advance Push with a warning instead of sending a
 push. The upstream remote remains selected, the destination branch defaults to
 the local name, and the tracking preview shows the proposed change. Users can
 choose the original remote branch or cancel. Matching names, including branch
-names with slashes, keep the normal Push; a branch without an upstream keeps
-the Publish Branch action. The Git API's upstream remote identifies the remote
+names with slashes, keep the normal Push. The Git API's upstream remote identifies the remote
 even when remote names share a prefix. Tracking changes only after success.
 
 Manual Extension Development Host verification remains open: exercise matching
 and mismatched names, cancellation, the original destination, a remote name with
 slashes, and a successful push to a disposable remote.
+
+## First publication
+
+The primary Publish Branch action opens Advance Push when the current branch
+has no upstream and the repository has a configured remote. It proposes the
+local branch name and tracking, and cancellation sends no mutation. Without a
+configured remote, the existing publication workflow reports that a remote is
+required. Manual Extension Development Host verification remains open.

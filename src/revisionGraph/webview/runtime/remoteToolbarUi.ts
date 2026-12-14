@@ -64,12 +64,14 @@ function getRevisionGraphWebviewRemoteActionState(
 ) {
   const head = ready ? references.find((ref) => ref.kind === 'head' && ref.name === headName) : undefined;
   const published = !!headName && publishedNames.has(headName);
+  const canAdvancePush = !!head && !!remoteNames?.length;
   const reviewUpstream = !!head && !published && !!upstreamName && !!upstreamRemote
     && !!remoteNames?.includes(upstreamRemote);
   return {
-    canAdvancePush: !!head && !!remoteNames?.length,
+    canAdvancePush,
     canUseCurrentHeadRemote: !!head && !!upstreamName && published,
     reviewUpstream,
+    reviewUntracked: !upstreamName && canAdvancePush,
     publishTarget: head && !published && !reviewUpstream ? { ...head, kind: 'head' as const, revision: head.name, label: head.name } : undefined,
     upstreamLabel: upstreamName || graphText('upstream')
   };
@@ -80,13 +82,15 @@ function runRevisionGraphWebviewPrimaryPushAction(
   disabled: boolean,
   publish: (target: RevisionGraphWebviewTarget) => void,
   push: (mode: 'normal') => void,
-  review: () => void
+  review: (mismatchedUpstream: boolean) => void
 ): void {
   if (disabled) {
     return;
   }
   if (action.reviewUpstream) {
-    review();
+    review(true);
+  } else if (action.reviewUntracked) {
+    review(false);
   } else if (action.publishTarget) {
     publish(action.publishTarget);
   } else if (action.canUseCurrentHeadRemote) {

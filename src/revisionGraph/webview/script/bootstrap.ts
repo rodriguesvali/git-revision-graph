@@ -195,7 +195,7 @@ const VIEWPORT_PADDING_LEFT = 18;
     });
     if (pushButton) {
       pushButton.addEventListener('click', () => {
-        runRevisionGraphWebviewPrimaryPushAction(getCurrentHeadRemoteActionState(), toolbarBusy || pushButton.disabled, postPublishBranch, pushCurrentHead, () => advancePushDialog.show(currentState, true));
+        runRevisionGraphWebviewPrimaryPushAction(getCurrentHeadRemoteActionState(), toolbarBusy || pushButton.disabled, postPublishBranch, pushCurrentHead, mismatch => advancePushDialog.show(currentState, mismatch));
       });
     }
     if (pushMenuButton) {
