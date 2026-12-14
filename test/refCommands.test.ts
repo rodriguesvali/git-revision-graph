@@ -50,9 +50,6 @@ function createServices(overrides: Partial<RefCommandServices['ui']> = {}): {
       async promptRemoteBranchCheckout(options) {
         return { branchName: options.value, overrideBranchIfExists: false };
       },
-      async pickCurrentBranchPushMode() {
-        return 'normal';
-      },
       async confirm() {
         return true;
       },

@@ -8,7 +8,7 @@ import {
 } from './gitExec';
 import { Repository } from './git';
 import { AncestryInspector, ReferenceManager } from './refActions';
-import { pushCurrentBranchWithMode } from './refActions/currentBranchPushAdapter';
+import { pushCurrentBranchNormally } from './refActions/currentBranchPushAdapter';
 import {
   buildRemoteBranchDeleteRefspec,
   buildRemoteTagDeleteRefspec,
@@ -32,8 +32,8 @@ export function createWorkbenchReferenceManager(): ReferenceManager {
     async getRemoteNames(repository) {
       return getRepositoryRemoteNames(repository);
     },
-    async pushCurrentBranch(repository, remoteName, branchName, mode) {
-      return pushCurrentBranchWithMode(repository, remoteName, branchName, mode, getCurrentBranchAhead);
+    async pushCurrentBranch(repository, remoteName, branchName) {
+      return pushCurrentBranchNormally(repository, remoteName, branchName, getCurrentBranchAhead);
     },
     async pushTag(repository, remoteName, tagName) {
       await repository.push(remoteName, buildTagPushRefspec(tagName), false);

@@ -544,9 +544,6 @@ function createActionServices(informationMessages: string[]): RefActionServices 
       async promptRemoteBranchCheckout() {
         return undefined;
       },
-      async pickCurrentBranchPushMode() {
-        return undefined;
-      },
       async confirm() {
         return false;
       },

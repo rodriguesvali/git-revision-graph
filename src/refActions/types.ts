@@ -52,10 +52,6 @@ export interface RefActionUi {
     readonly startPointRefName: string;
     readonly upstreamRefName: string | undefined;
   }): Promise<RemoteCheckoutInput | undefined>;
-  pickCurrentBranchPushMode(options: {
-    readonly branchName: string;
-    readonly upstreamLabel: string;
-  }): Promise<CurrentBranchPushMode | undefined>;
   confirm(options: { readonly message: string; readonly confirmLabel: string }): Promise<boolean>;
   showInformationMessage(message: string, options?: RefActionMessageOptions): Promise<void> | void;
   showWarningMessage(message: string, options?: RefActionMessageOptions): Promise<void> | void;
@@ -121,7 +117,7 @@ export interface ReferenceManager {
   resetBranch(repository: Repository, branchName: string, refName: string): Promise<void>;
   resetCurrentBranch(repository: Repository, refName: string): Promise<void>;
   getRemoteNames(repository: Repository): Promise<readonly string[]>;
-  pushCurrentBranch(repository: Repository, remoteName: string, branchName: string, mode: CurrentBranchPushMode): Promise<boolean>;
+  pushCurrentBranch(repository: Repository, remoteName: string, branchName: string): Promise<boolean>;
   pushTag(repository: Repository, remoteName: string, tagName: string): Promise<void>;
   deleteRemoteTag(repository: Repository, remoteName: string, tagName: string): Promise<void>;
   deleteRemoteBranch(repository: Repository, remoteName: string, branchName: string): Promise<void>;

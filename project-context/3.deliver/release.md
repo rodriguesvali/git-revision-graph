@@ -20,6 +20,8 @@ proposed workflow and acceptance criteria.
 
 Advanced Pull adds a toolbar dialog and a guarded remote fetch and pull. Multi-root, authentication and conflict smoke checks remain open.
 
+Force push options are consolidated within Advance Push.
+
 Advance Push adds a graph menu item and modal to the existing webview bundle.
 No manifest, dependency, or Marketplace contribution changes are needed.
 To withdraw the feature, revert its UI, message, Git workflow and documentation

@@ -1,7 +1,7 @@
 import { translate } from './workbenchLocalization';
 import * as vscode from 'vscode';
 
-import { CurrentBranchPushMode, RefActionUi, RemoteCheckoutInput } from './refActions';
+import { RefActionUi, RemoteCheckoutInput } from './refActions';
 import { validateGitBranchName } from './refActions/branchValidation';
 import { validateGitTagName } from './refActions/tagValidation';
 import { showModalErrorMessage } from './workbenchMessages';
@@ -89,33 +89,6 @@ export function createWorkbenchRefActionUi(): RefActionUi {
         });
         quickPick.show();
       });
-    },
-    async pickCurrentBranchPushMode(options) {
-      const items: Array<vscode.QuickPickItem & { readonly mode: CurrentBranchPushMode }> = [
-        {
-          label: translate('Push'),
-          description: 'normal',
-          detail: translate('Push {0} to {1}.', options.branchName, options.upstreamLabel),
-          mode: 'normal'
-        },
-        {
-          label: translate('Push with Force With Lease'),
-          description: translate('recommended force option'),
-          detail: translate('Rewrite the remote branch only if it has not changed since your last fetch.'),
-          mode: 'force-with-lease'
-        },
-        {
-          label: translate('Push with Force'),
-          description: translate('unsafe'),
-          detail: translate('Rewrite the remote branch without checking whether someone else updated it.'),
-          mode: 'force'
-        }
-      ];
-      return (await vscode.window.showQuickPick(items, {
-        placeHolder: translate('Choose how to push {0} to {1}', options.branchName, options.upstreamLabel),
-        matchOnDescription: true,
-        matchOnDetail: true
-      }))?.mode;
     },
     async confirm(options) {
       const confirmation = await vscode.window.showWarningMessage(

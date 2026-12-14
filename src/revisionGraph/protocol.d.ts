@@ -221,7 +221,7 @@ declare namespace RevisionGraphProtocol {
       readonly includeTags: boolean;
       readonly setUpstream: boolean;
     }
-    | { readonly type: 'push-current-head'; readonly mode: 'normal' | 'force-with-lease' | 'force' }
+    | { readonly type: 'push-current-head'; readonly mode: 'normal' }
     | { readonly type: 'stash-save' }
     | { readonly type: 'stash-apply'; readonly refName: string }
     | { readonly type: 'stash-pop'; readonly refName: string }

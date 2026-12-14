@@ -1145,7 +1145,6 @@ function createReleaseServices(options: {
       async promptBranchName() { return undefined; },
       async promptTagName() { return undefined; },
       async promptRemoteBranchCheckout() { return undefined; },
-      async pickCurrentBranchPushMode() { return undefined; },
       async confirm(confirmation) {
         options.confirmations?.push(confirmation);
         return options.confirmResult ?? false;

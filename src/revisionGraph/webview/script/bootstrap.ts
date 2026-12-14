@@ -585,7 +585,7 @@ const VIEWPORT_PADDING_LEFT = 18;
       }
     }
 
-    function pushCurrentHead(mode: 'normal' | 'force-with-lease' | 'force') {
+    function pushCurrentHead(mode: 'normal') {
       closePushModeMenu();
       vscode.postMessage(createRevisionGraphPushCurrentHeadMessage(mode));
     }
@@ -605,12 +605,11 @@ const VIEWPORT_PADDING_LEFT = 18;
         document.body.appendChild(menu);
       }
 
-      const action = getCurrentHeadRemoteActionState();
-      populatePushModeMenu(pushModeMenu, action.canUseCurrentHeadRemote, action.canAdvancePush, () => {
+      populatePushModeMenu(pushModeMenu, () => {
         closePushModeMenu();
         pushMenuButton.focus();
         advancePushDialog.show(currentState);
-      }, pushCurrentHead);
+      });
       pushModeMenu.hidden = false;
       pushMenuButton.setAttribute('aria-expanded', 'true');
       const buttonRect = pushMenuButton.getBoundingClientRect();

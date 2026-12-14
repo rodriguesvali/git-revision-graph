@@ -128,7 +128,7 @@ test('RevisionGraphCurrentHeadWorkflow posts current state before errors without
 
 test('RevisionGraphCurrentHeadWorkflow does not post current state when an action schedules refresh', async () => {
   let postCurrentStateCount = 0;
-  let requestedMode: string | undefined;
+  let pushCalls = 0;
   const workflow = new RevisionGraphCurrentHeadWorkflow(
     createHost({
       repository: createRepository('/repo'),
@@ -137,17 +137,17 @@ test('RevisionGraphCurrentHeadWorkflow does not post current state when an actio
       }
     }),
     {
-      async pushCurrentBranchToUpstream(_repository, _services, mode) {
-        requestedMode = mode;
+      async pushCurrentBranchToUpstream() {
+        pushCalls += 1;
         return true;
       }
     }
   );
 
-  await workflow.pushCurrentHead('force-with-lease');
+  await workflow.pushCurrentHead();
 
   assert.equal(postCurrentStateCount, 0);
-  assert.equal(requestedMode, 'force-with-lease');
+  assert.equal(pushCalls, 1);
 });
 
 test('RevisionGraphCurrentHeadWorkflow posts current state when no repository is selected', async () => {
@@ -208,9 +208,6 @@ function createActionServices(
         return undefined;
       },
       async promptRemoteBranchCheckout() {
-        return undefined;
-      },
-      async pickCurrentBranchPushMode() {
         return undefined;
       },
       async confirm() {

@@ -546,8 +546,8 @@ test('reloads the graph from the webview toolbar', () => {
     /pushMenuButton\.addEventListener\('click', \(event\) => \{\s*event\.stopPropagation\(\);\s*if \(pushModeMenu && !pushModeMenu\.hidden\) \{\s*closePushModeMenu\(\);\s*\}\s*else \{\s*showPushModeMenu\(\);\s*\}\s*\}\);/s
   );
   assert.match(html, /menu\.id = 'pushModeMenu';/);
-  assert.match(html, /\{ label: 'Push with Force With Lease', mode: 'force-with-lease' \}/);
-  assert.match(html, /\{ label: 'Push with Force', mode: 'force' \}/);
+  assert.doesNotMatch(html, /label: 'Push with Force With Lease', mode:/);
+  assert.doesNotMatch(html, /label: 'Push with Force', mode:/);
   assert.match(html, /pushMenuButton\.setAttribute\('aria-expanded', 'true'\);/);
   assert.match(html, /pushMenuButton\.setAttribute\('aria-expanded', 'false'\);/);
   assert.match(html, /const buttonRect = pushMenuButton\.getBoundingClientRect\(\);/);
@@ -3827,7 +3827,7 @@ test('synchronizes revision graph remote toolbar through the typed DOM adapter',
     { pullButton, pushButton, pushMenuButton, syncButton },
     false,
     true,
-    'origin/main'
+    'origin/main', false, true
   );
   assert.equal(pullButton.disabled, false);
   assert.equal(pushButton.title, 'Push to origin/main');
@@ -3865,7 +3865,7 @@ test('toolbar publishes the current branch and switches back to push after publi
   assert.equal(runtime.postedMessages.at(-1).refName, 'main');
   assert.equal(runtime.postedMessages.at(-1).refKind, 'head');
 
-  update({});
+  update({ remoteNames: ['origin'] });
   assert.equal(push.title, 'Push to origin/main');
   assert.equal(push.getAttribute('data-push-action'), 'push');
   assert.equal(menu.hidden, false);
@@ -4782,7 +4782,7 @@ test('Advance Push reviews one branch and configured remotes, resets options and
   get('pushMenuButton').listeners.click[0]({ stopPropagation() {} });
   const menu = runtime.createdElements.find(item => item.className.includes('push-mode-menu'))!;
   assert.deepEqual(menu.children.map(item => item.textContent),
-    ['Advance Push...', 'Push with Force With Lease', 'Push with Force']);
+    ['Advance Push...']);
 });
 
 test('Advance Push localizes the menu and the upstream preview', () => {

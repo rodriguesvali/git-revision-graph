@@ -635,10 +635,15 @@ test('validateRevisionGraphMessage accepts and sanitizes graph messages', () => 
     validateRevisionGraphMessage({ type: 'pull-current-head' }),
     { type: 'pull-current-head' }
   );
-  assert.deepEqual(
-    validateRevisionGraphMessage({ type: 'push-current-head', mode: 'force-with-lease' }),
-    { type: 'push-current-head', mode: 'force-with-lease' }
-  );
+  assert.deepEqual(validateRevisionGraphMessage({ type: 'push-current-head', mode: 'normal' }),
+    { type: 'push-current-head', mode: 'normal' });
+  assert.equal(validateRevisionGraphMessage({ type: 'push-current-head', mode: 'force-with-lease' }), undefined);
+  assert.equal(validateRevisionGraphMessage({ type: 'push-current-head', mode: 'force' }), undefined);
+  for (const mode of ['normal', 'force-with-lease', 'force']) {
+    const advanced = { type: 'advance-push', localBranch: 'main', commitHash: 'a'.repeat(40),
+      remote: 'origin', remoteBranch: 'main', mode, includeTags: false, setUpstream: false };
+    assert.deepEqual(validateRevisionGraphMessage(advanced), advanced);
+  }
   assert.equal(validateRevisionGraphMessage({ type: 'push-current-head' }), undefined);
   assert.equal(validateRevisionGraphMessage({ type: 'push-current-head', mode: 'unsafe' }), undefined);
   assert.deepEqual(
@@ -1060,14 +1065,14 @@ test('isRevisionGraphMessageAllowedForState restricts graph actions to known ref
   );
   assert.equal(
     isRevisionGraphMessageAllowedForState(
-      { type: 'push-current-head', mode: 'force-with-lease' },
+      { type: 'push-current-head', mode: 'normal' },
       { ...state, currentHeadUpstreamName: undefined }
     ),
     false
   );
   assert.equal(
     isRevisionGraphMessageAllowedForState(
-      { type: 'push-current-head', mode: 'force' },
+      { type: 'push-current-head', mode: 'normal' },
       { ...state, publishedLocalBranchNames: [] }
     ),
     false

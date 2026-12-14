@@ -169,9 +169,6 @@ function createActionServices(
       async promptRemoteBranchCheckout() {
         return undefined;
       },
-      async pickCurrentBranchPushMode() {
-        return undefined;
-      },
       async confirm() {
         return false;
       },

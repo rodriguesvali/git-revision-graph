@@ -365,19 +365,19 @@ function validatePublishBranchMessage(
 
 function validateAdvancePushMessage(message: RawRevisionGraphMessage): RevisionGraphProtocol.MessageOf<'advance-push'> | undefined {
   const { localBranch, commitHash, remote, remoteBranch, includeTags, setUpstream } = message;
-  const push = validatePushCurrentHeadMessage(message);
-  return push && isBoundedNonEmptyString(localBranch) && isBoundedNonEmptyString(remote)
+  const mode = message.mode;
+  return (mode === 'normal' || mode === 'force-with-lease' || mode === 'force') && isBoundedNonEmptyString(localBranch) && isBoundedNonEmptyString(remote)
     && isBoundedNonEmptyString(remoteBranch) && isBoundedNonEmptyString(commitHash, 64)
     && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(commitHash)
     && typeof includeTags === 'boolean' && typeof setUpstream === 'boolean'
-    ? { type: 'advance-push', localBranch, commitHash, remote, remoteBranch, mode: push.mode, includeTags, setUpstream }
+    ? { type: 'advance-push', localBranch, commitHash, remote, remoteBranch, mode, includeTags, setUpstream }
     : undefined;
 }
 
 function validatePushCurrentHeadMessage(
   message: RawRevisionGraphMessage
 ): RevisionGraphProtocol.MessageOf<'push-current-head'> | undefined {
-  return message.mode === 'normal' || message.mode === 'force-with-lease' || message.mode === 'force'
+  return message.mode === 'normal'
     ? { type: 'push-current-head', mode: message.mode }
     : undefined;
 }

@@ -250,8 +250,7 @@ export async function pullCurrentBranchFromUpstream(
 
 export async function pushCurrentBranchToUpstream(
   repository: Repository,
-  services: RefActionServices,
-  requestedMode?: CurrentBranchPushMode
+  services: RefActionServices
 ): Promise<boolean> {
   try {
     const currentBranch = getCurrentBranch(repository)?.name;
@@ -279,24 +278,6 @@ export async function pushCurrentBranchToUpstream(
     }
 
     const upstreamLabel = formatUpstreamLabel(upstream.remote, upstream.name);
-    const pushMode = requestedMode ?? await services.ui.pickCurrentBranchPushMode({
-      branchName: currentBranch,
-      upstreamLabel
-    });
-    if (!pushMode) {
-      return false;
-    }
-
-    if (isForcePushMode(pushMode)) {
-      const confirmed = await services.ui.confirm({
-        message: buildForcePushConfirmationMessage(currentBranch, upstreamLabel, pushMode),
-        confirmLabel: pushMode === 'force-with-lease' ? 'Force Push With Lease' : 'Force Push'
-      });
-      if (!confirmed) {
-        return false;
-      }
-    }
-
     const preparedRefresh = preparePushRefresh(repository, services);
     try {
       const didPush = await runWithRefActionProgress(
@@ -306,8 +287,7 @@ export async function pushCurrentBranchToUpstream(
         () => services.referenceManager.pushCurrentBranch(
           repository,
           upstream.remote,
-          getUpstreamBranchName(upstream.remote, upstream.name),
-          pushMode
+          getUpstreamBranchName(upstream.remote, upstream.name)
         )
       );
       if (!didPush) {
@@ -318,7 +298,7 @@ export async function pushCurrentBranchToUpstream(
       preparedRefresh.cancel();
       throw error;
     }
-    services.ui.showInformationMessage(buildCurrentBranchPushResultMessage(currentBranch, upstreamLabel, pushMode));
+    services.ui.showInformationMessage(`${currentBranch} was pushed to ${upstreamLabel}.`);
     services.refreshController.refresh(preparedRefresh.request);
     return true;
   } catch (error) {
@@ -338,10 +318,6 @@ export async function pushCurrentBranchToUpstream(
   }
 }
 
-function isForcePushMode(mode: CurrentBranchPushMode): boolean {
-  return mode === 'force-with-lease' || mode === 'force';
-}
-
 export function buildForcePushConfirmationMessage(
   currentBranch: string,
   upstreamLabel: string,
@@ -351,18 +327,6 @@ export function buildForcePushConfirmationMessage(
     ? 'This rewrites the remote branch only if it has not changed since your last fetch.'
     : 'This rewrites the remote branch without checking whether someone else updated it.';
   return `Force push ${currentBranch} to ${upstreamLabel}?\n\n${safetyNote} Use this only when you intentionally moved the local branch history.`;
-}
-
-function buildCurrentBranchPushResultMessage(
-  currentBranch: string,
-  upstreamLabel: string,
-  mode: CurrentBranchPushMode
-): string {
-  if (mode === 'normal') {
-    return `${currentBranch} was pushed to ${upstreamLabel}.`;
-  }
-
-  return `${currentBranch} was force pushed to ${upstreamLabel}.`;
 }
 
 function getUpstreamBranchName(remoteName: string, upstreamName: string): string {

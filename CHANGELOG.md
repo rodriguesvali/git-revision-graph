@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## 1.9.0 — Unreleased
 
+- Consolidated force push options in **Advance Push...**.
+
 - Added **Advanced Pull...** with remote, branch, tag and prune options.
 
 - Added **Advance Push...** to the graph's Push menu. Choose the remote and branch,

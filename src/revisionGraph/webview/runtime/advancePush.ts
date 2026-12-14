@@ -88,29 +88,12 @@ function createAdvancePushDialog(post: (message: RevisionGraphProtocol.MessageOf
   return { show, close };
 }
 
-function populatePushModeMenu(
-  menu: HTMLDivElement,
-  tracked: boolean,
-  advanced: boolean,
-  showDialog: () => void,
-  push: (mode: 'force-with-lease' | 'force') => void
-): void {
-  function add(label: string, run: () => void): void {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'reload-cache-menu-button';
-    button.textContent = graphText(label);
-    button.setAttribute('role', 'menuitem');
-    button.addEventListener('click', event => { event.stopPropagation(); run(); });
-    menu.appendChild(button);
-  }
-  menu.replaceChildren();
-  if (advanced) add('Advance Push...', showDialog);
-  if (tracked) {
-    const modes = [
-      { label: 'Push with Force With Lease', mode: 'force-with-lease' },
-      { label: 'Push with Force', mode: 'force' }
-    ] as const;
-    modes.forEach(item => add(item.label, () => push(item.mode)));
-  }
+function populatePushModeMenu(menu: HTMLDivElement, showDialog: () => void): void {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'reload-cache-menu-button';
+  button.textContent = graphText('Advance Push...');
+  button.setAttribute('role', 'menuitem');
+  button.addEventListener('click', event => { event.stopPropagation(); showDialog(); });
+  menu.replaceChildren(button);
 }

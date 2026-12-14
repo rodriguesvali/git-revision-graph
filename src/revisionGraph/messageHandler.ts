@@ -224,8 +224,8 @@ export class RevisionGraphMessageHandler {
       },
       'advanced-pull': message => this.currentHeadWorkflow.advancedPull(message),
       'advance-push': message => this.currentHeadWorkflow.advancePush(message),
-      'push-current-head': async (message) => {
-        await this.currentHeadWorkflow.pushCurrentHead(message.mode);
+      'push-current-head': async () => {
+        await this.currentHeadWorkflow.pushCurrentHead();
       },
       'stash-save': async () => {
         await this.runStashAction(() => this.refActionWorkflow.stashSave());

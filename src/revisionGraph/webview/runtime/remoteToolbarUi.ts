@@ -25,7 +25,7 @@ function syncRevisionGraphWebviewRemoteToolbarUi(
   );
   syncRevisionGraphWebviewRemoteToolbarButton(
     controls.pushMenuButton,
-    toolbarBusy || !(canUseCurrentHeadRemote || canAdvancePush),
+    toolbarBusy || !canAdvancePush,
     canUseCurrentHeadRemote ? graphText('More push options for {0}', upstreamLabel) : graphText('More push options')
   );
   controls.pushButton?.setAttribute('data-push-action', canPublishCurrentHead ? 'publish' : 'push');

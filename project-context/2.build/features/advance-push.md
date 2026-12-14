@@ -67,3 +67,15 @@ Catalog and webview tests cover the visible labels and dynamic preview.
 Push and Pull share the same editable combobox and the same registered remote
 references, including branches hidden by graph filters. Changing the remote
 updates the list. Selecting or typing a branch updates the upstream preview.
+
+
+## Push menu consolidation
+
+The toolbar menu offers only Advance Push. Force and force-with-lease are
+selected and confirmed within that dialog. The normal one-click push protocol
+rejects force modes. Existing force confirmation and Git adapters remain shared
+with Advance Push.
+
+The obsolete push-mode picker and its dedicated translations were removed.
+Normal Push retains its cancellation detection. Both force modes remain in the
+advanced workflow and continue to require confirmation.

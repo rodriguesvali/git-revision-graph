@@ -215,7 +215,7 @@
       return { type: 'pull-current-head' };
     }
 
-    function createRevisionGraphPushCurrentHeadMessage(mode: 'normal' | 'force-with-lease' | 'force'): RevisionGraphWebviewMessageOf<'push-current-head'> {
+    function createRevisionGraphPushCurrentHeadMessage(mode: 'normal'): RevisionGraphWebviewMessageOf<'push-current-head'> {
       return { type: 'push-current-head', mode: mode };
     }
 

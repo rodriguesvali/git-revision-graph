@@ -39,7 +39,7 @@ import {
   getRepositoryRemoteNames,
   isMissingUpstreamConfigurationError
 } from '../src/refActions/shared';
-import { getForcePushMode, pushCurrentBranchWithMode } from '../src/refActions/currentBranchPushAdapter';
+import { getForcePushMode, pushCurrentBranchNormally } from '../src/refActions/currentBranchPushAdapter';
 import { createChange, createGitError, createHead, createRef, createRepository } from './fakes';
 
 function createServices(overrides: Partial<RefActionServices['ui']> = {}): {
@@ -69,7 +69,7 @@ function createServices(overrides: Partial<RefActionServices['ui']> = {}): {
   readonly createdTags: Array<{ readonly tagName: string; readonly refName: string }>;
   readonly resetBranches: Array<{ readonly branchName: string; readonly refName: string }>;
   readonly resetCurrentBranchRefs: string[];
-  readonly currentBranchPushes: Array<{ readonly remoteName: string; readonly branchName: string; readonly mode: string }>;
+  readonly currentBranchPushes: Array<{ readonly remoteName: string; readonly branchName: string }>;
   readonly pushedTags: Array<{ readonly remoteName: string; readonly tagName: string }>;
   readonly deletedRemoteTags: Array<{ readonly remoteName: string; readonly tagName: string }>;
   readonly deletedRemoteBranches: Array<{ readonly remoteName: string; readonly branchName: string }>;
@@ -114,7 +114,7 @@ function createServices(overrides: Partial<RefActionServices['ui']> = {}): {
   const createdTags: Array<{ readonly tagName: string; readonly refName: string }> = [];
   const resetBranches: Array<{ readonly branchName: string; readonly refName: string }> = [];
   const resetCurrentBranchRefs: string[] = [];
-  const currentBranchPushes: Array<{ readonly remoteName: string; readonly branchName: string; readonly mode: string }> = [];
+  const currentBranchPushes: Array<{ readonly remoteName: string; readonly branchName: string }> = [];
   const pushedTags: Array<{ readonly remoteName: string; readonly tagName: string }> = [];
   const deletedRemoteTags: Array<{ readonly remoteName: string; readonly tagName: string }> = [];
   const deletedRemoteBranches: Array<{ readonly remoteName: string; readonly branchName: string }> = [];
@@ -163,9 +163,6 @@ function createServices(overrides: Partial<RefActionServices['ui']> = {}): {
       async promptRemoteBranchCheckout(options) {
         remoteCheckoutInputRequests.push(options);
         return { branchName: options.value, overrideBranchIfExists: false };
-      },
-      async pickCurrentBranchPushMode() {
-        return 'normal';
       },
       async confirm(options) {
         confirmRequests.push(options);
@@ -258,8 +255,8 @@ function createServices(overrides: Partial<RefActionServices['ui']> = {}): {
       async getRemoteNames() {
         return ['origin'];
       },
-      async pushCurrentBranch(_repository, remoteName, branchName, mode) {
-        currentBranchPushes.push({ remoteName, branchName, mode });
+      async pushCurrentBranch(_repository, remoteName, branchName) {
+        currentBranchPushes.push({ remoteName, branchName });
         return true;
       },
       async pushTag(_repository, remoteName, tagName) {
@@ -2610,16 +2607,12 @@ test('pushCurrentBranchToUpstream pushes the current branch to its upstream', as
     root: '/workspace/repo',
     head: createHead('main', 1, 0, { remote: 'origin', name: 'main' })
   });
-  const harness = createServices({
-    async pickCurrentBranchPushMode() {
-      throw new Error('The toolbar-selected push mode should bypass the mode picker.');
-    }
-  });
+  const harness = createServices();
 
-  const didPush = await pushCurrentBranchToUpstream(repository, harness.services, 'normal');
+  const didPush = await pushCurrentBranchToUpstream(repository, harness.services);
 
   assert.equal(didPush, true);
-  assert.deepEqual(harness.currentBranchPushes, [{ remoteName: 'origin', branchName: 'main', mode: 'normal' }]);
+  assert.deepEqual(harness.currentBranchPushes, [{ remoteName: 'origin', branchName: 'main' }]);
   assert.deepEqual(harness.confirmRequests, []);
   assert.deepEqual(harness.refreshRequests[0], {
     intent: 'projection-only',
@@ -2655,98 +2648,19 @@ test('pushCurrentBranchToUpstream does not refresh when push is canceled outside
   assert.deepEqual(harness.infoMessages, []);
 });
 
-test('pushCurrentBranchToUpstream can force push with lease', async () => {
-  const repository = createRepository({
-    root: '/workspace/repo',
-    head: createHead('main', 1, 1, { remote: 'origin', name: 'origin/main' })
-  });
-  const harness = createServices({
-    async pickCurrentBranchPushMode() {
-      return 'force-with-lease';
-    }
-  });
-
-  const didPush = await pushCurrentBranchToUpstream(repository, harness.services);
-
-  assert.equal(didPush, true);
-  assert.deepEqual(harness.currentBranchPushes, [{ remoteName: 'origin', branchName: 'main', mode: 'force-with-lease' }]);
-  assert.deepEqual(harness.confirmRequests, [
-    {
-      message: 'Force push main to origin/main?\n\nThis rewrites the remote branch only if it has not changed since your last fetch. Use this only when you intentionally moved the local branch history.',
-      confirmLabel: 'Force Push With Lease'
-    }
-  ]);
-  assert.equal(harness.infoMessages[0], 'main was force pushed to origin/main.');
-});
-
-test('pushCurrentBranchToUpstream can force push without lease', async () => {
-  const repository = createRepository({
-    root: '/workspace/repo',
-    head: createHead('main', 1, 1, { remote: 'origin', name: 'origin/main' })
-  });
-  const harness = createServices({
-    async pickCurrentBranchPushMode() {
-      return 'force';
-    }
-  });
-
-  const didPush = await pushCurrentBranchToUpstream(repository, harness.services);
-
-  assert.equal(didPush, true);
-  assert.deepEqual(harness.currentBranchPushes, [{ remoteName: 'origin', branchName: 'main', mode: 'force' }]);
-  assert.deepEqual(harness.confirmRequests, [
-    {
-      message: 'Force push main to origin/main?\n\nThis rewrites the remote branch without checking whether someone else updated it. Use this only when you intentionally moved the local branch history.',
-      confirmLabel: 'Force Push'
-    }
-  ]);
-  assert.equal(harness.infoMessages[0], 'main was force pushed to origin/main.');
+test('normal push uses the Git API and reports when the operation was canceled', async () => {
+  for (const [before, after, expected] of [[2, 0, true], [2, 2, false], [undefined, undefined, true]] as const) {
+    const repository = createRepository({ root: '/workspace/repo' });
+    let call = 0;
+    assert.equal(await pushCurrentBranchNormally(repository, 'origin', 'main', async () => call++ ? after : before), expected);
+    assert.deepEqual(repository.calls.push, [{ remoteName: 'origin', branchName: 'main', setUpstream: false }]);
+  }
 });
 
 test('getForcePushMode maps both force options to VS Code Git API force modes', () => {
   assert.equal(getForcePushMode('normal'), undefined);
   assert.equal(getForcePushMode('force-with-lease'), ForcePushMode.ForceWithLease);
   assert.equal(getForcePushMode('force'), ForcePushMode.Force);
-});
-
-test('pushCurrentBranchWithMode passes force-with-lease through the VS Code Git API force parameter', async () => {
-  const repository = createRepository({
-    root: '/workspace/repo',
-    head: createHead('main', 1, 1, { remote: 'origin', name: 'origin/main' })
-  });
-
-  const didPush = await pushCurrentBranchWithMode(
-    repository,
-    'origin',
-    'main',
-    'force-with-lease',
-    async () => undefined
-  );
-
-  assert.equal(didPush, true);
-  assert.deepEqual(repository.calls.push, [
-    { remoteName: 'origin', branchName: 'main', setUpstream: false, force: ForcePushMode.ForceWithLease }
-  ]);
-});
-
-test('pushCurrentBranchWithMode passes force through the VS Code Git API force parameter', async () => {
-  const repository = createRepository({
-    root: '/workspace/repo',
-    head: createHead('main', 1, 1, { remote: 'origin', name: 'origin/main' })
-  });
-
-  const didPush = await pushCurrentBranchWithMode(
-    repository,
-    'origin',
-    'main',
-    'force',
-    async () => undefined
-  );
-
-  assert.equal(didPush, true);
-  assert.deepEqual(repository.calls.push, [
-    { remoteName: 'origin', branchName: 'main', setUpstream: false, force: ForcePushMode.Force }
-  ]);
 });
 
 test('pushCurrentBranchToUpstream handles upstream names that include the remote prefix', async () => {
@@ -2758,7 +2672,7 @@ test('pushCurrentBranchToUpstream handles upstream names that include the remote
 
   await pushCurrentBranchToUpstream(repository, harness.services);
 
-  assert.deepEqual(harness.currentBranchPushes, [{ remoteName: 'origin', branchName: 'main', mode: 'normal' }]);
+  assert.deepEqual(harness.currentBranchPushes, [{ remoteName: 'origin', branchName: 'main' }]);
 });
 
 test('pushCurrentBranchToUpstream requires upstream tracking', async () => {

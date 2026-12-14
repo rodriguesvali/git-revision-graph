@@ -324,9 +324,6 @@ function createServices(options: { readonly confirmResult?: boolean; readonly co
         async promptRemoteBranchCheckout(options) {
           return { branchName: options.value, overrideBranchIfExists: false };
         },
-        async pickCurrentBranchPushMode() {
-          return 'normal';
-        },
         async confirm(confirmOptions) {
           confirmRequests.push(confirmOptions);
           const result = options.confirmResults?.[confirmIndex] ?? options.confirmResult ?? true;

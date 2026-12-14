@@ -21,8 +21,7 @@ export interface RevisionGraphCurrentHeadWorkflowDependencies {
   pullCurrentBranchFromUpstream?(repository: Repository, services: RefActionServices): Promise<boolean>;
   pushCurrentBranchToUpstream?(
     repository: Repository,
-    services: RefActionServices,
-    mode?: 'normal' | 'force-with-lease' | 'force'
+    services: RefActionServices
   ): Promise<boolean>;
 }
 
@@ -69,9 +68,9 @@ export class RevisionGraphCurrentHeadWorkflow {
     await this.runCurrentHeadAction((repository, services) => advancePush(repository, services, message));
   }
 
-  async pushCurrentHead(mode: 'normal' | 'force-with-lease' | 'force' = 'normal'): Promise<void> {
+  async pushCurrentHead(): Promise<void> {
     await this.runCurrentHeadAction((repository, services) =>
-      this.pushCurrentBranchToUpstream(repository, services, mode)
+      this.pushCurrentBranchToUpstream(repository, services)
     );
   }
 
