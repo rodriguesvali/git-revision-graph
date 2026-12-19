@@ -18,6 +18,8 @@ interface RevisionGraphWebviewFlowEqualizationDialogController {
 
 interface RevisionGraphWebviewFlowEqualizationDialogElements {
   readonly backdrop: HTMLElement;
+  readonly context: HTMLElement;
+  readonly contextText: HTMLElement;
   readonly preview: HTMLElement;
   readonly submitButton: HTMLButtonElement;
   readonly originSelect: HTMLSelectElement;
@@ -68,6 +70,8 @@ function createRevisionGraphWebviewFlowEqualizationDialogController(
     submission.reset();
     const dialog = ensureDialog();
     target = nextTarget;
+    dialog.contextText.textContent = graphText('Base: {0}', nextTarget.name);
+    dialog.context.hidden = false;
     dialog.originSelect.textContent = '';
     const origins = dependencies.getOrigins(nextTarget.name);
     if (origins.length === 0) {
@@ -163,13 +167,16 @@ function createRevisionGraphWebviewFlowEqualizationDialogController(
     form.setAttribute('aria-modal', 'true');
     form.setAttribute('aria-labelledby', 'flowEqualizationDialogTitle');
 
-    const title = document.createElement('h2');
-    title.id = 'flowEqualizationDialogTitle';
-    title.className = 'flow-dialog-title';
+    const { header, title, context, contextText } = createRevisionGraphFlowDialogHeader(
+      'flowEqualizationDialogTitle',
+      'flowEqualizationDialogContext',
+      close
+    );
     title.textContent = graphText('Prepare Equalization');
-    form.appendChild(title);
-    const preview = createRevisionGraphFlowPreviewElement('flowEqualizationPreview');
-    form.appendChild(preview);
+    form.appendChild(header);
+
+    const body = document.createElement('div');
+    body.className = 'flow-dialog-body';
 
     const originLabel = document.createElement('label');
     originLabel.className = 'flow-form-field';
@@ -183,7 +190,7 @@ function createRevisionGraphWebviewFlowEqualizationDialogController(
     originSelect.required = true;
     originSelect.setAttribute('aria-required', 'true');
     originLabel.append(originText, originSelect);
-    form.appendChild(originLabel);
+    body.appendChild(originLabel);
 
     const descriptionLabel = document.createElement('label');
     descriptionLabel.className = 'flow-form-field';
@@ -198,37 +205,28 @@ function createRevisionGraphWebviewFlowEqualizationDialogController(
     descriptionInput.setAttribute('aria-required', 'true');
     descriptionInput.maxLength = 2048;
     descriptionLabel.append(descriptionText, descriptionInput);
-    form.appendChild(descriptionLabel);
+    body.appendChild(descriptionLabel);
+
+    const preview = createRevisionGraphFlowPreviewElement('flowEqualizationPreview');
+    body.appendChild(preview);
 
     const error = document.createElement('div');
     error.className = 'flow-form-error';
     error.setAttribute('role', 'alert');
     error.hidden = true;
-    form.appendChild(error);
+    body.appendChild(error);
+    form.appendChild(body);
 
-    const actions = document.createElement('div');
-    actions.className = 'flow-dialog-actions';
-    const cancelButton = document.createElement('button');
-    cancelButton.className = 'flow-dialog-button';
-    cancelButton.type = 'button';
-    cancelButton.textContent = graphText('Cancel');
-    const submitButton = document.createElement('button');
-    submitButton.className = 'flow-dialog-button primary';
-    submitButton.type = 'submit';
-    submitButton.textContent = graphText('Prepare Equalization');
-    actions.append(cancelButton, submitButton);
-    form.appendChild(actions);
+    const { footer, submitButton } = createRevisionGraphFlowDialogFooter(graphText('Prepare Equalization'), close);
+    form.appendChild(footer);
     backdrop.appendChild(form);
     document.body.appendChild(backdrop);
 
-    elements = { backdrop, preview, submitButton, originSelect, descriptionInput, error };
+    elements = { backdrop, context, contextText, preview, submitButton, originSelect, descriptionInput, error };
     backdrop.addEventListener('click', (event) => {
-      if (event.target === backdrop) {
-        close();
-      }
+      if (event.target === backdrop) close();
     });
     originSelect.addEventListener('change', syncPreview);
-    cancelButton.addEventListener('click', close);
     form.addEventListener('keydown', focus.keydown);
     form.addEventListener('submit', submit);
     return elements;

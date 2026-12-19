@@ -4,7 +4,7 @@ function createRevisionGraphWebviewFlowAiTextButton(label: string): HTMLButtonEl
   button.type = 'button';
   button.title = label;
   button.setAttribute('aria-label', label);
-  button.innerHTML = getRevisionGraphWebviewFlowAiTextButtonIcon(false);
+  button.innerHTML = renderRevisionGraphWebviewFlowAiTextButtonContent(false, label);
   return button;
 }
 
@@ -14,12 +14,25 @@ function setRevisionGraphWebviewFlowAiTextButtonState(
   busy: boolean
 ): void {
   const label = busy ? graphText('Cancel AI text improvement') : graphText('Improve with AI');
+  const visibleLabel = busy ? graphText('Cancel') : graphText('Improve with AI');
   button.disabled = !enabled && !busy;
   button.title = label;
   button.setAttribute('aria-label', label);
   button.setAttribute('aria-busy', busy ? 'true' : 'false');
   button.dataset.loading = busy ? 'true' : 'false';
-  button.innerHTML = getRevisionGraphWebviewFlowAiTextButtonIcon(busy);
+  button.innerHTML = renderRevisionGraphWebviewFlowAiTextButtonContent(busy, visibleLabel);
+}
+
+function renderRevisionGraphWebviewFlowAiTextButtonContent(busy: boolean, visibleLabel: string): string {
+  return `${getRevisionGraphWebviewFlowAiTextButtonIcon(busy)}<span class="flow-ai-text-action-label">${escapeFlowAiTextHtml(visibleLabel)}</span>`;
+}
+
+function escapeFlowAiTextHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
 }
 
 function getRevisionGraphWebviewFlowAiTextButtonIcon(busy: boolean): string {

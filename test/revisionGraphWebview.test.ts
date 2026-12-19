@@ -406,9 +406,9 @@ test('renders a persistent shell for the revision graph webview', () => {
     html,
     /function toggleBranchTextImprovement\(\)[\s\S]*?cancelPendingImprovement\(\);[\s\S]*?syncAiAction\(\);[\s\S]*?return;[\s\S]*?improveBranchText\(\);/
   );
-  assert.match(html, /\.flow-ai-text-action \{[\s\S]*?padding: 0;/s);
+  assert.match(html, /\.flow-ai-text-action \{[\s\S]*?padding: 2px 8px;/s);
   assert.match(html, /\.flow-ai-text-action\[hidden\] \{ display: none; \}/);
-  assert.match(html, /\.flow-ai-text-action svg \{\s*position: static;\s*width: 17px;\s*height: 17px;\s*fill: currentColor;/s);
+  assert.match(html, /\.flow-ai-text-action svg \{\s*position: static;\s*flex: 0 0 auto;\s*width: 14px;\s*height: 14px;\s*fill: currentColor;/s);
   assert.match(html, /type: 'load-trace'/);
   assert.match(html, /case 'set-loading'/);
   assert.match(html, /case 'set-error'/);
@@ -1101,7 +1101,7 @@ test('renders grouped graph context menus', () => {
   assert.match(html, /\.context-submenu \{\s*position: fixed;\s*z-index: 61;/s);
   assert.match(html, /\.context-menu-submenu\.open > \.context-submenu \{\s*display: block;\s*\}/s);
   assert.match(html, /\.flow-dialog-backdrop \{\s*position: fixed;\s*inset: 0;\s*z-index: 75;/s);
-  assert.match(html, /\.flow-form-input \{[^}]*border: 1px solid var\(--border\);/s);
+  assert.match(html, /\.flow-form-input \{[^}]*border: 1px solid var\(--vscode-input-border, var\(--border\)\);/s);
   assert.match(html, /\.flow-form-field\[hidden\] \{\s*display: none;\s*\}/s);
   assert.match(html, /\.reference-tooltip \{[\s\S]*?position: fixed;[\s\S]*?width: min\(360px, calc\(100vw - 24px\)\);/s);
   assert.match(html, /function showReferenceTooltip\(refElement\)/);
@@ -2254,12 +2254,12 @@ for (const kind of ['branch', 'equalization'] as const) {
       assert.equal(stopped, true, 'dialog keystrokes must not trigger graph shortcuts');
       return prevented;
     }
-    const disclosure = runtime.createdElements.find((element) => element.className === 'flow-preview-toggle')!;
-    disclosure.focus();
+    const closeButton = runtime.createdElements.find((element) => element.className === 'flow-dialog-close')!;
+    closeButton.focus();
     assert.equal(key('Tab', true), true);
     assert.equal(active(), last);
     key('Tab');
-    assert.equal(active(), disclosure);
+    assert.equal(active(), closeButton);
     assert.equal(key('Tab'), false, 'ordinary forward traversal remains native');
     last.disabled = true;
     key('Tab', true);
@@ -4661,17 +4661,22 @@ test('keeps the checked-out bisect revision centered through repeated layout upd
 test('Flow preview summary keeps hierarchy, safe full-name disclosure and a separate live validation region', () => {
   const runtime = createWebviewRuntime();
   const root = runtime.context.createRevisionGraphFlowPreviewElement('summaryTest');
-  const [label, nameBox, context, effects, status, toggle, details] = root.children;
+  const [header, nameRow, meta, toggle, details] = root.children;
+  const [label, status] = header.children;
+  const nameBox = nameRow.children[1];
   const name = nameBox.children[0];
+  const [context, effects] = meta.children;
   const summary = { branchName: 'hotfix/' + 'long-name-'.repeat(30) + '<img>', context: 'From: main',
     effects: 'Creates locally. Publication is optional.', validation: 'No conflicts in known branches', validationState: 'valid', details: 'Rechecked on submission.' };
   runtime.context.renderRevisionGraphFlowPreview(root, { status: 'ready', text: 'legacy', summary });
   assert.equal(label.textContent, 'New branch');
   assert.equal(name.textContent, summary.branchName);
+  assert.equal(nameBox.dataset.empty, 'false');
   assert.equal(name.innerHTML, '');
   assert.equal(context.textContent, summary.context);
   assert.equal(effects.textContent, summary.effects);
   assert.equal(root.getAttribute('aria-live'), null);
+  assert.equal(root.dataset.state, 'valid');
   assert.equal(status.getAttribute('role'), 'status');
   assert.equal(status.textContent, summary.validation);
   assert.equal(details.hidden, true);
@@ -4683,11 +4688,14 @@ test('Flow preview summary keeps hierarchy, safe full-name disclosure and a sepa
   assert.equal(name.textContent, summary.branchName);
   assert.equal(status.textContent, 'Checking updated name…');
   assert.equal(status.dataset.state, 'neutral');
+  assert.equal(root.dataset.state, 'neutral');
   runtime.context.renderRevisionGraphFlowPreview(root, { status: 'unavailable', text: 'legacy', summary: { ...summary, validation: 'Branch already exists.', validationState: 'invalid' } });
   assert.equal(status.dataset.state, 'invalid');
+  assert.equal(root.dataset.state, 'invalid');
   assert.equal(status.getAttribute('aria-busy'), 'false');
   assert.equal(details.hidden, false, 'updates preserve explicit expansion');
   runtime.context.setRevisionGraphFlowPreviewPending(root, false);
+  assert.equal(nameBox.dataset.empty, 'true');
   assert.equal(details.hidden, true);
   assert.equal(toggle.getAttribute('aria-expanded'), 'false');
 });

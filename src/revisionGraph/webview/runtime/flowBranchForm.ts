@@ -22,10 +22,13 @@ interface RevisionGraphWebviewFlowBranchDialogCopy {
 interface RevisionGraphWebviewFlowBranchDialogElements {
   readonly backdrop: HTMLElement;
   readonly title: HTMLElement;
+  readonly context: HTMLElement;
+  readonly contextText: HTMLElement;
   readonly preview: HTMLElement;
   readonly submitButton: HTMLButtonElement;
   readonly nameLabel: HTMLLabelElement;
   readonly nameInput: HTMLInputElement;
+  readonly structuredRow: HTMLElement;
   readonly taskDevLabel: HTMLLabelElement;
   readonly taskDevText: HTMLElement;
   readonly taskDevInput: HTMLInputElement;
@@ -135,10 +138,16 @@ function createRevisionGraphWebviewFlowBranchDialogController(
     target = nextTarget;
     branchKind = nextBranchKind;
     dialog.title.textContent = copy.title;
+    dialog.contextText.textContent = graphText('From: {0}', nextTarget.name);
+    dialog.context.hidden = false;
     dialog.submitButton.textContent = copy.submitLabel;
     dialog.nameLabel.hidden = usesStructuredName;
     dialog.nameInput.required = !usesStructuredName;
     dialog.nameInput.setAttribute('aria-required', String(!usesStructuredName));
+    dialog.nameInput.placeholder = nextBranchKind === 'release' || nextBranchKind === 'package'
+      ? '1.9.0'
+      : 'payment-retry';
+    dialog.structuredRow.hidden = !usesStructuredName;
     dialog.taskDevLabel.hidden = !usesStructuredName;
     dialog.taskDevInput.required = usesStructuredName;
     dialog.taskDevInput.setAttribute('aria-required', String(usesStructuredName));
@@ -146,9 +155,13 @@ function createRevisionGraphWebviewFlowBranchDialogController(
       ? graphText('Bug ID *')
       : nextBranchKind === 'hotfix' ? graphText('Hotfix ID *') : graphText('Dev Task *');
     dialog.taskDevInput.inputMode = nextBranchKind === 'task' ? 'numeric' : 'text';
+    dialog.taskDevInput.placeholder = nextBranchKind === 'bug'
+      ? 'BUG-42'
+      : nextBranchKind === 'hotfix' ? 'HF-12' : '42';
     dialog.shortNameLabel.hidden = !usesStructuredName;
     dialog.shortNameInput.required = usesStructuredName;
     dialog.shortNameInput.setAttribute('aria-required', String(usesStructuredName));
+    dialog.shortNameInput.placeholder = 'payment-retry';
     dialog.nameInput.value = '';
     dialog.taskDevInput.value = '';
     dialog.shortNameInput.value = '';
@@ -300,91 +313,78 @@ function createRevisionGraphWebviewFlowBranchDialogController(
     form.setAttribute('aria-modal', 'true');
     form.setAttribute('aria-labelledby', 'flowBranchDialogTitle');
 
-    const title = document.createElement('h2');
-    title.id = 'flowBranchDialogTitle';
-    title.className = 'flow-dialog-title';
-    form.appendChild(title);
-    const preview = createRevisionGraphFlowPreviewElement('flowBranchPreview');
-    form.appendChild(preview);
+    const { header, title, context, contextText } = createRevisionGraphFlowDialogHeader(
+      'flowBranchDialogTitle',
+      'flowBranchDialogContext',
+      close
+    );
+    form.appendChild(header);
+
+    const body = document.createElement('div');
+    body.className = 'flow-dialog-body';
 
     const name = createRevisionGraphWebviewFlowBranchTextField('flowBranchNameInput', graphText('Name *'), 240);
     name.label.id = 'flowBranchNameLabel';
-    form.appendChild(name.label);
+    body.appendChild(name.label);
 
+    const structuredRow = document.createElement('div');
+    structuredRow.className = 'flow-form-row';
+    structuredRow.hidden = true;
     const taskDev = createRevisionGraphWebviewFlowBranchTextField('flowBranchTaskDevInput', graphText('Dev Task *'), 40);
     taskDev.label.id = 'flowBranchTaskDevLabel';
     taskDev.label.hidden = true;
     taskDev.input.inputMode = 'numeric';
-    form.appendChild(taskDev.label);
-
     const shortName = createRevisionGraphWebviewFlowBranchTextField('flowBranchShortNameInput', graphText('Short name *'), 199);
     shortName.label.id = 'flowBranchShortNameLabel';
     shortName.label.hidden = true;
-    form.appendChild(shortName.label);
+    structuredRow.append(taskDev.label, shortName.label);
+    body.appendChild(structuredRow);
 
-    const descriptionLabel = document.createElement('label');
-    descriptionLabel.className = 'flow-form-field';
-    descriptionLabel.setAttribute('for', 'flowBranchDescriptionInput');
-    const descriptionText = document.createElement('span');
+    const descriptionField = document.createElement('div');
+    descriptionField.className = 'flow-form-field';
+    const descriptionHeader = document.createElement('div');
+    descriptionHeader.className = 'flow-form-field-header';
+    const descriptionText = document.createElement('label');
     descriptionText.className = 'flow-form-label';
+    descriptionText.setAttribute('for', 'flowBranchDescriptionInput');
     descriptionText.textContent = graphText('Description *');
+    const descriptionAiButton = createRevisionGraphWebviewFlowAiTextButton(graphText('Improve with AI'));
+    descriptionAiButton.hidden = true;
+    descriptionHeader.append(descriptionText, descriptionAiButton);
     const descriptionInput = document.createElement('textarea');
     descriptionInput.id = 'flowBranchDescriptionInput';
     descriptionInput.className = 'flow-form-input flow-form-textarea';
     descriptionInput.required = true;
     descriptionInput.setAttribute('aria-required', 'true');
     descriptionInput.maxLength = 2048;
-    const descriptionRow = document.createElement('div');
-    descriptionRow.className = 'flow-ai-field-row';
-    const descriptionAiButton = createRevisionGraphWebviewFlowAiTextButton(graphText('Improve with AI'));
-    descriptionAiButton.hidden = true;
-    descriptionRow.append(descriptionInput, descriptionAiButton);
-    descriptionLabel.append(descriptionText, descriptionRow);
-    form.appendChild(descriptionLabel);
+    descriptionField.append(descriptionHeader, descriptionInput);
+    body.appendChild(descriptionField);
+
+    const preview = createRevisionGraphFlowPreviewElement('flowBranchPreview', { hideContext: true });
+    body.appendChild(preview);
 
     const error = document.createElement('div');
     error.className = 'flow-form-error';
     error.setAttribute('role', 'alert');
     error.hidden = true;
-    form.appendChild(error);
+    body.appendChild(error);
+    form.appendChild(body);
 
-    const actions = document.createElement('div');
-    actions.className = 'flow-dialog-actions';
-    const cancelButton = document.createElement('button');
-    cancelButton.className = 'flow-dialog-button';
-    cancelButton.type = 'button';
-    cancelButton.textContent = graphText('Cancel');
-    const submitButton = document.createElement('button');
-    submitButton.className = 'flow-dialog-button primary';
-    submitButton.type = 'submit';
-    submitButton.textContent = graphText('Create Release');
-    actions.append(cancelButton, submitButton);
-    form.appendChild(actions);
+    const { footer, submitButton } = createRevisionGraphFlowDialogFooter(graphText('Create Release'), close);
+    form.appendChild(footer);
     backdrop.appendChild(form);
     document.body.appendChild(backdrop);
 
     elements = {
-      backdrop,
-      title,
-      preview,
-      submitButton,
-      nameLabel: name.label,
-      nameInput: name.input,
-      taskDevLabel: taskDev.label,
-      taskDevText: taskDev.text,
-      taskDevInput: taskDev.input,
-      shortNameLabel: shortName.label,
-      shortNameInput: shortName.input,
-      descriptionInput,
-      descriptionAiButton,
-      error
+      backdrop, title, context, contextText, preview, submitButton,
+      nameLabel: name.label, nameInput: name.input, structuredRow,
+      taskDevLabel: taskDev.label, taskDevText: taskDev.text, taskDevInput: taskDev.input,
+      shortNameLabel: shortName.label, shortNameInput: shortName.input,
+      descriptionInput, descriptionAiButton, error
     };
     backdrop.addEventListener('click', (event) => {
-      if (event.target === backdrop) {
-        close();
-      }
+      if (event.target === backdrop) close();
     });
-    cancelButton.addEventListener('click', close);
     descriptionAiButton.addEventListener('click', toggleBranchTextImprovement);
     name.input.addEventListener('input', handleBranchInput);
     taskDev.input.addEventListener('input', handleBranchInput);
