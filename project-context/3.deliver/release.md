@@ -1,9 +1,9 @@
 # Release Readiness
 
-Status: `1.9.1` patch candidate packaged and inspected. Latest published release confirmed by maintainer is `1.9.0`.
+Status: `1.9.1` published (confirmed by maintainer on 2026-12-19).
 Last consolidated: 2026-12-19
 
-## Release candidate — 1.9.1
+## Published release — 1.9.1
 
 Opened on 2026-12-19 at the maintainer's request to fix HTTPS authentication
 failures in remote commands by routing **Advance Push...** (`Include Tags`,
@@ -18,7 +18,8 @@ tags), and Flow Governance's remote publication preflight (`916c64c`) through
 | Build, quality, and tests | Passed on 2026-12-19 | `npm run build`, `npm run quality:check` (354 files, 3,119 functions), and `npm test` (1,290/1,290 passed) all succeeded under version `1.9.1`. |
 | Maintainer smoke check | Confirmed on 2026-12-19 | Maintainer confirmed **Advance Push...** with **Include Tags** succeeded in the Extension Development Host against an authenticated HTTPS remote (`f2d139c`). |
 | VSIX packaging & archive inspection | Passed on 2026-12-19 | Packaged with VSCE 4.1.0 from commit `916c64c4ef23b919eaeef776b70a734de4eed598` with finalized `CHANGELOG.md`: `git-revision-graph-1.9.1.vsix` (`763` entries, `1,430,184` bytes, SHA-256 `61ddcc91a7e73b1a0ffdda0417bb62e335808cd6eff1b3e235579224cd7ac979`). ZIP CRC integrity, embedded `package.json` and `extension.vsixmanifest` identity (`1.9.1`), all four `vscode.git` remote-routing fixes (`advancePush.js`, `advancedPull.js`, `fetchWorkflow.js`, `flowBranchPublicationPreflight.js`), all `29` localization catalogs, and rewritten HTTPS Markdown links (`0` unresolved relative links, `0` source maps, `0` dev/internal leaks) passed inspection. |
-| Clean-profile VSIX install & Marketplace | Pending | Install `git-revision-graph-1.9.1.vsix` (`61ddcc91...`) in a clean VS Code profile (`Extensions: Install from VSIX...`), then publish after explicit authorization via `npx vsce publish --packagePath git-revision-graph-1.9.1.vsix`. |
+| Clean-profile VSIX install | Confirmed by maintainer on 2026-12-19 | Maintainer confirmed validation of installing `git-revision-graph-1.9.1.vsix` (SHA-256 `61ddcc91a7e73b1a0ffdda0417bb62e335808cd6eff1b3e235579224cd7ac979`) in a clean VS Code profile. Exact VS Code version and profile details were not supplied. |
+| Marketplace | `1.9.1` published (confirmed by maintainer on 2026-12-19) | Maintainer confirmed completion of Marketplace publication on 2026-12-19 for source commit `916c64c4ef23b919eaeef776b70a734de4eed598` (`git-revision-graph-1.9.1.vsix`, SHA-256 `61ddcc91a7e73b1a0ffdda0417bb62e335808cd6eff1b3e235579224cd7ac979`). Exact Marketplace publication timestamp and live public listing were not independently inspected. Do not reuse version `1.9.1`; address any post-publication regressions through an authorized follow-up release while preserving user repositories and configuration. |
 
 Rollback before publication: revert the `1.9.1` cycle opening and `f2d139c` to
 restore `1.9.0` metadata. After publication, address regressions through an
