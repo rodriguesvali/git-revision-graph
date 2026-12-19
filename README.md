@@ -239,8 +239,10 @@ workflow explains that a remote must be configured first.
   uses `--force-with-lease`. **unknown changes** allows overwriting the
   branch even if someone else updated it. Both require confirmation.
   Choose **Clear** to return to normal.
-- **Include Tags** sends all local tags together with the branch. The server
-  must support atomic pushes. Force applies only to the branch.
+- **Include Tags** sends all local tags through VS Code's Git integration after
+  pushing the branch. Force applies only to the branch; remote tags are never
+  force-overwritten. If a tag push fails after the branch succeeds, the error
+  reports the partial result and refreshes the graph.
 - **Set upstream/track remote branch** starts checked. Review the proposed
   change or uncheck it to keep existing tracking. The extension checks the
   resulting upstream after a successful push.

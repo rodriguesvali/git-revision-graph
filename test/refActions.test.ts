@@ -3036,7 +3036,7 @@ test('Advance Push rejects invalid targets, conflicts, canceled force and stale 
   assert.equal(harness.refreshCalls, 0);
 });
 
-test('Advance Push with tags changes tracking only on success, even when only a tag is rejected', async t => {
+test('Advance Push with tags routes both branch and tag pushes through vscode.git and keeps force scoped to the branch', async t => {
   const fixture = await createSharedGitFixture();
   t.after(() => fixture.dispose());
   const root = fixture.repositoryPath;
@@ -3048,23 +3048,60 @@ test('Advance Push with tags changes tracking only on success, even when only a 
   await git('tag', 'v1');
   const repo = createRepository({ root, head: { ...createHead('main'), commit: fixture.renameCommit },
     remotes: [{ name: 'lab', isReadOnly: false }] });
-  repo.setBranchUpstream = async (name, upstream) => { await git('branch', '--set-upstream-to', upstream, name); };
+  const pushCalls: Array<{ remoteName?: string; branchName?: string; setUpstream?: boolean; force?: ForcePushMode }> = [];
+  repo.push = async (remoteName, branchName, setUpstream, force) => {
+    pushCalls.push({ remoteName, branchName, setUpstream, ...(force !== undefined ? { force } : {}) });
+    const args = ['push'];
+    if (force === ForcePushMode.ForceWithLease) args.push('--force-with-lease');
+    else if (force === ForcePushMode.Force) args.push('--force');
+    if (setUpstream) args.push('-u');
+    if (remoteName) args.push(remoteName);
+    if (branchName) args.push(branchName);
+    await git(...args);
+  };
   const upstream = () => git('rev-parse', '--abbrev-ref', '@{upstream}');
   repo.getBranch = async () => createHead('main', 0, 0, { remote: 'lab', name: (await upstream()).slice(4) });
   const request = { ...advanceRequest, commitHash: fixture.renameCommit, includeTags: true };
   const harness = createServices();
   assert.equal(await advancePush(repo, harness.services, request), true);
+  assert.deepEqual([...pushCalls], [
+    { remoteName: 'lab', branchName: 'refs/heads/main:refs/heads/review/main', setUpstream: true },
+    { remoteName: 'lab', branchName: 'refs/tags/*:refs/tags/*', setUpstream: false }
+  ]);
   assert.equal(await upstream(), 'lab/review/main');
   assert.equal(await git('--git-dir=lab.git', 'rev-parse', 'refs/tags/v1'), fixture.renameCommit);
   assert.match(harness.infoMessages[0], /Upstream: lab\/review\/main/);
+
+  // Force-moving a local tag must fail the tag push without force-overwriting the remote tag,
+  // while refreshing the graph and reporting the partial result clearly.
   await git('tag', '-f', 'v1', fixture.initialCommit);
   for (const mode of ['normal', 'force-with-lease', 'force'] as const) {
-    assert.equal(await advancePush(repo, harness.services, { ...request, remoteBranch: 'base', mode }), false);
-    assert.equal(await upstream(), 'lab/review/main');
+    pushCalls.length = 0;
+    const partialHarness = createServices();
+    assert.equal(await advancePush(repo, partialHarness.services, { ...request, remoteBranch: 'base', mode }), false);
+    assert.equal(pushCalls.length, 2);
+    assert.equal(pushCalls[1].branchName, 'refs/tags/*:refs/tags/*');
+    assert.equal(pushCalls[1].setUpstream, false);
+    assert.equal(pushCalls[1].force, undefined);
     assert.equal(await git('--git-dir=lab.git', 'rev-parse', 'refs/tags/v1'), fixture.renameCommit);
+    assert.equal(partialHarness.refreshCalls, 1);
+    assert.equal(partialHarness.canceledPrepareRequests.length, 0);
+    assert.match(partialHarness.errorMessages[0], /Pushed main to lab\/base, but could not push local tags\./);
   }
-  assert.equal(harness.refreshCalls, 1);
-  assert.equal(harness.canceledPrepareRequests.length, 3);
+
+  // When the branch push itself fails, do not attempt the tag push and cancel the prepared refresh.
+  pushCalls.length = 0;
+  const failingRepo = createAdvanceRepository();
+  failingRepo.push = async (remoteName, branchName, setUpstream, force) => {
+    pushCalls.push({ remoteName, branchName, setUpstream, ...(force !== undefined ? { force } : {}) });
+    throw new Error('non-fast-forward');
+  };
+  const failHarness = createServices();
+  assert.equal(await advancePush(failingRepo, failHarness.services, { ...advanceRequest, includeTags: true }), false);
+  assert.equal(pushCalls.length, 1);
+  assert.equal(failHarness.refreshCalls, 0);
+  assert.equal(failHarness.canceledPrepareRequests.length, 1);
+  assert.match(failHarness.errorMessages[0], /Could not push the current branch\./);
 });
 
 test('Advanced Pull fetches the specified branch and applies tag and prune options', async t => {
