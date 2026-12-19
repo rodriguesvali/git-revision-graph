@@ -1,41 +1,39 @@
 # Release Readiness
 
-Status: `1.8.0` release candidate consolidated. Latest verified publication in this record is `1.7.9`.
+Status: `1.9.0` release candidate packaged and inspected. Latest verified Marketplace publication in this record is `1.7.9` (`1.8.0` history preserved below).
 Last consolidated: 2026-12-19
 
-## Release candidate — 1.8.0
+## Release candidate — 1.9.0
 
-On 2026-12-19, the maintainer confirmed that `1.7.9` remains the latest published
-Marketplace release and authorized realigning the active branch from `1.9.0` back
-to `1.8.0`. All work originally opened under the premature `1.9.0` cycle
-([branch publication cycle artifact](../2.build/features/1.9.0-release-cycle-opening.md),
-[Advance Push...](../2.build/features/advance-push.md), Advanced Pull, Fetch,
-layout worker `--inspect-brk` / async fallback fix `4a3336e`, and Flow Governance
-dialog redesign `753c409`) is consolidated into the `1.8.0` candidate alongside
-the 15-language localization and Markdown AI briefings
-([1.8.0 cycle artifact](../2.build/features/1.8.0-release-cycle-opening.md),
-[localization scope](../2.build/features/1.8.0-localization.md)).
+On 2026-12-19, the maintainer authorized adjusting the target version to `1.9.0`
+and rebuilding the VSIX. This candidate includes
+[Advance Push...](../2.build/features/advance-push.md)
+([cycle artifact](../2.build/features/1.9.0-release-cycle-opening.md)), Advanced Pull,
+Fetch, the d3-dag layout worker `--inspect-brk` / async fallback fix (`4a3336e`),
+and the Flow Governance dialog redesign (`753c409`).
 
 | Gate | Status | Evidence |
 | --- | --- | --- |
-| Package metadata | Realigned to `1.8.0` on 2026-12-19 | `package.json` and both root `package-lock.json` version fields declare `1.8.0`. Installed description, command titles, and setting descriptions resolve through `package.nls` files. |
-| Scope and release notes | Consolidated on 2026-12-19 | `CHANGELOG.md`, `README.md`, and all 14 translated `docs/i18n/<locale>/1.8.0.md` notes cover the unified `1.8.0` scope (remote dialogs, Flow Governance UI polish, layout worker reliability, 15-language localization, and Markdown AI briefings). |
-| Build, quality, and tests | Passed on 2026-12-19 | `npm run build`, `npm run quality:check` (354 files, 3,116 functions), `npm test` (1,288/1,288 passed), and `npm run test:platform` (59/59 passed) all succeeded under version `1.8.0`. |
-| Package content preview | Passed on 2026-12-19 | `npx --no-install vsce ls --no-yarn` listed 761 files, including extension host, webview runtime, layout worker, all 29 localization catalogs, `README.md`, `CHANGELOG.md`, and `media/icon.png`, while excluding `src/`, `test/`, `project-context/`, `docs/i18n/`, `graphify-out/`, and `scripts/`. |
+| Package metadata | Updated to `1.9.0` on 2026-12-19 | `package.json` and both root `package-lock.json` version fields declare `1.9.0`. Installed description, command titles, and setting descriptions resolve through `package.nls` files. |
+| Scope and release notes | Finalized on 2026-12-19 | `CHANGELOG.md` separates `## 1.9.0` and `## 1.8.0`; `docs/i18n/<locale>/1.8.0.md` was restored to the 1.8.0 scope and 14 translated `docs/i18n/<locale>/1.9.0.md` files were added and linked. `README.md` documents `Advance Push...`, `Advanced Pull...`, and `Fetch...`. |
+| Build, quality, and tests | Passed on 2026-12-19 | `npm run build`, `npm run quality:check` (354 files, 3,116 functions), and `npm test` (1,288/1,288 passed) all succeeded under version `1.9.0`. |
 | Dependency audit | Production passed on 2026-12-19 | `npm audit --omit=dev` reported zero vulnerabilities. Development-only `@vscode/vsce` → `minimatch` findings remain as previously recorded. |
 | Manual Extension Host smoke | Partially open | Advance Push verified locally on VS Code 1.100.0 with two local remotes on 2026-12-13. Manual checks remain open for multi-root Advance Push/Advanced Pull/Fetch, authenticated remotes, detached HEAD Fetch, primary Push/Publish review dialogs, and the redesigned Flow Governance dialogs. |
-| VSIX packaging & archive inspection | Passed on 2026-12-19 | Packaged with VSCE 4.1.0 from commit `d32f10b17cb69e0749ac08dc5143f5df7ce6086f`: `git-revision-graph-1.8.0.vsix` (`763` entries, `1,429,558` bytes, SHA-256 `437f18c385b1703414c393d3212fdd52a6170cbefa181322a2314298a25a2ea3`). ZIP CRC integrity, embedded `package.json` and `extension.vsixmanifest` identity (`1.8.0`), extension host, webview bundle, layout worker (`execArgv: []` + async fallback), Advance Push/Advanced Pull/Fetch, redesigned Flow Governance styles, all `29` localization catalogs, and rewritten HTTPS Markdown links (`0` unresolved relative links, `0` source maps, `0` dev/internal leaks) all passed inspection. Supersedes the earlier `2026-12-05` archive (`a18355fd...`). |
-| Clean-profile VSIX install | Confirmed by maintainer on 2026-12-19 | Maintainer confirmed validation of installing `git-revision-graph-1.8.0.vsix` (SHA-256 `437f18c385b1703414c393d3212fdd52a6170cbefa181322a2314298a25a2ea3`). Exact VS Code version and profile details were not supplied. |
-| Marketplace | Pending | Latest verified public version is `1.7.9`. Separate explicit authorization is required for Marketplace upload. To publish the exact inspected archive without rebuilding, use `npx vsce publish --packagePath git-revision-graph-1.8.0.vsix` (after pushing `main` so GitHub links in `docs/i18n/*/1.8.0.md` are live). |
+| VSIX packaging & archive inspection | Passed on 2026-12-19 | Packaged with VSCE 4.1.0: `git-revision-graph-1.9.0.vsix` (`763` entries, `1,429,643` bytes, SHA-256 `b2c2473010faf1647b2e07baa098ca89d3172a04b14b54406756ffef7d3740a7`). ZIP CRC integrity, embedded `package.json` and `extension.vsixmanifest` identity (`1.9.0`), extension host, webview bundle, layout worker (`execArgv: []` + async fallback), Advance Push/Advanced Pull/Fetch, redesigned Flow Governance styles, all `29` localization catalogs, and rewritten HTTPS Markdown links (`14` links each for `1.9.0` and `1.8.0`, `0` unresolved relative links, `0` source maps, `0` dev/internal leaks) all passed inspection. |
+| Clean-profile VSIX install | Pending for `1.9.0` | Install `git-revision-graph-1.9.0.vsix` (`b2c24730...`) in a clean VS Code profile (`Extensions: Install from VSIX...`) to confirm version `1.9.0` activation. (The prior `1.8.0` VSIX built from the same runtime code passed maintainer install validation on 2026-12-19.) |
+| Marketplace | Pending | Separate explicit authorization is required for Marketplace upload. Push `main` (including `docs/i18n/*/1.9.0.md`) so Marketplace links resolve on GitHub, then publish the inspected archive with `npx vsce publish --packagePath git-revision-graph-1.9.0.vsix`. |
 
-### Prior 1.8.0 localization verification baseline (2026-12-05, superseded VSIX)
+## Release record — 1.8.0
 
-The localization and AI Markdown briefing subset was verified on 2026-12-05
-(candidate `f47e114` / `82f0e78`):
+The 15-language localization and AI Markdown briefing candidate
+([1.8.0 cycle artifact](../2.build/features/1.8.0-release-cycle-opening.md),
+[localization scope](../2.build/features/1.8.0-localization.md)) was verified on
+2026-12-05 (candidate `f47e114` / `82f0e78`, `git-revision-graph-1.8.0.vsix`
+SHA-256 `a18355fdd2974e95cb24c1582121d0a25abad28adb6d00f2cc3c46b8523889d2`):
 - VS Code 1.100.0 on Linux/Xvfb loaded all 15 supported locales and English fallback for `uk`, localized Flow Governance forms/previews in `pt-br`, and rendered Markdown AI briefings in Compare Results.
 - VSCE Markdown link check verified all 28 links in English `README.md` / `CHANGELOG.md` and the five Marketplace media URLs returned HTTP 200.
 - Hosted CI ([Verify run 315](https://github.com/rodriguesvali/git-revision-graph/actions/runs/47547727752)) passed VS Code 1.100.0 E2E and Ubuntu/macOS unit/platform/benchmark/prod-audit checks; known failures on Windows (`\\.\nul` fixture / `write EOF`), stable 1.149.0 two-repo Show Log timeout (passed locally on Linux/Xvfb), and dev-only audit (`minimatch`) were recorded.
-- Rollback before publication: revert the `1.8.0` release prep commits to return to `1.7.9` metadata; after publication, ship an authorized follow-up patch release while preserving user repositories and configuration.
+- Rollback before publication: revert the `1.9.0` release prep commits to return to prior metadata; after publication, ship an authorized follow-up patch release while preserving user repositories and configuration.
 
 ## Published release — 1.7.9
 
