@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## 1.9.0
 
+Publication confirmed by the maintainer on 2026-12-19.
+
 **Release notes in other languages**
 
 [Čeština](docs/i18n/cs/1.9.0.md) ·

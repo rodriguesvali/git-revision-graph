@@ -1,9 +1,9 @@
 # Release Readiness
 
-Status: `1.9.0` release candidate packaged and inspected. Latest verified Marketplace publication in this record is `1.7.9` (`1.8.0` history preserved below).
+Status: `1.9.0` published (confirmed by maintainer on 2026-12-19).
 Last consolidated: 2026-12-19
 
-## Release candidate — 1.9.0
+## Published release — 1.9.0
 
 On 2026-12-19, the maintainer authorized adjusting the target version to `1.9.0`
 and rebuilding the VSIX. This candidate includes
@@ -21,7 +21,7 @@ and the Flow Governance dialog redesign (`753c409`).
 | Manual Extension Host smoke | Partially open | Advance Push verified locally on VS Code 1.100.0 with two local remotes on 2026-12-13. Manual checks remain open for multi-root Advance Push/Advanced Pull/Fetch, authenticated remotes, detached HEAD Fetch, primary Push/Publish review dialogs, and the redesigned Flow Governance dialogs. |
 | VSIX packaging & archive inspection | Passed on 2026-12-19 | Packaged with VSCE 4.1.0: `git-revision-graph-1.9.0.vsix` (`763` entries, `1,429,643` bytes, SHA-256 `b2c2473010faf1647b2e07baa098ca89d3172a04b14b54406756ffef7d3740a7`). ZIP CRC integrity, embedded `package.json` and `extension.vsixmanifest` identity (`1.9.0`), extension host, webview bundle, layout worker (`execArgv: []` + async fallback), Advance Push/Advanced Pull/Fetch, redesigned Flow Governance styles, all `29` localization catalogs, and rewritten HTTPS Markdown links (`14` links each for `1.9.0` and `1.8.0`, `0` unresolved relative links, `0` source maps, `0` dev/internal leaks) all passed inspection. |
 | Clean-profile VSIX install | Pending for `1.9.0` | Install `git-revision-graph-1.9.0.vsix` (`b2c24730...`) in a clean VS Code profile (`Extensions: Install from VSIX...`) to confirm version `1.9.0` activation. (The prior `1.8.0` VSIX built from the same runtime code passed maintainer install validation on 2026-12-19.) |
-| Marketplace | Pending | Separate explicit authorization is required for Marketplace upload. Push `main` (including `docs/i18n/*/1.9.0.md`) so Marketplace links resolve on GitHub, then publish the inspected archive with `npx vsce publish --packagePath git-revision-graph-1.9.0.vsix`. |
+| Marketplace | `1.9.0` published (confirmed by maintainer on 2026-12-19) | Maintainer confirmed completion of Marketplace publication on 2026-12-19 for source commit `0e8767577f6ce05f59deeeeac8ea2736e86ba9df` (`git-revision-graph-1.9.0.vsix`, SHA-256 `b2c2473010faf1647b2e07baa098ca89d3172a04b14b54406756ffef7d3740a7`). Exact Marketplace publication timestamp and live public listing were not independently inspected. Do not reuse version `1.9.0`; address any post-publication regressions through an authorized follow-up release while preserving user repositories and configuration. |
 
 ## Release record — 1.8.0
 
