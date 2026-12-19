@@ -1,7 +1,7 @@
 import { toOperationError } from '../errorDetail';
-import { isAbortError } from '../errors';
+import { isAbortError, throwIfAborted } from '../errors';
 import { Repository } from '../git';
-import { execGitWithResult, GIT_EXEC_REMOTE_PROFILE } from '../gitExec';
+import { execGitWithResult, GIT_EXEC_LOCAL_MUTATION_PROFILE, GIT_EXEC_REMOTE_PROFILE } from '../gitExec';
 import { getCurrentBranch } from '../gitState';
 import { validateGitBranchName } from './branchValidation';
 import { ensureWorkspaceReadyForMutation, prepareFullRebuildRefresh, runWithRefActionProgress,
@@ -45,18 +45,38 @@ export async function advancedPull(repository: Repository, services: RefActionSe
   }
 }
 
+const ALL_LOCAL_TAGS_REFSPEC = 'refs/tags/*:refs/tags/*';
+
 async function executePull(repository: Repository, services: RefActionServices, request: Request): Promise<void> {
-  const args = ['pull', '--no-prune'];
-  if (request.tags === 'all') args.push('--tags');
-  if (request.tags === 'none') args.push('--no-tags');
-  const options = { ...GIT_EXEC_REMOTE_PROFILE, signal: services.mutationSignal };
-  if (request.prune) {
-    const fetchArgs = ['fetch', '--prune'];
-    if (request.tags === 'all') fetchArgs.push('--tags');
-    if (request.tags === 'none') fetchArgs.push('--no-tags');
-    await execGitWithResult(repository.rootUri.fsPath, [...fetchArgs, '--', request.remote], options);
+  if (request.tags === 'none') {
+    const options = { ...GIT_EXEC_REMOTE_PROFILE, signal: services.mutationSignal };
+    if (request.prune) {
+      await execGitWithResult(repository.rootUri.fsPath, ['fetch', '--prune', '--no-tags', '--', request.remote], options);
+    }
+    await execGitWithResult(
+      repository.rootUri.fsPath,
+      ['pull', '--no-prune', '--no-tags', '--', request.remote, `refs/heads/${request.remoteBranch}`],
+      options
+    );
+    return;
   }
-  await execGitWithResult(repository.rootUri.fsPath, [...args, '--', request.remote, `refs/heads/${request.remoteBranch}`], options);
+
+  // Route network fetch through vscode.git so VS Code authentication applies, then merge locally.
+  if (request.prune) {
+    await repository.fetch({ remote: request.remote, prune: true });
+    throwIfAborted(services.mutationSignal, 'The pull operation was aborted.');
+  }
+  if (request.tags === 'all') {
+    await repository.fetch({ remote: request.remote, ref: ALL_LOCAL_TAGS_REFSPEC, prune: false });
+    throwIfAborted(services.mutationSignal, 'The pull operation was aborted.');
+  }
+  await repository.fetch({ remote: request.remote, ref: `refs/heads/${request.remoteBranch}`, prune: false });
+  throwIfAborted(services.mutationSignal, 'The pull operation was aborted.');
+  await execGitWithResult(
+    repository.rootUri.fsPath,
+    ['merge', 'FETCH_HEAD'],
+    { ...GIT_EXEC_LOCAL_MUTATION_PROFILE, signal: services.mutationSignal }
+  );
 }
 
 async function refreshRepositoryStatus(repository: Repository): Promise<void> {

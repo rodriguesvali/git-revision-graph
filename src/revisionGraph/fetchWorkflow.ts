@@ -16,6 +16,7 @@ import {
   shouldUseGitCliForRevisionGraphFetch
 } from './fetchOptions';
 
+const ALL_LOCAL_TAGS_REFSPEC = 'refs/tags/*:refs/tags/*';
 const FETCH_WITH_TAGS_MAX_OUTPUT_BYTES = 4 * 1024 * 1024;
 const FETCH_WITH_TAGS_TIMEOUT_MS = 120000;
 
@@ -60,25 +61,7 @@ export async function runRevisionGraphFetchWorkflow(
 
   try {
     await host.progress.run('Fetching remotes...', 'subtle', async () => {
-      if (request && request.tags !== 'default') {
-        const args = ['fetch', request.prune ? '--prune' : '--no-prune', request.tags === 'all' ? '--tags' : '--no-tags', '--', request.remote];
-        if (request.remoteBranch) args.push(`refs/heads/${request.remoteBranch}`);
-        await execGitWithResult(repository.rootUri.fsPath, args, { maxOutputBytes: FETCH_WITH_TAGS_MAX_OUTPUT_BYTES, timeoutMs: FETCH_WITH_TAGS_TIMEOUT_MS, signal: host.signal });
-      } else if (request) {
-        await repository.fetch({ remote: request.remote, ref: request.remoteBranch ? `refs/heads/${request.remoteBranch}` : undefined, prune: request.prune });
-      } else if (shouldUseGitCliForRevisionGraphFetch(selectedOptions)) {
-        await execGitWithResult(
-          repository.rootUri.fsPath,
-          buildRevisionGraphFetchArgs(selectedOptions),
-          {
-            maxOutputBytes: FETCH_WITH_TAGS_MAX_OUTPUT_BYTES,
-            timeoutMs: FETCH_WITH_TAGS_TIMEOUT_MS,
-            signal: host.signal
-          }
-        );
-      } else {
-        await repository.fetch(buildRevisionGraphFetchOptions(selectedOptions));
-      }
+      await executeRevisionGraphFetch(repository, selectedOptions, request, host.signal);
     });
     host.ui.showInformationMessage(
       formatRevisionGraphFetchSuccessMessage(host.getCurrentRepositoryLabel(), selectedOptions)
@@ -91,6 +74,58 @@ export async function runRevisionGraphFetchWorkflow(
     }
     await host.ui.showErrorMessage(`Could not fetch the current repository. ${toErrorDetail(error)}`);
   }
+}
+
+async function executeRevisionGraphFetch(
+  repository: Repository,
+  selectedOptions: readonly RevisionGraphFetchOption[],
+  request: RevisionGraphProtocol.MessageOf<'fetch-selected'> | undefined,
+  signal: AbortSignal | undefined
+): Promise<void> {
+  if (request) {
+    if (request.tags === 'none') {
+      const args = ['fetch', request.prune ? '--prune' : '--no-prune', '--no-tags', '--', request.remote];
+      if (request.remoteBranch) args.push(`refs/heads/${request.remoteBranch}`);
+      await execGitWithResult(repository.rootUri.fsPath, args, {
+        maxOutputBytes: FETCH_WITH_TAGS_MAX_OUTPUT_BYTES,
+        timeoutMs: FETCH_WITH_TAGS_TIMEOUT_MS,
+        signal
+      });
+      return;
+    }
+    await repository.fetch({
+      remote: request.remote,
+      ref: request.remoteBranch ? `refs/heads/${request.remoteBranch}` : undefined,
+      prune: request.prune
+    });
+    if (request.tags === 'all') {
+      await repository.fetch({ remote: request.remote, ref: ALL_LOCAL_TAGS_REFSPEC, prune: false });
+    }
+    return;
+  }
+
+  if (shouldUseGitCliForRevisionGraphFetch(selectedOptions)) {
+    const remotes = repository.state.remotes.map((remote) => remote.name).filter((name) => name && !name.startsWith('-'));
+    if (remotes.length > 0) {
+      await repository.fetch(buildRevisionGraphFetchOptions(selectedOptions));
+      for (const remote of remotes) {
+        await repository.fetch({ remote, ref: ALL_LOCAL_TAGS_REFSPEC, prune: false });
+      }
+      return;
+    }
+    await execGitWithResult(
+      repository.rootUri.fsPath,
+      buildRevisionGraphFetchArgs(selectedOptions),
+      {
+        maxOutputBytes: FETCH_WITH_TAGS_MAX_OUTPUT_BYTES,
+        timeoutMs: FETCH_WITH_TAGS_TIMEOUT_MS,
+        signal
+      }
+    );
+    return;
+  }
+
+  await repository.fetch(buildRevisionGraphFetchOptions(selectedOptions));
 }
 
 async function pickFetchOptions(): Promise<RevisionGraphFetchOption[] | undefined> {

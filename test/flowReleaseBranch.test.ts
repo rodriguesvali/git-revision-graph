@@ -5,6 +5,7 @@ import { RefActionServices } from '../src/refActions';
 import {
   DEFAULT_FLOW_CONFIG,
   getFlowBranchStartSyncPolicy,
+  loadFlowRemoteBranchCommit,
   prepareFlowBranchStart,
   resolveFlowBranchName,
   resolveFlowReleaseBranchName,
@@ -1233,3 +1234,29 @@ for (const outcome of ['cancel-fork', 'fork', 'unknown'] as const) {
     assert.doesNotMatch(informationMessages[0], /published to origin/);
   });
 }
+
+test('loadFlowRemoteBranchCommit checks remote branches via vscode.git fetch and local FETCH_HEAD', async () => {
+  const repository = createRepository({ root: '/workspace/repo' });
+  const gitCalls: readonly string[][] = [];
+  const execGit = async (_path: string, args: readonly string[]) => {
+    (gitCalls as string[][]).push([...args]);
+    return { stdout: 'a'.repeat(40) + '\n', stderr: '' };
+  };
+
+  const found = await loadFlowRemoteBranchCommit(repository, 'origin', 'feature/demo', execGit);
+  assert.deepEqual(found, { status: 'found', commit: 'a'.repeat(40) });
+  assert.deepEqual(repository.calls.fetch, [{ remote: 'origin', ref: 'refs/heads/feature/demo' }]);
+  assert.deepEqual(gitCalls, [['rev-parse', '--verify', 'FETCH_HEAD']]);
+
+  repository.fetch = async () => {
+    throw new Error("fatal: couldn't find remote ref refs/heads/missing");
+  };
+  assert.deepEqual(await loadFlowRemoteBranchCommit(repository, 'origin', 'missing', execGit), { status: 'missing' });
+
+  repository.fetch = async () => {
+    throw new Error('Could not read from remote repository');
+  };
+  const unknown = await loadFlowRemoteBranchCommit(repository, 'origin', 'broken', execGit);
+  assert.equal(unknown.status, 'unknown');
+  assert.match(unknown.detail, /Could not read from remote repository/);
+});

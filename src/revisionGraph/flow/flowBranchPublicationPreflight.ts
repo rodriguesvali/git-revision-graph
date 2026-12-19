@@ -2,6 +2,7 @@ import { toErrorDetail } from '../../errorDetail';
 import type { Repository } from '../../git';
 import {
   execGitWithResult,
+  GIT_EXEC_LOCAL_MUTATION_PROFILE,
   GIT_EXEC_REMOTE_PROFILE,
   GitExecOptions,
   GitExecResult
@@ -42,17 +43,20 @@ export async function loadFlowRemoteBranchCommit(
   execGit: FlowBranchPublicationGitExecutor = execGitWithResult
 ): Promise<FlowRemoteBranchCommit> {
   try {
-    const remoteResult = await execGit(
+    await repository.fetch({ remote: remoteName, ref: `refs/heads/${branchName}` });
+    const resolved = await execGit(
       repository.rootUri.fsPath,
-      ['ls-remote', '--heads', '--refs', remoteName, `refs/heads/${branchName}`],
-      GIT_EXEC_REMOTE_PROFILE
+      ['rev-parse', '--verify', 'FETCH_HEAD'],
+      GIT_EXEC_LOCAL_MUTATION_PROFILE
     );
-    const remoteCommit = remoteResult.stdout.trim().split(/\s+/, 1)[0];
-    if (!remoteCommit) return { status: 'missing' };
-    await repository.fetch({ remote: remoteName, ref: branchName });
-    return { status: 'found', commit: remoteCommit };
+    const remoteCommit = resolved.stdout.trim();
+    return remoteCommit ? { status: 'found', commit: remoteCommit } : { status: 'missing' };
   } catch (error) {
-    return { status: 'unknown', detail: toErrorDetail(error) };
+    const detail = toErrorDetail(error);
+    if (/couldn't find remote ref/i.test(detail)) {
+      return { status: 'missing' };
+    }
+    return { status: 'unknown', detail };
   }
 }
 

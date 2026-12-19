@@ -5,15 +5,17 @@ Last consolidated: 2026-12-19
 
 ## Development cycle — 1.9.1
 
-Opened on 2026-12-19 at the maintainer's request to ship the **Advance Push...**
-**Include Tags** authentication fix (`f2d139c`). See the
-[cycle artifact](../2.build/features/1.9.1-release-cycle-opening.md).
+Opened on 2026-12-19 at the maintainer's request to fix HTTPS authentication
+failures in remote commands by routing **Advance Push...** (`Include Tags`,
+`f2d139c`), **Advanced Pull...** (`Default`/`All` tags), **Fetch...** (`All`
+tags), and Flow Governance's remote publication preflight through `vscode.git`.
+See the [cycle artifact](../2.build/features/1.9.1-release-cycle-opening.md).
 
 | Gate | Status | Evidence |
 | --- | --- | --- |
 | Package metadata | Updated to `1.9.1` on 2026-12-19 | `package.json` and both root `package-lock.json` version fields declare `1.9.1`. |
 | Scope and release notes | Drafted in `CHANGELOG.md` and `README.md` | `CHANGELOG.md` has a `1.9.1 — Unreleased` entry; `README.md` documents the two-step `vscode.git` tag push and partial-failure reporting. |
-| Build, quality, and tests | Passed on 2026-12-19 | `npm run build`, `npm run quality:check` (354 files, 3,116 functions), and `npm test` (1,288/1,288 passed) all succeeded under version `1.9.1`. |
+| Build, quality, and tests | Passed on 2026-12-19 | `npm run build`, `npm run quality:check` (354 files, 3,119 functions), and `npm test` (1,290/1,290 passed) all succeeded under version `1.9.1`. |
 | Maintainer smoke check | Confirmed on 2026-12-19 | Maintainer confirmed **Advance Push...** with **Include Tags** succeeded in the Extension Development Host against an authenticated HTTPS remote (`f2d139c`). |
 | Packaging and Marketplace | Pending | Separate explicit authorization is required for VSIX packaging and Marketplace upload. |
 

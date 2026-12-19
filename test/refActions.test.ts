@@ -3104,7 +3104,7 @@ test('Advance Push with tags routes both branch and tag pushes through vscode.gi
   assert.match(failHarness.errorMessages[0], /Could not push the current branch\./);
 });
 
-test('Advanced Pull fetches the specified branch and applies tag and prune options', async t => {
+test('Advanced Pull fetches the specified branch and applies tag and prune options via vscode.git', async t => {
   const { advancedPull } = await import('../src/refActions/advancedPull');
   const fixture = await createSharedGitFixture();
   t.after(() => fixture.dispose());
@@ -3120,10 +3120,26 @@ test('Advanced Pull fetches the specified branch and applies tag and prune optio
   await git('update-ref', 'refs/remotes/origin/stale', fixture.initialCommit);
   const repo = createRepository({ root, head: { ...createHead('main'), commit: fixture.renameCommit },
     remotes: [{ name: 'origin', isReadOnly: false }] });
+  const fetchCalls: Array<{ remote?: string; ref?: string; prune?: boolean }> = [];
+  repo.fetch = async (options) => {
+    fetchCalls.push({ remote: options?.remote, ref: options?.ref, prune: options?.prune });
+    const args = ['fetch'];
+    if (options?.remote) {
+      args.push(options.remote);
+      if (options.ref) args.push(options.ref);
+    }
+    if (options?.prune) args.push('--prune');
+    await git(...args);
+  };
   const request: RevisionGraphProtocol.MessageOf<'advanced-pull'> = { type: 'advanced-pull',
     localBranch: 'main', commitHash: fixture.renameCommit, remote: 'origin', remoteBranch: 'base', tags: 'all', prune: true };
   const harness = createServices();
   assert.equal(await advancedPull(repo, harness.services, request), true);
+  assert.deepEqual(fetchCalls, [
+    { remote: 'origin', ref: undefined, prune: true },
+    { remote: 'origin', ref: 'refs/tags/*:refs/tags/*', prune: false },
+    { remote: 'origin', ref: 'refs/heads/base', prune: false }
+  ]);
   assert.equal(await git('rev-parse', 'refs/tags/v1'), fixture.renameCommit);
   assert.equal((await git('for-each-ref', '--format=%(refname)', 'refs/remotes/origin/stale')), '');
   assert.equal(harness.refreshCalls, 1);

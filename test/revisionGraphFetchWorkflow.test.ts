@@ -74,6 +74,36 @@ test('Fetch uses the selected remote and optional branch without needing a local
   assert.equal(repository.calls.fetch.length, 2);
 });
 
+test('Fetch with tags routes tag retrieval through vscode.git for both dialog and quick pick flows', async (t) => {
+  installVscodeQuickPickMock(t, [{ id: 'prune' }, { id: 'tags' }]);
+  const { runRevisionGraphFetchWorkflow } = loadFetchWorkflow();
+  const repository = createRepository({
+    root: '/workspace/repo',
+    remotes: [{ name: 'origin', isReadOnly: false }, { name: 'upstream', isReadOnly: false }]
+  });
+  const host = createHost([], { intent: 'full-rebuild' }, []);
+
+  await runRevisionGraphFetchWorkflow(repository, host, {
+    type: 'fetch-selected',
+    remote: 'origin',
+    remoteBranch: 'main',
+    tags: 'all',
+    prune: true
+  });
+  assert.deepEqual(repository.calls.fetch, [
+    { remote: 'origin', ref: 'refs/heads/main', prune: true },
+    { remote: 'origin', ref: 'refs/tags/*:refs/tags/*', prune: false }
+  ]);
+
+  repository.calls.fetch.length = 0;
+  await runRevisionGraphFetchWorkflow(repository, host);
+  assert.deepEqual(repository.calls.fetch, [
+    { prune: true },
+    { remote: 'origin', ref: 'refs/tags/*:refs/tags/*', prune: false },
+    { remote: 'upstream', ref: 'refs/tags/*:refs/tags/*', prune: false }
+  ]);
+});
+
 function createHost(
   events: string[],
   request: RevisionGraphRefreshRequest,

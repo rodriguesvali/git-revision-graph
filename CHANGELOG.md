@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## 1.9.1 — Unreleased
 
-- Route **Advance Push...** with **Include Tags** through VS Code's built-in Git integration (`vscode.git`) so authenticated HTTPS remotes work without terminal credential prompts, keep force-push flags scoped to the branch, and report partial results clearly if pushing tags fails after the branch succeeds.
+- Route **Advance Push...** with **Include Tags**, **Advanced Pull...** (`Default` and `All` tags), **Fetch...** (`All` tags), and Flow Governance's remote branch publication preflight through VS Code's built-in Git integration (`vscode.git`) so authenticated HTTPS remotes work without terminal credential prompts. Force-push flags stay scoped to the branch, and partial tag push failures are reported clearly after refreshing the graph.
 
 ## 1.9.0
 
