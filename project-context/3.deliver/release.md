@@ -1,81 +1,40 @@
 # Release Readiness
 
-Status: `1.9.0` development cycle open. Latest verified publication in this record is `1.7.9`.
-Last consolidated: 2026-12-13
+Status: `1.8.0` release candidate consolidated. Latest verified publication in this record is `1.7.9`.
+Last consolidated: 2026-12-19
 
-## Development cycle — 1.9.0
+## Release candidate — 1.8.0
 
-The maintainer opened the cycle on 2026-12-10 for branch publication review.
-The manifest and both root lockfile version fields target `1.9.0`. The changelog
-has an unreleased section. The
-[cycle artifact](../2.build/features/1.9.0-release-cycle-opening.md) records the
-proposed workflow and acceptance criteria.
-
-| Gate | Status | Evidence |
-| --- | --- | --- |
-| Package metadata | Updated | `package.json` and `package-lock.json` declare `1.9.0`. |
-| Build and tests | Passed on 2026-12-13 | Build, quality checks, 1,277 tests, 58 platform checks and the empty, repository and safety Extension Host scenarios passed on VS Code 1.100.0. |
-| Feature implementation and smoke testing | Local checks passed | [Advance Push...](../2.build/features/advance-push.md) verified on VS Code 1.100.0 with two local remotes. Manual multi-root Advance Push and authenticated server smoke remain open. |
-| Packaging and Marketplace | Pending | Packaging and Marketplace publication require separate authorization. |
-
-Advanced Pull adds a toolbar dialog and a guarded remote fetch and pull. Multi-root, authentication and conflict smoke checks remain open.
-
-Fetch uses a separate dialog with configured remote, all or one branch, tags
-and prune. Manual Extension Development Host verification remains open for
-detached HEAD, multiple remotes, authentication and graph refresh.
-
-The Pull and Push arrows both expose named advanced actions in menus. Manual
-Extension Development Host verification of menu selection and dismissal remains open.
-
-Force push options are consolidated within Advance Push.
-
-Primary Push opens Advance Push for review when the local and tracked remote
-branch names differ. Manual Extension Development Host verification is pending.
-The primary Publish Branch action also opens Advance Push for a branch without
-an upstream when a remote is configured; manual verification remains pending.
-
-Advance Push adds a graph menu item and modal to the existing webview bundle.
-No manifest, dependency, or Marketplace contribution changes are needed.
-To withdraw the feature, revert its UI, message, Git workflow and documentation
-changes together. Preserve existing user remotes and branch tracking.
-
-Before publication, revert the cycle opening to restore the `1.8.0` version
-metadata and retain the existing `1.8.0` candidate records.
-
-## Development cycle — 1.8.0
-
-Opened on 2026-12-05 at the maintainer's request to begin work on
-internationalization. [Cycle artifact](../2.build/features/1.8.0-release-cycle-opening.md).
+On 2026-12-19, the maintainer confirmed that `1.7.9` remains the latest published
+Marketplace release and authorized realigning the active branch from `1.9.0` back
+to `1.8.0`. All work originally opened under the premature `1.9.0` cycle
+([branch publication cycle artifact](../2.build/features/1.9.0-release-cycle-opening.md),
+[Advance Push...](../2.build/features/advance-push.md), Advanced Pull, Fetch,
+layout worker `--inspect-brk` / async fallback fix `4a3336e`, and Flow Governance
+dialog redesign `753c409`) is consolidated into the `1.8.0` candidate alongside
+the 15-language localization and Markdown AI briefings
+([1.8.0 cycle artifact](../2.build/features/1.8.0-release-cycle-opening.md),
+[localization scope](../2.build/features/1.8.0-localization.md)).
 
 | Gate | Status | Evidence |
 | --- | --- | --- |
-| Source reviewed | Verified on 2026-12-05 | Candidate `f47e114` matched the public `main` branch during the review. |
-| Package metadata | Updated | The manifest and both root lockfile version fields declare 1.8.0. The installed description, command titles, and setting descriptions resolve through `package.nls` files. VSCE resolves the Marketplace description to English. |
-| Build and tests | Passed on 2026-12-05 | The package candidate passed `npm ci`, all 1,272 tests, the code quality check, and the VSCE prepublish build in an isolated source export. |
-| Hosted CI | Failures recorded on 2026-12-05 | The VS Code 1.100.0 Extension Host job passed. The stable 1.149.0 job timed out opening Show Log in the two-repository scenario, as previously recorded for 1.7.9. The same safety scenario passed in a local Linux/Xvfb run on 1.149.0. Ubuntu and macOS passed the build, tests, platform tests, CI benchmark, and production audit before failing the full development audit. Windows reported 19 test failures, matching the previously recorded config fixture path rejection in Git for Windows 2.56.1 and the `write EOF` error. [Verify run 315](https://github.com/rodriguesvali/git-revision-graph/actions/runs/47547727752). |
-| Maintainer check on stable VS Code | Completion reported on 2026-12-05 | The maintainer reported completing the stable VS Code test for 1.8.0. The outcome, exact VS Code version, and scenario details are pending. |
-| Dependency audit | Production passed. Compatible stable fix pending. | On 2026-12-05, `npm audit fix` left the current lockfile intact with two moderate findings in the development chain `@vscode/vsce@4.1.1` → `minimatch@10.2.6`. The production audit reported zero findings. An isolated lockfile using the published `next` prerelease `@vscode/vsce@4.1.2-5` resolved `minimatch@11.0.10` and passed the full audit. A build or package preview with that prerelease is still pending. [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) · [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4). |
-| Scope and release notes | Finalized for packaging | The 1.8.0 changelog section records coverage of all 15 display languages listed by VS Code. The new translations use the existing Brazilian Portuguese coverage. [Localization scope and remaining coverage](../2.build/features/1.8.0-localization.md). |
-| Localization smoke and package preview | Passed on 2026-12-05 | VS Code 1.100.0 on Linux/Xvfb loaded all 15 supported locales and the English fallback for `uk`. The full VSCE preview listed 756 files, including all 29 catalogs, the English documents, the extension host, the webview and the layout worker. |
-| Localized publication documents | Verified on 2026-12-05 | The VSCE Markdown processors resolve all 28 links in the English README and changelog to GitHub. Those links and the five Marketplace media URLs returned HTTP 200. The VS Code 1.100.0 host loaded the description for all 15 locales and fell back to English for `uk`. |
-| Flow Governance localization smoke | Passed on 2026-12-05 | An isolated `pt-br` profile in VS Code 1.100.0 showed localized Flow menu actions, form controls, and host previews for feature creation and equalization. Branch names kept their source spelling. |
-| AI briefing Markdown smoke | Passed on 2026-12-05 | The Compare Results webview in VS Code 1.100.0 rendered a Portuguese Markdown fixture with headings, bold text, a numbered list, and inline code. HTML and link syntax appeared as literal text. |
-| VSIX and clean-profile installation | Verified on 2026-12-05 | The maintainer authorized packaging. VSCE 4.1.1 built `git-revision-graph-1.8.0.vsix` with 758 entries and 1,412,837 bytes. ZIP integrity, manifest version, all 29 catalogs, document links, and runtime assets passed inspection. Clean profiles in VS Code 1.100.0 (`pt-br`) and 1.149.0 (`en`) installed and activated the VSIX and opened the Git graph. |
-| Marketplace | Pending | The publication guide requires separate approval for Marketplace upload. The latest verified public version is 1.7.9. |
+| Package metadata | Realigned to `1.8.0` on 2026-12-19 | `package.json` and both root `package-lock.json` version fields declare `1.8.0`. Installed description, command titles, and setting descriptions resolve through `package.nls` files. |
+| Scope and release notes | Consolidated on 2026-12-19 | `CHANGELOG.md`, `README.md`, and all 14 translated `docs/i18n/<locale>/1.8.0.md` notes cover the unified `1.8.0` scope (remote dialogs, Flow Governance UI polish, layout worker reliability, 15-language localization, and Markdown AI briefings). |
+| Build, quality, and tests | Passed on 2026-12-19 | `npm run build`, `npm run quality:check` (354 files, 3,116 functions), `npm test` (1,288/1,288 passed), and `npm run test:platform` (59/59 passed) all succeeded under version `1.8.0`. |
+| Package content preview | Passed on 2026-12-19 | `npx --no-install vsce ls --no-yarn` listed 761 files, including extension host, webview runtime, layout worker, all 29 localization catalogs, `README.md`, `CHANGELOG.md`, and `media/icon.png`, while excluding `src/`, `test/`, `project-context/`, `docs/i18n/`, `graphify-out/`, and `scripts/`. |
+| Dependency audit | Production passed on 2026-12-19 | `npm audit --omit=dev` reported zero vulnerabilities. Development-only `@vscode/vsce` → `minimatch` findings remain as previously recorded. |
+| Manual Extension Host smoke | Partially open | Advance Push verified locally on VS Code 1.100.0 with two local remotes on 2026-12-13. Manual checks remain open for multi-root Advance Push/Advanced Pull/Fetch, authenticated remotes, detached HEAD Fetch, primary Push/Publish review dialogs, and the redesigned Flow Governance dialogs. |
+| VSIX packaging & clean-profile install | **Rebuild required** | The earlier `git-revision-graph-1.8.0.vsix` built on 2026-12-05 from `82f0e78` (SHA-256 `a18355fdd2974e95cb24c1582121d0a25abad28adb6d00f2cc3c46b8523889d2`) is **superseded** and does not contain the remote dialogs, layout worker fix, or Flow Governance UI redesign. Rebuild via `npm run package:vsix` after maintainer approval, inspect archive, and test in a clean VS Code profile. |
+| Marketplace | Pending | Latest verified public version is `1.7.9`. Separate explicit authorization is required for packaging and Marketplace upload. |
 
-The VSIX was built from source commit `82f0e7858af3d7bf041a281040e1bdd0e4e5d2e6`
-with the finalized changelog (Git blob `90d46de5cb18f22826d2a65f786bfd4bbb155f1d`).
-Its SHA-256 is `a18355fdd2974e95cb24c1582121d0a25abad28adb6d00f2cc3c46b8523889d2`.
+### Prior 1.8.0 localization verification baseline (2026-12-05, superseded VSIX)
 
-The current publish command rebuilds the package. To publish the exact archive
-whose checksum and installation were verified, use the VSCE `--packagePath`
-option after the release approvals are recorded.
-[VS Code publishing guide](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)
-
-Before publication, reverting the cycle opening restores the 1.7.9 metadata
-and removes the 1.8.0 cycle entries while retaining other workspace changes.
-After publication, use an authorized follow-up release or Marketplace action
-and preserve user repositories and configuration.
+The localization and AI Markdown briefing subset was verified on 2026-12-05
+(candidate `f47e114` / `82f0e78`):
+- VS Code 1.100.0 on Linux/Xvfb loaded all 15 supported locales and English fallback for `uk`, localized Flow Governance forms/previews in `pt-br`, and rendered Markdown AI briefings in Compare Results.
+- VSCE Markdown link check verified all 28 links in English `README.md` / `CHANGELOG.md` and the five Marketplace media URLs returned HTTP 200.
+- Hosted CI ([Verify run 315](https://github.com/rodriguesvali/git-revision-graph/actions/runs/47547727752)) passed VS Code 1.100.0 E2E and Ubuntu/macOS unit/platform/benchmark/prod-audit checks; known failures on Windows (`\\.\nul` fixture / `write EOF`), stable 1.149.0 two-repo Show Log timeout (passed locally on Linux/Xvfb), and dev-only audit (`minimatch`) were recorded.
+- Rollback before publication: revert the `1.8.0` release prep commits to return to `1.7.9` metadata; after publication, ship an authorized follow-up patch release while preserving user repositories and configuration.
 
 ## Published release — 1.7.9
 

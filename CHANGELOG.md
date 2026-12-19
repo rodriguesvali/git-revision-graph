@@ -2,23 +2,6 @@
 
 All notable changes to this project will be documented in this file.
 
-## 1.9.0 — Unreleased
-
-- Added a Fetch dialog with remote, branch, tag and prune choices.
-
-- Open **Advance Push...** when publishing a branch without an upstream to a configured remote.
-
-- Review mismatched upstream branch names in **Advance Push...** before pushing.
-
-- Aligned the Pull and Push dropdown menus so their advanced dialogs open from named menu items.
-
-- Consolidated force push options in **Advance Push...**.
-
-- Added **Advanced Pull...** with remote, branch, tag and prune options.
-
-- Added **Advance Push...** to the graph's Push menu. Choose the remote and branch,
-  preview upstream tracking, include all tags, or confirm a force push.
-
 ## 1.8.0
 
 **Release notes in other languages**
@@ -37,6 +20,12 @@ All notable changes to this project will be documented in this file.
 [Türkçe](docs/i18n/tr/1.8.0.md) ·
 [简体中文](docs/i18n/zh-cn/1.8.0.md) ·
 [繁體中文](docs/i18n/zh-tw/1.8.0.md)
+
+- Added **Advance Push...**, **Advanced Pull...**, and **Fetch...** dialogs from the graph's Push, Pull, and Fetch controls. Choose remotes, branches, tag and prune options, confirm consolidated force-push choices, and review destination and tracking before publishing a branch without an upstream or pushing when the upstream branch name differs.
+
+- Redesigned the Flow Governance branch creation and equalization dialogs with native VS Code theming, structured header and footer sections, side-by-side ID and short-name fields for structured branches, aligned descriptions with an inline **Improve with AI** button, and a compact semantic operation preview.
+
+- Isolated the d3-dag layout worker from parent Extension Host debug flags (such as `--inspect-brk`) to prevent 30-second startup timeouts, and restored the asynchronous layout fallback when a worker fails or times out.
 
 - Localize the extension description in the installed manifest, command titles, settings descriptions, and the main graph, Compare Results, Show Log, and Flow Governance interfaces in the 15 display languages listed by VS Code. Use English as the fallback.
 
