@@ -65,7 +65,8 @@ export async function layoutProjectedGraph(
 
 export async function layoutProjectedGraphWithRoutes(
   projection: ProjectedGraph,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  calculateInWorker: typeof calculateD3DagSugiyamaLayoutInWorker = calculateD3DagSugiyamaLayoutInWorker
 ): Promise<ProjectedGraphLayoutResult> {
   if (projection.nodes.length === 0) {
     return {
@@ -87,7 +88,7 @@ export async function layoutProjectedGraphWithRoutes(
 
   projectedGraphLayoutCacheMisses += 1;
   const cacheEntry: ProjectedGraphLayoutCacheEntry = {
-    promise: calculateProjectedGraphLayout(projection, signal)
+    promise: calculateProjectedGraphLayout(projection, signal, calculateInWorker)
   };
   cacheEntry.promise = cacheEntry.promise
     .then((result) => {
@@ -220,11 +221,12 @@ export function onProjectedGraphLayoutCacheDidChange(listener: () => void): { di
 
 async function calculateProjectedGraphLayout(
   projection: ProjectedGraph,
-  signal: AbortSignal | undefined
+  signal: AbortSignal | undefined,
+  calculateInWorker: typeof calculateD3DagSugiyamaLayoutInWorker
 ): Promise<ProjectedGraphLayoutResult> {
   const layoutInput = createD3DagSugiyamaLayoutInput(projection);
   try {
-    return calculateD3DagSugiyamaLayoutInWorker(layoutInput, signal);
+    return await calculateInWorker(layoutInput, signal);
   } catch (error) {
     if (isAbortError(error)) {
       throw error;

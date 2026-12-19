@@ -37,6 +37,7 @@ import {
   restoreProjectedGraphLayoutCache,
   serializeProjectedGraphLayoutCache
 } from '../src/revisionGraph/layout/layeredLayout';
+import { createAbortError } from '../src/errors';
 import { calculateD3DagSugiyamaLayoutInWorker } from '../src/revisionGraph/layout/d3DagSugiyamaLayoutWorkerHost';
 import { selectD3DagSugiyamaLayoutProfile } from '../src/revisionGraph/layout/d3DagSugiyamaLayout';
 import { ProjectedGraph, RevisionGraphProjectionOptions } from '../src/revisionGraph/model/commitGraphTypes';
@@ -629,6 +630,35 @@ test('bounds synchronous d3-dag failure fallback and provides deterministic line
   assert.deepEqual([...first.positions], [...second.positions]);
   assert.equal(first.positions.size, largeProjection.nodes.length);
   assert.equal(first.edgeRoutes.size, 0);
+});
+
+test('falls back when the layout worker rejects asynchronously and still propagates abort', async () => {
+  clearProjectedGraphLayoutCache();
+  const smallProjection = createLinearProjectedGraph(4);
+  const largeProjection = createLinearProjectedGraph(201);
+  const rejectWithTimeout = async () => {
+    const error = new Error('The d3-dag layout worker exceeded the timeout of 30000 ms.');
+    error.name = 'TimeoutError';
+    throw error;
+  };
+
+  const smallFallback = await layoutProjectedGraphWithRoutes(smallProjection, undefined, rejectWithTimeout);
+  assert.equal(smallFallback.positions.size, smallProjection.nodes.length);
+  assert.ok(smallFallback.edgeRoutes.size > 0);
+
+  const largeFallback = await layoutProjectedGraphWithRoutes(largeProjection, undefined, rejectWithTimeout);
+  const expectedLinear = calculateLinearProjectedGraphFallback(largeProjection);
+  assert.deepEqual([...largeFallback.positions], [...expectedLinear.positions]);
+  assert.equal(largeFallback.edgeRoutes.size, 0);
+
+  clearProjectedGraphLayoutCache();
+  await assert.rejects(
+    layoutProjectedGraphWithRoutes(smallProjection, undefined, async () => {
+      throw createAbortError('The d3-dag layout worker was aborted.');
+    }),
+    { name: 'AbortError' }
+  );
+  assert.equal(getProjectedGraphLayoutCacheStats().entries, 0);
 });
 
 test('includes adaptive d3-dag layout profile in cache identity', () => {

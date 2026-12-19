@@ -230,6 +230,9 @@ export function disposeD3DagSugiyamaLayoutWorkerHost(): void {
 
 function createDefaultWorker(): D3DagSugiyamaLayoutWorkerLike {
   return new Worker(join(__dirname, 'd3DagSugiyamaLayoutWorker.js'), {
+    // Isolate the layout worker from parent Extension Host flags such as --inspect-brk,
+    // which pause worker startup until a debugger explicitly attaches to the worker.
+    execArgv: [],
     // d3-dag 1.2.2 still loads a bundled web-worker shim that destructures workerData in worker threads.
     workerData: {}
   });

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import { EventEmitter } from 'node:events';
+import { resolve } from 'node:path';
 
 import {
   calculateD3DagSugiyamaLayoutInWorker,
@@ -208,4 +210,88 @@ test('layout worker host discards a timed-out worker before recovering', async (
   });
   await recovered;
   host.dispose();
+});
+
+interface InspectorWebSocketLike {
+  onopen: (() => void) | null;
+  onmessage: (() => void) | null;
+  send(data: string): void;
+  close(): void;
+}
+
+type InspectorWebSocketConstructor = new (url: string) => InspectorWebSocketLike;
+
+test('default layout worker completes promptly when parent runs under --inspect-brk', async () => {
+  const WebSocketCtor = (globalThis as { WebSocket?: InspectorWebSocketConstructor }).WebSocket;
+  assert.ok(WebSocketCtor, 'Expected global WebSocket to be available in Node runtime.');
+
+  const hostModulePath = resolve(__dirname, '../src/revisionGraph/layout/d3DagSugiyamaLayoutWorkerHost.js');
+  const script = [
+    `const host = require(${JSON.stringify(hostModulePath)});`,
+    '(async () => {',
+    '  try {',
+    '    const result = await host.calculateD3DagSugiyamaLayoutInWorker({',
+    '      nodes: [{ hash: "head", author: "Ada", date: "2026-12-19", subject: "Head", refs: [], isBoundary: false }],',
+    '      edges: []',
+    '    }, undefined, 5000);',
+    '    process.stdout.write(`OK:${result.positions.size}`);',
+    '  } finally {',
+    '    host.disposeD3DagSugiyamaLayoutWorkerHost();',
+    '  }',
+    '})().catch((error) => {',
+    '  process.stderr.write(String(error && error.stack || error));',
+    '  process.exitCode = 1;',
+    '});'
+  ].join('\n');
+
+  const outcome = await new Promise<{ code: number | null; stdout: string; stderr: string }>((resolveOutcome, rejectOutcome) => {
+    const child = spawn(process.execPath, ['--inspect-brk=0', '-e', script], {
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    let stdout = '';
+    let stderr = '';
+    let socket: InspectorWebSocketLike | undefined;
+    let resumed = false;
+    const killTimer = setTimeout(() => {
+      socket?.close();
+      child.kill('SIGKILL');
+      rejectOutcome(new Error(`Timed out waiting for --inspect-brk child process.\nstdout: ${stdout}\nstderr: ${stderr}`));
+    }, 10_000);
+
+    child.stdout.on('data', (chunk: Buffer) => {
+      stdout += chunk.toString('utf8');
+    });
+    child.stderr.on('data', (chunk: Buffer) => {
+      const text = chunk.toString('utf8');
+      stderr += text;
+      if (resumed) {
+        return;
+      }
+      const match = text.match(/ws:\/\/[^\s]+/);
+      if (!match) {
+        return;
+      }
+      resumed = true;
+      socket = new WebSocketCtor(match[0]);
+      socket.onopen = () => {
+        socket?.send(JSON.stringify({ id: 1, method: 'Runtime.runIfWaitingForDebugger' }));
+      };
+      socket.onmessage = () => {
+        socket?.close();
+      };
+    });
+    child.on('error', (error) => {
+      clearTimeout(killTimer);
+      socket?.close();
+      rejectOutcome(error);
+    });
+    child.on('exit', (code) => {
+      clearTimeout(killTimer);
+      socket?.close();
+      resolveOutcome({ code, stdout, stderr });
+    });
+  });
+
+  assert.equal(outcome.code, 0, `Expected exit 0, got ${outcome.code}.\nstderr: ${outcome.stderr}`);
+  assert.equal(outcome.stdout, 'OK:1');
 });
