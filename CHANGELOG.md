@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.9.1 — Unreleased
+
+- Route **Advance Push...** with **Include Tags** through VS Code's built-in Git integration (`vscode.git`) so authenticated HTTPS remotes work without terminal credential prompts, keep force-push flags scoped to the branch, and report partial results clearly if pushing tags fails after the branch succeeds.
+
 ## 1.9.0
 
 Publication confirmed by the maintainer on 2026-12-19.
